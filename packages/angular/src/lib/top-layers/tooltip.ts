@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, ElementRef, afterNextRender, effect, inject, input } from '@angular/core';
+import { DOCUMENT, DestroyRef, Directive, ElementRef, afterNextRender, effect, inject, input } from '@angular/core';
 import { PrimalSide, primalLayerId, primalPlace } from './place';
 
 /** Pointing waits this long before a tooltip shows, so passing over things doesn't flash them. */
@@ -23,7 +23,7 @@ export class PrimalTooltip {
   readonly tooltipSide = input<PrimalSide>('above');
 
   protected readonly id = primalLayerId('tooltip');
-  private readonly tip = document.createElement('div');
+  private readonly tip = inject(DOCUMENT).createElement('div');
   private timer?: ReturnType<typeof setTimeout>;
 
   constructor() {

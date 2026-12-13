@@ -1,12 +1,4 @@
-import { Routes, UrlMatcher, UrlSegment } from '@angular/router';
-
-/** /surfaces/list-detail and /surfaces/list-detail/<slug> are one route, so the list keeps its state while items open. */
-const listDetail: UrlMatcher = (segments: UrlSegment[]) => {
-  const [a, b, slug, ...rest] = segments.map((s) => s.path);
-  if (a !== 'surfaces' || b !== 'list-detail' || rest.length) return null;
-  const posParams: Record<string, UrlSegment> = slug ? { slug: segments[2] } : {};
-  return { consumed: segments, posParams };
-};
+import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   { path: '', title: 'Primal', loadComponent: () => import('./pages/overview/overview').then((m) => m.OverviewPage) },
@@ -50,7 +42,13 @@ export const routes: Routes = [
   { path: 'surfaces/app-shell', title: 'App shell · Primal', loadComponent: () => import('./pages/surfaces/app-shell/app-shell').then((m) => m.SurfacesAppShellPage) },
   { path: 'surfaces/settings', pathMatch: 'full', redirectTo: 'surfaces/settings/profile' },
   { path: 'surfaces/settings/:section', title: 'Settings · Primal', loadComponent: () => import('./pages/surfaces/settings/settings').then((m) => m.SurfacesSettingsPage) },
-  { matcher: listDetail, title: 'List and detail · Primal', loadComponent: () => import('./pages/surfaces/list-detail/list-detail').then((m) => m.SurfacesListDetailPage) },
+  // The list and each item's address are one page: the item is a child with no component of its own, so the list keeps its state while items open.
+  {
+    path: 'surfaces/list-detail',
+    title: 'List and detail · Primal',
+    loadComponent: () => import('./pages/surfaces/list-detail/list-detail').then((m) => m.SurfacesListDetailPage),
+    children: [{ path: ':slug', children: [] }],
+  },
   { path: 'surfaces/multi-step-form', title: 'Multi-step form · Primal', loadComponent: () => import('./pages/surfaces/multi-step-form/multi-step-form').then((m) => m.SurfacesMultiStepFormPage) },
   { path: 'contracts/catalog', title: 'Contract catalog · Primal', loadComponent: () => import('./pages/contracts/catalog/catalog').then((m) => m.ContractsCatalogPage) },
   { path: 'contracts/catalog/:id', title: 'Contract · Primal', loadComponent: () => import('./pages/contracts/contract/contract').then((m) => m.ContractsContractPage) },

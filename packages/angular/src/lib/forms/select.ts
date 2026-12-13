@@ -105,7 +105,7 @@ export class PrimalSelect {
     const select = this.select();
     if (!select) return [];
     return toItems(
-      [...select.options].map((o) => ({
+      Array.from(select.querySelectorAll('option')).map((o) => ({
         value: o.value,
         label: o.label,
         disabled: o.disabled,
@@ -114,7 +114,7 @@ export class PrimalSelect {
       this.key,
     );
   });
-  protected readonly selected = computed(() => (this.version(), this.select()?.selectedIndex ?? -1));
+  protected readonly selected = computed(() => (this.version(), chosenIndex(this.select())));
   protected readonly disabled = computed(() => (this.version(), !!this.select()?.matches(':disabled')));
   protected readonly required = computed(() => (this.version(), !!this.select()?.required));
   protected readonly shown = computed(() => this.items()[this.selected()]?.label ?? '');
@@ -294,4 +294,20 @@ export class PrimalSelect {
     select.addEventListener('change', () => this.refresh());
     this.destroyRef.onDestroy(() => observer.disconnect());
   }
+}
+
+/**
+ * The chosen option's place, read from the options themselves: the same answer as selectedIndex in
+ * a browser, and an answer too where the page is rendered on a server, whose DOM keeps no
+ * selection. There, the option marked selected is the chosen one, and a select that shows one
+ * option at a time has its first available option chosen when none is marked.
+ */
+function chosenIndex(select: HTMLSelectElement | undefined): number {
+  if (!select) return -1;
+  const options = Array.from(select.querySelectorAll('option'));
+  const live = options.findIndex((o) => o.selected);
+  if (live >= 0) return live;
+  const marked = options.findIndex((o) => o.hasAttribute('selected'));
+  if (marked >= 0 || select.multiple || Number(select.getAttribute('size')) > 1) return marked;
+  return options.findIndex((o) => !o.disabled);
 }
