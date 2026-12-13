@@ -5,6 +5,7 @@ import { filter, skip } from 'rxjs';
 
 /** One page's head, as scripts/site-postbuild.mjs writes it into the page and into page-heads.json. */
 interface Head {
+  title: string;
   description: string;
   canonical: string;
   markdown: string;
@@ -15,7 +16,7 @@ interface Head {
 /**
  * The page head on in-app moves.
  *
- * Every page's head (description, canonical address, markdown twin, structured data) is written
+ * Every page's head (description, canonical address, social tags, markdown twin, structured data) is written
  * into its static HTML at build time by scripts/site-postbuild.mjs, which is what search engines
  * and AI tools read. Moving between pages in the browser keeps the first page's head, so this
  * reads the same heads from page-heads.json and puts the new page's in place. One source: the
@@ -42,6 +43,12 @@ export function providePageHead(): EnvironmentProviders {
         return el;
       };
       const meta = (name: string) => element(`meta[name="${name}"]`, () => Object.assign(doc.createElement('meta'), { name }));
+      const property = (name: string) =>
+        element(`meta[property="${name}"]`, () => {
+          const m = doc.createElement('meta');
+          m.setAttribute('property', name);
+          return m;
+        });
       const link = (rel: string, type?: string) =>
         element(type ? `link[rel="${rel}"][type="${type}"]` : `link[rel="${rel}"]`, () => {
           const l = doc.createElement('link');
@@ -64,6 +71,9 @@ export function providePageHead(): EnvironmentProviders {
           if (head.robots) meta('robots').content = head.robots;
           else doc.head.querySelector('meta[name="robots"]')?.remove();
           link('canonical').href = head.canonical;
+          property('og:title').content = head.title;
+          property('og:description').content = head.description;
+          property('og:url').content = head.canonical;
           link('alternate', 'text/markdown').href = head.markdown;
           const ld = element('script#ld-page', () => Object.assign(doc.createElement('script'), { id: 'ld-page', type: 'application/ld+json' }));
           ld.textContent = JSON.stringify(head.ld).replace(/</g, '\\u003c');

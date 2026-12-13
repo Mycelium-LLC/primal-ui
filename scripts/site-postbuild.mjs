@@ -146,7 +146,7 @@ function snippet(text, max = 160) {
 /* ── HTML → markdown, for the pages written as HTML ───────────────────────── */
 const BLOCK = new Set(['ARTICLE', 'ASIDE', 'BLOCKQUOTE', 'DD', 'DETAILS', 'DIV', 'DL', 'DT', 'FIELDSET', 'FIGCAPTION', 'FIGURE', 'FOOTER', 'FORM', 'HEADER', 'HR', 'LI', 'MAIN', 'NAV', 'OL', 'P', 'PRE', 'SECTION', 'SUMMARY', 'TABLE', 'UL']);
 /** Controls, decoration and the showcase's own chrome: never content. */
-const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'SVG', 'INPUT', 'SELECT', 'TEXTAREA', 'OPTION', 'CANVAS', 'VIDEO', 'AUDIO', 'IFRAME', 'OBJECT', 'EMBED', 'PICTURE', 'DIALOG', 'LEGEND']);
+const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'SVG', 'INPUT', 'SELECT', 'TEXTAREA', 'OPTION', 'CANVAS', 'VIDEO', 'AUDIO', 'IFRAME', 'OBJECT', 'EMBED', 'PICTURE', 'DIALOG']);
 const abs = (href, base) => {
   try {
     return new URL(href, base).href;
@@ -177,8 +177,14 @@ function convert(node, base) {
     const tag = n.tagName;
     if (SKIP.has(tag) || n.getAttribute('aria-hidden') === 'true' || n.hidden) return '';
     // A code block's bar (its language and a Copy Code button) is chrome around the code.
-    if (n.classList.contains('pr-code-block-bar') || n.classList.contains('pr-visually-hidden')) return '';
+    if (n.classList.contains('pr-code-block-bar') || n.classList.contains('pr-visually-hidden') || n.classList.contains('pr-surface-address')) return '';
     const text = () => squash(inline(n)).trim();
+    // A specimen or demo frame shows a sample on the page. Its markdown stays marked as one: a quoted
+    // example, its headings as bold lines, so a sample "Release notes" never reads as this page's section.
+    if (n.matches('.pr-specimen, .pr-demo, .pr-surface-frame') && !n.parentElement?.closest('.pr-specimen, .pr-demo, .pr-surface-frame')) {
+      const body = tidy(inline(n)).replace(/^#{1,6} (.+)$/gm, '**$1**');
+      return body ? `\n\n${['*Example:*', '', ...body.split('\n')].map((l) => (l ? `> ${l}` : '>')).join('\n')}\n\n` : '';
+    }
     switch (tag) {
       case 'H1':
       case 'H2':
@@ -205,6 +211,16 @@ function convert(node, base) {
       case 'DD': {
         const t = text();
         return t ? `${t}\n\n` : '';
+      }
+      case 'LEGEND': {
+        const t = text();
+        return t ? `\n\n**${t}**\n\n` : '';
+      }
+      case 'LABEL': {
+        // A label around a control is one line of its own: "Hue +12°", never run into the next one.
+        const t = text();
+        if (!t) return '';
+        return n.querySelector('input, select, textarea') ? `\n\n${t}\n\n` : t;
       }
       case 'BR':
         return '\n';
@@ -487,16 +503,18 @@ for (const p of routes) {
   if (!body) fail(`${p}: no page content in its HTML.`);
   const contract = contracts.find((c) => p === `/contracts/catalog/${c.id}`);
 
+  // A place inside a surface ("Account · Settings · Primal") is named first, the same way for each.
+  const [place, surface] = title.split(' · ');
+  const isPlace = title.split(' · ').length === 3 && !contract && !isMockItem(p);
   let description;
-  if (contract) description = snippet(`${contract.name}, a ${LAYER_TITLE[contract.layer]} in Primal: ${contract.promise} ${contract.expectation}`);
+  if (p === '/') description = software.description;
+  else if (contract) description = snippet(`${contract.name}, a ${LAYER_TITLE[contract.layer]} in Primal: ${contract.promise} ${contract.expectation}`);
   else {
     const first = [...body.querySelectorAll('p')].find((x) => !x.closest('nav, .pr-demo, .pr-demo-row, [aria-hidden="true"]') && squash(x.textContent).trim().length > 40);
     if (!first) fail(`${p}: no paragraph to describe it by.`);
     const next = first.nextElementSibling?.tagName === 'P' ? ` ${squash(first.nextElementSibling.textContent)}` : '';
-    description = snippet(squash(first.textContent) + next);
+    description = snippet((isPlace ? `${place}, one place in Primal's ${surface.toLowerCase()} surface. ` : '') + squash(first.textContent) + next);
   }
-  // Pages of one surface open with the same words; the part of the address says which place this is.
-  if (seenDescriptions.has(description) && !isMockItem(p)) description = snippet(`${title.split(' · ')[0]}: ${description}`);
   if (!isMockItem(p)) {
     if (seenDescriptions.has(description)) fail(`${p} and ${seenDescriptions.get(description)} have the same description.`);
     seenDescriptions.set(description, p);
@@ -532,7 +550,7 @@ for (const p of routes) {
 // The same heads for in-app moves, keyed by the router's path.
 writeFileSync(
   join(showcase, 'page-heads.json'),
-  JSON.stringify(Object.fromEntries(pages.map((p) => [p.path, { description: p.description, canonical: p.canonical, markdown: p.markdownUrl, ld: p.ld }]))) + '\n',
+  JSON.stringify(Object.fromEntries(pages.map((p) => [p.path, { title: p.title, description: p.description, canonical: p.canonical, markdown: p.markdownUrl, ld: p.ld }]))) + '\n',
 );
 
 // Titles: every listed page has its own.
