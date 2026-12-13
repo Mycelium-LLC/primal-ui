@@ -26,6 +26,7 @@ Addresses are `primal/<feature>/<requirement>`. Statements never name a screen, 
 | 0.9.0 | Every element keeps its promise (the contract catalog) | shipped 2026-11-03 in 0.9.0 (#7 → 7075e36, tag 0.9.0) |
 | 1.0.0 | Open to everyone (open source, published packages, the acceptance test) | shipped 2026-11-14 (#9 → 1e17565, tag 1.0.0), live at primal.myceliumllc.dev; npm waits on Niko |
 | 1.0.1 | On npm (full metadata, a README with the mark per package, Trusted Publishing) | shipped 2026-11-15 (#11 → c955b35, tag 1.0.1); npm after the first manual publish |
+| 1.1.0 | Readable without a browser (prerendered pages, a head and a markdown twin each, llms.txt, sitemap, a real 404) | shipped 2026-12-13 (#13 → f36873b, tag 1.1.0), live at primal.myceliumllc.dev |
 
 ## Checking
 
