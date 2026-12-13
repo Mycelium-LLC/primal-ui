@@ -2,6 +2,17 @@
 
 Every release of Mycelium Primal, newest first. Each one's full plan is in [`.folio/`](.folio/README.md), and its QA record in [`docs/qa/`](docs/qa/).
 
+## 1.1.0 — Readable without a browser (2026-12-13)
+
+- **Every showcase page is static HTML.** The showcase is prerendered at build time: 104 pages, among them one per component contract, Getting started and every foundation page with its tokens. A plain fetch now returns each page's full text; before, every address returned the same empty shell. The browser takes the page over (hydration) instead of drawing it again.
+- **Every page has its own head:** a unique title, a description from its own opening words (a contract's from its promise), the canonical address, social tags and structured data (JSON-LD: Mycelium LLC, the site, Primal as `SoftwareSourceCode`, the page, its breadcrumb, and its dates from git).
+- **A markdown twin for every page**, at its address plus `.md` (the landing page is `/index.md`, the showcase overview `/showcase.md`). A contract's twin is written from the contract itself: how to use it, with the import and markup to copy, then its promise, behaviour, states, accessibility and API.
+- **`/llms.txt`, `/llms-full.txt`, `/sitemap.xml` and `/robots.txt`**, all generated from the pages, the contracts and the showcase's navigation. `/primal/primal-tokens.json` serves every token as data, beside `contracts.json`.
+- **A real 404.** An address with no page answers 404 with a page that says so; `/showcase/anything` used to answer 200 with the empty shell. `/showcase/surfaces/authentication` and `/showcase/surfaces/settings` redirect with a 301.
+- **The adapter renders on a server.** Route scrolling, the tooltip, the autocomplete and the select no longer touch browser-only APIs while a page is prerendered, so an app built on Primal can prerender too.
+- The landing page no longer restyles itself on load for colours it already has.
+- The content page "Information" is now "Information parts", as it calls them.
+
 ## 1.0.1 — On npm (2026-11-15)
 
 - The packages are ready for npmjs: each has its full description, keywords, homepage, repository, bugs, author, license, `exports` and `sideEffects`, and its own README with the Primal mark, install, a 30-second example and links back. `@mycelium-llc/primal-css` and `@mycelium-llc/primal-angular` name the Primal packages they need as peer dependencies.

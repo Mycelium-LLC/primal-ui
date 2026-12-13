@@ -1,7 +1,24 @@
-import { Routes } from '@angular/router';
+import { ActivatedRouteSnapshot, Routes } from '@angular/router';
+
+type Named = { slug?: string; id?: string; title?: string; name?: string };
+
+/**
+ * A page with a part in its address is named by that part, so every address has a title of its own.
+ * The list is loaded with the page, never with the first bundle.
+ */
+const named = (param: string, load: () => Promise<readonly Named[]>, after: string) => async (route: ActivatedRouteSnapshot) => {
+  const value = route.paramMap.get(param);
+  const part = (await load()).find((p) => (p.slug ?? p.id) === value);
+  const name = part?.title ?? part?.name;
+  return name ? `${name} · ${after}` : after;
+};
+const modes = () => import('./pages/surfaces/places').then((m) => m.AUTHENTICATION_MODES);
+const sections = () => import('./pages/surfaces/places').then((m) => m.SECTIONS);
+const reports = () => import('./pages/surfaces/reports').then((m) => m.SEED);
+const contracts = () => import('./pages/contracts/contracts').then((m) => m.CONTRACTS);
 
 export const routes: Routes = [
-  { path: '', title: 'Primal', loadComponent: () => import('./pages/overview/overview').then((m) => m.OverviewPage) },
+  { path: '', title: 'Showcase · Primal', loadComponent: () => import('./pages/overview/overview').then((m) => m.OverviewPage) },
   { path: 'start', title: 'Getting started · Primal', loadComponent: () => import('./pages/start/start').then((m) => m.StartPage) },
   { path: 'foundation/colour', title: 'Colour · Primal', loadComponent: () => import('./pages/foundation/colour/colour').then((m) => m.FoundationColourPage) },
   { path: 'foundation/typography', title: 'Typography · Primal', loadComponent: () => import('./pages/foundation/typography/typography').then((m) => m.FoundationTypographyPage) },
@@ -34,23 +51,23 @@ export const routes: Routes = [
   { path: 'navigation/popovers', title: 'Popovers and tooltips · Primal', loadComponent: () => import('./pages/navigation/popovers/popovers').then((m) => m.NavigationPopoversPage) },
   { path: 'navigation/focus-and-keys', title: 'Focus and keys · Primal', loadComponent: () => import('./pages/navigation/focus-and-keys/focus-and-keys').then((m) => m.NavigationFocusAndKeysPage) },
   { path: 'content/content', title: 'Content · Primal', loadComponent: () => import('./pages/content/content/content').then((m) => m.ContentContentPage) },
-  { path: 'content/information', title: 'Information · Primal', loadComponent: () => import('./pages/content/information/information').then((m) => m.ContentInformationPage) },
+  { path: 'content/information', title: 'Information parts · Primal', loadComponent: () => import('./pages/content/information/information').then((m) => m.ContentInformationPage) },
   { path: 'content/layout', title: 'Layout · Primal', loadComponent: () => import('./pages/content/layout/layout').then((m) => m.ContentLayoutPage) },
   { path: 'content/cells', title: 'Cells · Primal', loadComponent: () => import('./pages/content/cells/cells').then((m) => m.ContentCellsPage) },
   { path: 'surfaces/authentication', pathMatch: 'full', redirectTo: 'surfaces/authentication/sign-in' },
-  { path: 'surfaces/authentication/:mode', title: 'Authentication · Primal', loadComponent: () => import('./pages/surfaces/authentication/authentication').then((m) => m.SurfacesAuthenticationPage) },
+  { path: 'surfaces/authentication/:mode', title: named('mode', modes, 'Authentication · Primal'), loadComponent: () => import('./pages/surfaces/authentication/authentication').then((m) => m.SurfacesAuthenticationPage) },
   { path: 'surfaces/app-shell', title: 'App shell · Primal', loadComponent: () => import('./pages/surfaces/app-shell/app-shell').then((m) => m.SurfacesAppShellPage) },
   { path: 'surfaces/settings', pathMatch: 'full', redirectTo: 'surfaces/settings/profile' },
-  { path: 'surfaces/settings/:section', title: 'Settings · Primal', loadComponent: () => import('./pages/surfaces/settings/settings').then((m) => m.SurfacesSettingsPage) },
+  { path: 'surfaces/settings/:section', title: named('section', sections, 'Settings · Primal'), loadComponent: () => import('./pages/surfaces/settings/settings').then((m) => m.SurfacesSettingsPage) },
   // The list and each item's address are one page: the item is a child with no component of its own, so the list keeps its state while items open.
   {
     path: 'surfaces/list-detail',
     title: 'List and detail · Primal',
     loadComponent: () => import('./pages/surfaces/list-detail/list-detail').then((m) => m.SurfacesListDetailPage),
-    children: [{ path: ':slug', children: [] }],
+    children: [{ path: ':slug', title: named('slug', reports, 'List and detail · Primal'), children: [] }],
   },
   { path: 'surfaces/multi-step-form', title: 'Multi-step form · Primal', loadComponent: () => import('./pages/surfaces/multi-step-form/multi-step-form').then((m) => m.SurfacesMultiStepFormPage) },
   { path: 'contracts/catalog', title: 'Contract catalog · Primal', loadComponent: () => import('./pages/contracts/catalog/catalog').then((m) => m.ContractsCatalogPage) },
-  { path: 'contracts/catalog/:id', title: 'Contract · Primal', loadComponent: () => import('./pages/contracts/contract/contract').then((m) => m.ContractsContractPage) },
+  { path: 'contracts/catalog/:id', title: named('id', contracts, 'Contract catalog · Primal'), loadComponent: () => import('./pages/contracts/contract/contract').then((m) => m.ContractsContractPage) },
   { path: '**', title: 'Not found · Primal', loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFoundPage) },
 ];

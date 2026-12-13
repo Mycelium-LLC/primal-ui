@@ -12,7 +12,9 @@ function apply() {
   const choices = { ...DEFAULTS };
   for (const key of KEYS) {
     choices[key] = fromHex(form.elements[key].value);
-    root.style.setProperty(`--pr-${key}`, css(choices[key]));
+    // Primal's own colours are already in its CSS: writing them again would restyle the whole page for nothing.
+    if (form.elements[key].value.toLowerCase() === toHex(DEFAULTS[key]).toLowerCase()) root.style.removeProperty(`--pr-${key}`);
+    else root.style.setProperty(`--pr-${key}`, css(choices[key]));
   }
   const pairs = audit(choices);
   const missed = pairs.filter((p) => !p.ok).length;

@@ -68,7 +68,7 @@ export const NAV: NavSection[] = [
     title: 'Content and cells',
     pages: [
       { path: '/content/content', title: 'Content', release: '0.7.0' },
-      { path: '/content/information', title: 'Information', release: '0.7.0' },
+      { path: '/content/information', title: 'Information parts', release: '0.7.0' },
       { path: '/content/layout', title: 'Layout', release: '0.7.0' },
       { path: '/content/cells', title: 'Cells', release: '0.7.0' },
     ],
