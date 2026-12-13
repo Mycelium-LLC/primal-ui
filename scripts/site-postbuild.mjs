@@ -454,8 +454,12 @@ function writeHead(html, head) {
   meta('property', 'og:title', head.title);
   meta('property', 'og:description', head.description);
   meta('property', 'og:url', head.canonical);
-  meta('property', 'og:image', `${SITE}/og.png`);
-  meta('name', 'twitter:card', 'summary_large_image');
+  // The Primal mark, square: a card the size of a mark, never a missing wide picture.
+  meta('property', 'og:image', `${SITE}/brand/primal-mark.png`);
+  meta('property', 'og:image:width', '256');
+  meta('property', 'og:image:height', '256');
+  meta('property', 'og:image:alt', 'The Primal mark');
+  meta('name', 'twitter:card', 'summary');
   const ld = set('script#ld-page', (d) => {
     const s = d.createElement('script');
     s.id = 'ld-page';
@@ -512,7 +516,8 @@ for (const p of routes) {
     markdownUrl: `${SITE}${twinPath(p)}`,
     ld: structuredData({ url: pageUrl(p), title: title.replace(/ · Primal$/, ''), description, type, crumbs, dates }),
   };
-  writeFileSync(file, writeHead(html, head));
+  // The prerender's font preload is written from the server root (/media/…), past the base href.
+  writeFileSync(file, writeHead(html.replaceAll('href="/media/', 'href="/showcase/media/'), head));
 
   let md = contract ? contractMarkdown(contract) : convert(body, pageUrl(p));
   if (!/^# /m.test(md)) md = `# ${title}\n\n${md}`;
