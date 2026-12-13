@@ -1854,6 +1854,90 @@
       "rollout": "Merged and tagged 1.0.1; the site deploys on the tag; the first version of each package is published by hand from the tag, then each package's trusted publisher is set.",
       "doneWhen": "npmjs.com shows the four packages at 1.0.1 with their READMEs and logo, and the next tag publishes them from CI.",
       "mutations": []
+    },
+    {
+      "kind": "release",
+      "state": "approved",
+      "pending": null,
+      "plannedFor": null,
+      "makesTrue": [],
+      "globalOrIrreversible": false,
+      "businessMeasure": "Developers and their AI tools find Primal, and how to use each part of it, from search and from a plain fetch.",
+      "version": "1.1.0",
+      "name": "Readable without a browser",
+      "track": "Distribution",
+      "status": "In progress (session 1C-primal-seo-llm, release/1.1.0).",
+      "dependsOn": [
+        "1.0.1"
+      ],
+      "goal": "Every page of Primal's documentation is readable as text by search engines and AI tools, each component at an address of its own, with an index made for language models.",
+      "usersSee": "The same site; underneath it, every page answers a plain fetch with its full text, has a markdown twin, and is listed in llms.txt and the sitemap. Unknown addresses say there is no page.",
+      "size": "M",
+      "items": [
+        {
+          "text": "Prerender every showcase page to static HTML, with hydration; the adapter renders on a server.",
+          "state": "open"
+        },
+        {
+          "text": "A unique title, description, canonical address and structured data on every page, from the pages and contracts themselves.",
+          "state": "open"
+        },
+        {
+          "text": "A markdown twin per page (each contract's written from the contract), llms.txt, llms-full.txt, sitemap.xml and robots.txt, generated.",
+          "state": "open"
+        },
+        {
+          "text": "A real 404 for unknown addresses; the surface redirects as 301s.",
+          "state": "open"
+        },
+        {
+          "text": "Lighthouse before and after (home and a component page, mobile and desktop) in the QA record.",
+          "state": "open"
+        }
+      ],
+      "rollout": "Merged and tagged 1.1.0; the site deploys on the tag. No package changes behaviour in a browser; publish.yml skips packages that are not on npm yet.",
+      "doneWhen": "On the live site every sitemap address returns its full text to a plain fetch, an unknown address returns 404, and llms.txt links every page's markdown twin.",
+      "mutations": [
+        {
+          "op": "add",
+          "kind": "requirement",
+          "address": "primal/open-source/an-ai-tool-reads-every-documentation-page-as-text-without-a",
+          "requirementKind": "user",
+          "statement": "An AI tool or search engine reads every documentation page of Primal as text without running a browser.",
+          "success": "A plain fetch of any documented address returns that page's full text, and the same text as markdown at the address plus .md.",
+          "disqualifier": "A documented address returns an empty page shell, or text only after script runs.",
+          "evidence": "TL's SEO and LLM pass for six public assets (session 1C, brief of 2026-12-11; the reference is the brand book's 0.14.0, Mycelium-LLC/mycelium-brand#53).",
+          "role": "a developer's AI coding tool",
+          "action": "read Primal's documentation",
+          "outcome": "it answers how to use Primal from Primal's own words"
+        },
+        {
+          "op": "add",
+          "kind": "requirement",
+          "address": "primal/open-source/each-component-s-use-and-contract-has-an-address-of-its-own",
+          "requirementKind": "user",
+          "statement": "Each component's use (the import and markup to copy) and its contract have an address of their own, with a title and description that say which component it is.",
+          "success": "Every component with a contract has its own page and markdown twin, listed in the sitemap and in the index for language models.",
+          "disqualifier": "A component's use can only be found inside a page about something else, or two pages share a title or description.",
+          "evidence": "TL's SEO and LLM pass for six public assets (session 1C, brief of 2026-12-11; the reference is the brand book's 0.14.0, Mycelium-LLC/mycelium-brand#53).",
+          "role": "a developer searching for how to use a part",
+          "action": "search for it by name",
+          "outcome": "I land on that part's page"
+        },
+        {
+          "op": "add",
+          "kind": "requirement",
+          "address": "primal/open-source/an-address-with-no-page-says-so",
+          "requirementKind": "user",
+          "statement": "An address with no page says there is no page there, to people and to machines.",
+          "success": "An unknown address answers with a not-found status and a page that leads back to the documentation.",
+          "disqualifier": "An unknown address answers as if it were a page.",
+          "evidence": "TL's SEO and LLM pass for six public assets (session 1C, brief of 2026-12-11; the reference is the brand book's 0.14.0, Mycelium-LLC/mycelium-brand#53).",
+          "role": "anyone following a stale link",
+          "action": "open it",
+          "outcome": "I know it is gone and where to go instead"
+        }
+      ]
     }
   ],
   "shipped": [

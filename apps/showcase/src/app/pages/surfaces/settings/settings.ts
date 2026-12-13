@@ -9,15 +9,10 @@ import {
   PrimalPreferences,
   PrimalTheme,
 } from '@mycelium-llc/primal-angular';
+import { SECTIONS } from '../places';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const SECTIONS = [
-  { slug: 'profile', title: 'Profile' },
-  { slug: 'notifications', title: 'Notifications' },
-  { slug: 'appearance', title: 'Appearance' },
-  { slug: 'account', title: 'Account' },
-];
 
 /** The settings surface: a section per address; switches save at once, forms on Save Changes. Nothing is saved anywhere (mock). */
 @Component({

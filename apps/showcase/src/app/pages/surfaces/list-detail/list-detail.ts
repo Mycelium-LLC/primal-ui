@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter } from 'rxjs';
 import { PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_FORMS, PRIMAL_TOP_LAYERS, PrimalToaster } from '@mycelium-llc/primal-angular';
 import { Report, Reports } from '../reports';
 
@@ -18,8 +20,13 @@ export class SurfacesListDetailPage {
   private readonly router = inject(Router);
   private readonly toaster = inject(PrimalToaster);
 
-  /** From the address: the report shown, if any. */
-  readonly slug = input<string>();
+  /** From the address: the report shown, if any. The item's address is a child of this page's, so the page stays while items open. */
+  private readonly route = inject(ActivatedRoute);
+  private readonly moved = toSignal(this.router.events.pipe(filter((e) => e instanceof NavigationEnd)));
+  protected readonly slug = computed<string | undefined>(() => {
+    this.moved();
+    return this.route.snapshot.firstChild?.params['slug'];
+  });
 
   protected readonly report = computed(() => (this.slug() ? this.reports.find(this.slug()!) : undefined));
   protected readonly filter = signal('');

@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, viewChild } from '@angular/core';
 import { CoverageTable } from '../../../shell/coverage-table/coverage-table';
 
 @Component({
@@ -8,11 +8,16 @@ import { CoverageTable } from '../../../shell/coverage-table/coverage-table';
   styleUrl: './media.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NativeMediaPage implements AfterViewInit {
+export class NativeMediaPage {
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('chart');
 
+  constructor() {
+    // In the browser only: a canvas is drawn by script, so a page rendered ahead of time carries the canvas's fallback text.
+    afterNextRender(() => this.draw());
+  }
+
   /** Draws a small bar chart in the page's own colours, so the canvas has something real to show. */
-  ngAfterViewInit(): void {
+  private draw(): void {
     const el = this.canvas().nativeElement;
     const ctx = el.getContext('2d');
     if (!ctx) return;

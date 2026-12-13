@@ -19,7 +19,7 @@ export const slugify = (name: string) =>
     .replace(/^-|-$/g, '') || 'report';
 
 // MOCK DATA: the reports the reference surfaces work on. Held in memory for the session; nothing is saved anywhere.
-const SEED: Report[] = [
+export const SEED: Report[] = [
   { slug: 'q3-revenue-by-plan', name: 'Q3 revenue by plan', summary: 'Revenue rose 12% over Q2, led by the Team plan in Europe.', owner: 'Ada Shapiro', state: 'positive', stateLabel: 'Published', updated: '2 hours ago' },
   { slug: 'churn-by-plan', name: 'Churn by plan', summary: 'Who left, when, and the last thing they did before they went.', owner: 'Noa Levi', state: 'progress', stateLabel: 'Draft', updated: 'yesterday' },
   { slug: 'weekly-signups', name: 'Weekly signups', summary: 'New accounts by source, every Monday.', owner: 'Sam Okafor', state: 'warning', stateLabel: 'Stale', updated: '9 days ago' },

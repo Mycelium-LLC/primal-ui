@@ -4,9 +4,9 @@ import { NAV } from '../../../shell/nav';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// The showcase's own pages, searched (mock search: no server).
+// The showcase's own pages, searched (mock search: no server). Each href is relative, so it resolves under the base href.
 const PAGES: PrimalSearchResult[] = NAV.flatMap((s) =>
-  s.pages.map((p) => ({ title: p.title, href: p.path, meta: s.title, snippet: `${s.title} › ${p.title}, built in ${p.release}.` })),
+  s.pages.map((p) => ({ title: p.title, href: p.path.slice(1), meta: s.title, snippet: `${s.title} › ${p.title}, built in ${p.release}.` })),
 );
 
 @Component({

@@ -1,6 +1,6 @@
 {
   "name": "@mycelium-llc/primal-tokens",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Mycelium Primal's design tokens: every colour, size, space, radius, motion and type value as CSS custom properties and JSON, in light and dark, from three colour choices.",
   "keywords": [
     "design-system",

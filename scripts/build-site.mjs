@@ -5,6 +5,8 @@
  *   /showcase/   the showcase, built for that address
  *   /demo/       the acceptance app, built from the packed packages
  *   /version.json the version, the commit and when it was built
+ * then scripts/site-postbuild.mjs: every page's head, its markdown twin, llms.txt, llms-full.txt,
+ * sitemap.xml and robots.txt.
  * Run after `npm run build`, or on its own: it builds the showcase itself.
  */
 import { execSync } from 'node:child_process';
@@ -31,7 +33,7 @@ cpSync(join(root, 'packages/contracts/contracts.json'), join(primal, 'contracts.
 mkdirSync(join(out, 'character'));
 for (const f of ['20-watering.png', 'square-peg.woff2', 'SQUARE-PEG-OFL.txt']) cpSync(join(root, 'apps/showcase/public/character', f), join(out, 'character', f));
 
-// The showcase, at /showcase/.
+// The showcase, at /showcase/, every page prerendered to static HTML.
 run('npx ng build showcase --base-href /showcase/ --output-path dist/site-showcase');
 cpSync(join(root, 'dist/site-showcase/browser'), join(out, 'showcase'), { recursive: true });
 rmSync(join(root, 'dist/site-showcase'), { recursive: true, force: true });
@@ -47,3 +49,6 @@ const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).ver
 const commit = execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim();
 writeFileSync(join(out, 'version.json'), JSON.stringify({ app: 'primal', version, commit, builtAt: new Date().toISOString() }, null, 2) + '\n');
 console.log(`✔ dist/site: the landing page, the showcase at /showcase/, version ${version} (${commit})`);
+
+// Every page's head and markdown twin, and the index files, from what was just built.
+run('node scripts/site-postbuild.mjs');

@@ -15,7 +15,7 @@ export const NAV: NavSection[] = [
       { path: '/foundation/colour', title: 'Colour', release: '0.1.0' },
       { path: '/foundation/typography', title: 'Typography', release: '0.1.0' },
       { path: '/foundation/spacing', title: 'Spacing', release: '0.1.0' },
-      { path: '/foundation/shape', title: 'Shape and elevation', release: '0.1.0' },
+      { path: '/foundation/shape', title: 'Radius, borders and elevation', release: '0.1.0' },
       { path: '/foundation/motion', title: 'Motion', release: '0.1.0' },
       { path: '/foundation/themes', title: 'Themes', release: '0.1.0' },
       { path: '/foundation/direction', title: 'Direction', release: '0.1.0' },
@@ -68,7 +68,7 @@ export const NAV: NavSection[] = [
     title: 'Content and cells',
     pages: [
       { path: '/content/content', title: 'Content', release: '0.7.0' },
-      { path: '/content/information', title: 'Information', release: '0.7.0' },
+      { path: '/content/information', title: 'Information parts', release: '0.7.0' },
       { path: '/content/layout', title: 'Layout', release: '0.7.0' },
       { path: '/content/cells', title: 'Cells', release: '0.7.0' },
     ],

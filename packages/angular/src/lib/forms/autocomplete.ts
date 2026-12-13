@@ -293,7 +293,8 @@ export class PrimalAutocomplete {
     const el = this.element();
     if (!el) return;
     const ok = !this.strict() || !el.value || this.all().some((i) => i.value === el.value);
-    el.setCustomValidity(ok ? '' : this.strictMessage());
+    // A page rendered on a server has no constraint validation; the browser sets it when it takes over.
+    el.setCustomValidity?.(ok ? '' : this.strictMessage());
     this.control()?.check();
   }
 }
