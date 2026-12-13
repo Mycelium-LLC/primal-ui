@@ -16,6 +16,8 @@ jobs:
     runs-on: ${{ vars.ACTIONS_RUNNER_MODE == 'self-hosted' && fromJSON('["self-hosted", "mycelium-macos"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # every page's dates come from git history
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc

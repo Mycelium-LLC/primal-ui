@@ -66,7 +66,7 @@ export class PrimalField {
     if (el instanceof HTMLInputElement && (el.type === 'range' || el.type === 'color')) return false;
     // A search box is a way in, not a question: nobody is asked to fill it.
     if (el instanceof HTMLInputElement && el.type === 'search') return false;
-    if (el instanceof HTMLSelectElement && !el.multiple) return [...el.options].some((o) => o.value === '');
+    if (el instanceof HTMLSelectElement && !el.multiple) return Array.from(el.querySelectorAll('option')).some((o) => o.value === '');
     return true;
   });
 

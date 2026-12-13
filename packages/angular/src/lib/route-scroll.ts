@@ -1,8 +1,9 @@
-import { ViewportScroller } from '@angular/common';
+import { ViewportScroller, isPlatformBrowser } from '@angular/common';
 import {
   EnvironmentProviders,
   Injectable,
   InjectionToken,
+  PLATFORM_ID,
   inject,
   makeEnvironmentProviders,
   provideEnvironmentInitializer,
@@ -38,6 +39,8 @@ export class PrimalRouteScroll {
   private watched: HTMLElement | null = null;
 
   constructor() {
+    // Scrolling belongs to a browser: where the page is rendered on a server there is nothing to scroll.
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
     inject(Router).events.subscribe((event) => {
       if (event instanceof NavigationStart) {
         const box = this.watch();

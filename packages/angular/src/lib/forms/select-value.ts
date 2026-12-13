@@ -30,7 +30,7 @@ export function primalWatchSelect(select: HTMLSelectElement): void {
 /** Applies a value code asked for before its option existed. True when it changed the select. */
 export function primalApplyWanted(select: HTMLSelectElement): boolean {
   const wanted = WANTED.get(select);
-  if (wanted === undefined || select.value === wanted || ![...select.options].some((o) => o.value === wanted)) return false;
+  if (wanted === undefined || select.value === wanted || !Array.from(select.querySelectorAll('option')).some((o) => o.value === wanted)) return false;
   Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(select, wanted);
   return true;
 }

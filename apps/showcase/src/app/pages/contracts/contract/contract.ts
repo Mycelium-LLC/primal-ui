@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
-import { Title } from '@angular/platform-browser';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PRIMAL_ACTIONS, PRIMAL_CONTENT } from '@mycelium-llc/primal-angular';
 import { CONTRACTS, LAYERS } from '../contracts';
@@ -39,12 +38,4 @@ export class ContractsContractPage {
   /** The live example's page, with its query (?step=…) split off for the router. */
   protected readonly exampleLink = computed(() => this.contract()?.example.split('?')[0] ?? '/');
   protected readonly exampleQuery = computed(() => Object.fromEntries(new URLSearchParams(this.contract()?.example.split('?')[1] ?? '')));
-
-  constructor() {
-    const title = inject(Title);
-    effect(() => {
-      const c = this.contract();
-      title.setTitle(c ? `${c.name} · Contract catalog · Primal` : 'No such contract · Primal');
-    });
-  }
 }
