@@ -1866,7 +1866,7 @@
       "version": "1.1.0",
       "name": "Readable without a browser",
       "track": "Distribution",
-      "status": "In progress (session 1C-primal-seo-llm, release/1.1.0).",
+      "status": "Shipped 2026-12-13: primal-ui#13 merged as f36873b (pinned to c5835d8, QA'd A at Standard, round 2), tag 1.1.0, GitHub release, live at primal.myceliumllc.dev. Live: 101 sitemap pages answer a plain fetch with their text, 101 markdown twins all listed in llms.txt, /nope and /showcase/nope 404. Next from QA round 2: three settings places still share one sentence after their name, and Notifications has only its name; text.md writes H₂O and mc² as 'H 2 O' and 'mc 2'; the Cells item tiles' titles link to #. Next from Lighthouse: Button mobile blocks the main thread 2.3 s (performance 72).",
       "dependsOn": [
         "1.0.1"
       ],
@@ -1875,24 +1875,24 @@
       "size": "M",
       "items": [
         {
-          "text": "Prerender every showcase page to static HTML, with hydration; the adapter renders on a server.",
-          "state": "open"
+          "text": "*Done 2026-12-13:* 104 showcase pages prerendered; live, every sitemap page answers a plain fetch with its text (fewest 272 words); hydration with no script errors on all 101 (QA round 2). Prerender every showcase page to static HTML, with hydration; the adapter renders on a server.",
+          "state": "done"
         },
         {
-          "text": "A unique title, description, canonical address and structured data on every page, from the pages and contracts themselves.",
-          "state": "open"
+          "text": "*Done 2026-12-13:* 101 unique titles and descriptions, own canonical and one valid JSON-LD each, checked live and by QA round 2. A unique title, description, canonical address and structured data on every page, from the pages and contracts themselves.",
+          "state": "done"
         },
         {
-          "text": "A markdown twin per page (each contract's written from the contract), llms.txt, llms-full.txt, sitemap.xml and robots.txt, generated.",
-          "state": "open"
+          "text": "*Done 2026-12-13:* 101 twins live as text/markdown, all linked from /llms.txt; llms-full.txt, sitemap.xml (101 URLs) and robots.txt live. A markdown twin per page (each contract's written from the contract), llms.txt, llms-full.txt, sitemap.xml and robots.txt, generated.",
+          "state": "done"
         },
         {
-          "text": "A real 404 for unknown addresses; the surface redirects as 301s.",
-          "state": "open"
+          "text": "*Done 2026-12-13:* /nope and /showcase/nope answer 404 with the Primal page; /showcase/surfaces/authentication and /settings answer 301. A real 404 for unknown addresses; the surface redirects as 301s.",
+          "state": "done"
         },
         {
-          "text": "Lighthouse before and after (home and a component page, mobile and desktop) in the QA record.",
-          "state": "open"
+          "text": "*Done 2026-12-13:* before and after for home and Button, mobile and desktop, in docs/qa/1.1.0.md. Lighthouse before and after (home and a component page, mobile and desktop) in the QA record.",
+          "state": "done"
         }
       ],
       "rollout": "Merged and tagged 1.1.0; the site deploys on the tag. No package changes behaviour in a browser; publish.yml skips packages that are not on npm yet.",
@@ -2168,6 +2168,25 @@
             2,
             3,
             4
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.0",
+      "name": "Readable without a browser",
+      "date": "2026-12-13",
+      "deployed": "Deploy workflow on tag 1.1.0 (run 49119723096): primal.myceliumllc.dev /version.json states 1.1.0 f36873b. Publish run 49119723080 green, every package skipped as not on npm yet.",
+      "delivered": "The showcase prerendered (104 pages) with hydration; a unique head, JSON-LD and a markdown twin for every page; llms.txt, llms-full.txt, sitemap.xml (101 URLs), robots.txt; a real 404 and 301s (primal-ui#13 merged f36873b, tag 1.1.0, GitHub release). Lighthouse live, before → after: Button SEO 90 → 100 and agentic 95 → 100 on mobile and desktop; home performance 69 → 94 mobile, 68 → 100 desktop.",
+      "delivers": [
+        {
+          "milestone": "1.1.0",
+          "items": [
+            1,
+            2,
+            3,
+            4,
+            5
           ]
         }
       ]
