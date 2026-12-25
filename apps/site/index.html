@@ -169,7 +169,12 @@
         <section aria-labelledby="install-title">
           <h3 id="install-title">Install Primal</h3>
           <p>Use it as it is, in a new or existing Angular 22 project.</p>
-          <pre><code>npm install @mycelium-llc/primal-tokens @mycelium-llc/primal-css @mycelium-llc/primal-angular</code></pre>
+          <p>The packages are coming to npm. Until then, build them from a clone, which needs Node 24:</p>
+          <pre><code>git clone https://github.com/Mycelium-LLC/primal-ui.git
+cd primal-ui &amp;&amp; npm install &amp;&amp; npm run pack
+
+# in your project
+npm install /path/to/primal-ui/dist/packs/*.tgz</code></pre>
           <p>Then load the styles in <code>angular.json</code>, tokens first:</p>
           <pre><code>"styles": [
   "node_modules/@mycelium-llc/primal-tokens/primal-tokens.css",
@@ -183,7 +188,7 @@
           <ol>
             <li>Make your copy with <strong>Use this template</strong> on GitHub.</li>
             <li>Set your three colours on the <a href="showcase/foundation/colour">Colour page</a> and save its file.</li>
-            <li>Write your contracts and check them: <code>npx -p @mycelium-llc/primal-contracts primal-contracts-check contracts/</code></li>
+            <li>Write your contracts in your copy and check them: <code>npm run check:contracts</code></li>
           </ol>
           <p><a class="pr-button" href="https://github.com/Mycelium-LLC/primal-ui/generate">Fork Primal</a></p>
           <p><a href="https://github.com/Mycelium-LLC/primal-ui/blob/main/docs/fork.md">Read the Fork Guide</a></p>

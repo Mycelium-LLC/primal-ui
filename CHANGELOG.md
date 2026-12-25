@@ -2,6 +2,11 @@
 
 Every release of Mycelium Primal, newest first. Each one's full plan is in [`.folio/`](.folio/README.md), and its QA record in [`docs/qa/`](docs/qa/).
 
+## 1.1.1 — Says how to get it today (2026-12-26)
+
+- **The packages are not on npm yet, and Primal now says so.** The README, the landing page, Getting started, the starter and the package READMEs told people to `npm install` packages that npm doesn't have. They now say the packages are coming to npm, and lead with the way that works today: build them from a clone and install the files.
+- Nothing in the packages' code changed.
+
 ## 1.1.0 — Readable without a browser (2026-12-13)
 
 - **Every showcase page is static HTML.** The showcase is prerendered at build time: 104 pages, among them one per component contract, Getting started and every foundation page with its tokens. A plain fetch now returns each page's full text; before, every address returned the same empty shell. The browser takes the page over (hydration) instead of drawing it again.
@@ -13,7 +18,7 @@ Every release of Mycelium Primal, newest first. Each one's full plan is in [`.fo
 - The landing page no longer restyles itself on load for colours it already has.
 - The content page "Information" is now "Information parts", as it calls them.
 
-## 1.0.1 — On npm (2026-11-15)
+## 1.0.1 — Ready for npm (2026-11-15)
 
 - The packages are ready for npmjs: each has its full description, keywords, homepage, repository, bugs, author, license, `exports` and `sideEffects`, and its own README with the Primal mark, install, a 30-second example and links back. `@mycelium-llc/primal-css` and `@mycelium-llc/primal-angular` name the Primal packages they need as peer dependencies.
 - Publishing uses npm Trusted Publishing: a release tag publishes from GitHub Actions with provenance and no stored npm token. Each package's first version is published by hand, once (`docs/publishing.md`).
@@ -22,7 +27,7 @@ Every release of Mycelium Primal, newest first. Each one's full plan is in [`.fo
 
 ## 1.0.0 — Open to everyone (2026-11-14)
 
-Primal goes public: the packages on npm as `@mycelium-llc/primal-*`, the MIT license, a landing page with a starter and a fork guide, and an acceptance app built from Primal alone.
+Primal goes public: the packages, named `@mycelium-llc/primal-*` (*corrected in 1.1.1: this said they were on npm, and they were not*), the MIT license, a landing page with a starter and a fork guide, and an acceptance app built from Primal alone.
 
 ## 0.9.0 — Every element keeps its promise
 

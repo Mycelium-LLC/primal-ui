@@ -15,10 +15,17 @@
 
 ## Install Primal
 
-In an Angular 22 project:
+The packages are coming to npm. Until then, build them from a clone (needs Node 24):
 
 ```bash
-npm install @mycelium-llc/primal-tokens @mycelium-llc/primal-css @mycelium-llc/primal-angular
+git clone https://github.com/Mycelium-LLC/primal-ui.git
+cd primal-ui && npm install && npm run pack
+```
+
+Then, in your Angular 22 project, install the files that wrote:
+
+```bash
+npm install /path/to/primal-ui/dist/packs/*.tgz
 ```
 
 Load the styles in `angular.json`, tokens first, then your own theme:
@@ -37,14 +44,14 @@ Then import what you need into a component:
 import { PRIMAL_ACTIONS, PRIMAL_FORMS } from '@mycelium-llc/primal-angular';
 ```
 
-Or start from the starter, a working app with Primal already set up:
+Or start from the starter, a working app with Primal already set up. From the folder that holds your clone, once it's packed:
 
 ```bash
-npx degit Mycelium-LLC/primal-ui/starter my-app
-cd my-app && npm install && npm start
+cp -r primal-ui/starter my-app
+cd my-app && npm install ../primal-ui/dist/packs/*.tgz && npm start
 ```
 
-Not on Angular? The two CSS packages work on any web page: link `primal-tokens.css`, then `primal.css`. The adapter's [README](packages/angular/README.md) and the showcase's [Getting started](https://primal.myceliumllc.dev/showcase/start) go further.
+Not on Angular? The two CSS packages work on any web page: install `mycelium-llc-primal-tokens-*.tgz` and `mycelium-llc-primal-css-*.tgz` the same way, then link `primal-tokens.css`, then `primal.css`. The adapter's [README](packages/angular/README.md) and the showcase's [Getting started](https://primal.myceliumllc.dev/showcase/start) go further.
 
 ## Fork Primal
 

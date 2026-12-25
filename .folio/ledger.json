@@ -1938,6 +1938,38 @@
           "outcome": "I know it is gone and where to go instead"
         }
       ]
+    },
+    {
+      "kind": "release",
+      "state": "approved",
+      "pending": null,
+      "plannedFor": null,
+      "makesTrue": [],
+      "globalOrIrreversible": false,
+      "businessMeasure": "A stranger who follows Primal's install steps ends with Primal installed.",
+      "version": "1.1.1",
+      "name": "Says how to get it today",
+      "track": "Distribution",
+      "status": "In QA 2026-12-26. Corrects 1.0.0 and 1.0.1, whose README and site said the packages were on npm; npm has never had them.",
+      "dependsOn": [
+        "1.1.0"
+      ],
+      "goal": "Every place that tells someone how to get Primal gives steps that work today, and says npm is coming.",
+      "usersSee": "The README, the landing page, Getting started, the starter and the package READMEs say the packages are coming to npm, and how to build and install them from a clone now.",
+      "size": "S",
+      "items": [
+        {
+          "text": "*Done 2026-12-26:* Correct every npm install claim, in the README, the site, the showcase, the starter, the acceptance app, the fork guide and the four package READMEs; the changelog entries for 1.0.0 and 1.0.1 say what was true.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-26:* docs/publishing.md: publish from the newest tag, and which places change back once npm has the packages.",
+          "state": "done"
+        }
+      ],
+      "rollout": "Merged and tagged 1.1.1; the site deploys on the tag. No package code changes; publish.yml skips packages that are not on npm yet.",
+      "doneWhen": "The live site and the repository make no claim that the packages are on npm, and their steps work from an empty folder.",
+      "mutations": []
     }
   ],
   "shipped": [

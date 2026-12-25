@@ -16,8 +16,17 @@
 
 ## Install
 
+This package is coming to npm. Until then, build it from a clone (needs Node 24):
+
 ```bash
-npm install --save-dev @mycelium-llc/primal-contracts
+git clone https://github.com/Mycelium-LLC/primal-ui.git
+cd primal-ui && npm install && npm run pack
+```
+
+Then, in your project:
+
+```bash
+npm install --save-dev /path/to/primal-ui/dist/packs/mycelium-llc-primal-contracts-*.tgz
 ```
 
 ## In 30 seconds
@@ -28,10 +37,10 @@ Check a folder of your own contracts against Primal's schema:
 npx primal-contracts-check contracts/
 ```
 
-Or without installing:
+Or straight from the clone, without installing:
 
 ```bash
-npx -p @mycelium-llc/primal-contracts primal-contracts-check contracts/
+node /path/to/primal-ui/packages/contracts/validate.mjs contracts/
 ```
 
 The folder must hold contracts only: every `.json` in it is read as one, named for its `id`. Read Primal's own from code:
@@ -47,10 +56,10 @@ console.log(catalog.contracts.length); // every primitive, cell and surface
 
 | Package | What it is |
 |---|---|
-| [`@mycelium-llc/primal-tokens`](https://www.npmjs.com/package/@mycelium-llc/primal-tokens) | The design tokens: CSS custom properties and JSON, light and dark |
-| [`@mycelium-llc/primal-css`](https://www.npmjs.com/package/@mycelium-llc/primal-css) | Classless CSS: plain HTML reads right, plus layout and component classes |
-| [`@mycelium-llc/primal-angular`](https://www.npmjs.com/package/@mycelium-llc/primal-angular) | The Angular 22+ adapter |
-| [`@mycelium-llc/primal-contracts`](https://www.npmjs.com/package/@mycelium-llc/primal-contracts) | Every component's contract as JSON, and a checker for your own |
+| [`@mycelium-llc/primal-tokens`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/tokens) | The design tokens: CSS custom properties and JSON, light and dark |
+| [`@mycelium-llc/primal-css`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/css) | Classless CSS: plain HTML reads right, plus layout and component classes |
+| [`@mycelium-llc/primal-angular`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/angular) | The Angular 22+ adapter |
+| [`@mycelium-llc/primal-contracts`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/contracts) | Every component's contract as JSON, and a checker for your own |
 
 All four share one version. Mycelium Primal is an open-source design system by [Mycelium](https://myceliumllc.dev), built from first principles: use it as it is, or [fork it](https://github.com/Mycelium-LLC/primal-ui/blob/main/docs/fork.md) into your own.
 

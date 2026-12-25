@@ -4,15 +4,15 @@
   Angular is the first framework with an adapter.
 </p>
 <p>
-  Want a working app right away? Start from the starter, an Angular app with Primal set up:
-  <code>npx degit Mycelium-LLC/primal-ui/starter my-app</code>.
+  Want a working app right away? Start from the <a href="https://github.com/Mycelium-LLC/primal-ui/tree/main/starter">starter</a>,
+  an Angular app with Primal set up. Its README has the steps.
 </p>
 
 <h2>1. Get the packages</h2>
-<p>Primal's packages are on npm. For an Angular project, install the tokens, the CSS and the adapter:</p>
-<pre><code>{{ install }}</code></pre>
-<p>Working on Primal itself, or trying a change before it's published? Pack it from a clone and install the files instead:</p>
+<p>Primal's packages are coming to npm. Until then, build them from a clone, which needs Node 24, and install the files:</p>
 <pre><code>{{ build }}</code></pre>
+<p>Not on Angular? Install only the tokens and the CSS:</p>
+<pre><code>{{ cssOnly }}</code></pre>
 <dl>
   <dt><code>@mycelium-llc/primal-tokens</code></dt>
   <dd>Every token as a CSS custom property, with its light and dark values (<code>primal-tokens.css</code>).</dd>
@@ -23,7 +23,7 @@
   <dt><code>@mycelium-llc/primal-contracts</code></dt>
   <dd>
     Every component's contract as JSON, with its schema, and <code>primal-contracts-check</code> to check your own when you build
-    a design system on Primal: <code>npx -p @mycelium-llc/primal-contracts primal-contracts-check path/to/contracts</code>. It reads every <code>.json</code> file in
+    a design system on Primal: <code>npx primal-contracts-check path/to/contracts</code>, once it's installed. It reads every <code>.json</code> file in
     that folder as a contract, so keep the folder for contracts only.
   </dd>
 </dl>
