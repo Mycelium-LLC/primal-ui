@@ -41,12 +41,13 @@
     "angular": [
       "primal-pagination"
     ],
-    "inputs": [
-      "pages (required)",
-      "page",
-      "label",
-      "previous",
-      "next"
+    "attributes": [
+      {
+        "name": "aria-current",
+        "on": "the page shown",
+        "value": "page",
+        "means": "The page the person is on."
+      }
     ]
   },
   "usage": {

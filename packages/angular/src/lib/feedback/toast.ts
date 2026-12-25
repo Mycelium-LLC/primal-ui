@@ -11,10 +11,12 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { PrimalPreferences } from '../preferences';
 
 export interface PrimalToastAction {
   /** The person's verb: "Undo", "View Report". */
   readonly label: string;
+  /** What the button does. The toast closes itself after it. */
   readonly run: () => void;
 }
 
@@ -82,7 +84,7 @@ export class PrimalToaster {
     class: 'pr-toaster',
     popover: 'manual',
     role: 'region',
-    'aria-label': 'Notifications',
+    '[attr.aria-label]': 'words().notifications',
     '(pointerenter)': 'hold(true)',
     '(pointerleave)': 'hold(false)',
     '[class.pr-toaster-dialog]': 'inDialog()',
@@ -102,7 +104,7 @@ export class PrimalToaster {
         @if (t.action; as action) {
           <button type="button" (click)="act(t, action)">{{ action.label }}</button>
         }
-        <button type="button" class="pr-toast-close" aria-label="Close Message" title="Close Message" (click)="remove(t.id)">
+        <button type="button" class="pr-toast-close" [attr.aria-label]="words().closeMessage" [attr.title]="words().closeMessage" (click)="remove(t.id)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
         </button>
       </div>
@@ -111,6 +113,7 @@ export class PrimalToaster {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalToasterRegion {
+  protected readonly words = inject(PrimalPreferences).words;
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   protected readonly toasts = signal<Toast[]>([]);

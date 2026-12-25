@@ -39,8 +39,13 @@
     "angular": [
       "primal-confirm-dialog"
     ],
-    "inputs": [
-      "PrimalConfirm.ask({ title, body, confirm, cancel, kind })"
+    "services": [
+      {
+        "call": "await inject(PrimalConfirm).ask(options)",
+        "options": [
+          "PrimalConfirmOptions"
+        ]
+      }
     ]
   },
   "usage": {

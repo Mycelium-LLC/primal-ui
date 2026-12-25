@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { PRIMAL_FORMS, PrimalOption } from '@mycelium-llc/primal-angular';
 import { PlainHtml } from '../../../shell/plain-html/plain-html';
 
 @Component({
   selector: 'pr-forms-select-page',
-  imports: [PRIMAL_FORMS, PlainHtml],
+  imports: [PRIMAL_FORMS, PlainHtml, RouterLink],
   templateUrl: './select.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

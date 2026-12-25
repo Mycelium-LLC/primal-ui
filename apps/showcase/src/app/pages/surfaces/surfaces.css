@@ -24,18 +24,11 @@
   padding: var(--pr-gap-group);
 }
 
-/* Two widths side by side: the same surface on a desk and on a phone. */
+/* The same surface on a desk, as wide as the page allows, and under it on a phone. */
 .pr-surface-widths {
   display: grid;
-  grid-template-columns: 1fr 22.5rem;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--pr-gap-group);
-  align-items: start;
-}
-
-@media (max-width: 64rem) {
-  .pr-surface-widths {
-    grid-template-columns: 1fr;
-  }
 }
 
 .pr-surface-widths .pr-surface-frame {

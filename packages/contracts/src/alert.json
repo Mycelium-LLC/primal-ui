@@ -41,7 +41,6 @@
   "api": {
     "css": [
       ".pr-alert",
-      "[data-tone]",
       ".pr-banner",
       ".pr-alert-title",
       ".pr-alert-actions"
@@ -49,11 +48,32 @@
     "angular": [
       "primal-alert"
     ],
-    "inputs": [
-      "tone: info | success | warning | danger",
-      "title",
-      "banner",
-      "live"
+    "attributes": [
+      {
+        "name": "data-tone",
+        "on": ".pr-alert",
+        "value": "info",
+        "means": "News that asks nothing.",
+        "default": true
+      },
+      {
+        "name": "data-tone",
+        "on": ".pr-alert",
+        "value": "success",
+        "means": "It worked, and the page needs to say so."
+      },
+      {
+        "name": "data-tone",
+        "on": ".pr-alert",
+        "value": "warning",
+        "means": "It still works, and needs attention soon."
+      },
+      {
+        "name": "data-tone",
+        "on": ".pr-alert",
+        "value": "danger",
+        "means": "It failed, or something is about to be lost."
+      }
     ]
   },
   "usage": {

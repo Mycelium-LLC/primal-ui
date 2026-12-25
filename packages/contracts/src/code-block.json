@@ -37,11 +37,6 @@
     ],
     "angular": [
       "primal-code-block"
-    ],
-    "inputs": [
-      "code (required)",
-      "language",
-      "copyLabel"
     ]
   },
   "usage": {

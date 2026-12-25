@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Mycelium Primal · Design from first principles</title>
+  <title>Mycelium Primal · Design system for Angular and plain HTML</title>
   <meta name="description" content="An open-source design system where every element keeps a written promise. Use it as it is, or make it your own. MIT licensed." />
   <link rel="canonical" href="https://primal.myceliumllc.dev/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Mycelium Primal · Design from first principles" />
+  <meta property="og:title" content="Mycelium Primal · Design system for Angular and plain HTML" />
   <meta property="og:description" content="An open-source design system where every element keeps a written promise. Use it as it is, or make it your own." />
   <meta property="og:url" content="https://primal.myceliumllc.dev/" />
-  <meta property="og:image" content="https://primal.myceliumllc.dev/brand/primal-mark.png" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://primal.myceliumllc.dev/brand/primal-share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="primal/fonts/google-sans-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="primal/primal-tokens.css" />
@@ -122,7 +122,7 @@
       <div class="site-feature-words">
         <h2 id="contract-title">Every element keeps a promise</h2>
         <p>
-          Each of Primal's 53 parts has a contract: what it promises, its states, its keys, its accessibility and the markup to copy.
+          Each of Primal's 46 parts has a contract: what it promises, its states, its keys, its accessibility and the markup to copy.
           The contracts are plain JSON, framework-free, and a checker keeps your own just as complete.
         </p>
         <p><a href="showcase/contracts/catalog">Read the Contract Catalog</a></p>
@@ -171,11 +171,8 @@
           <p>Use it as it is, in a new or existing Angular 22 project.</p>
           <p>The packages are coming to npm. Until then, build them from a clone, which needs Node 24:</p>
           <pre><code>git clone https://github.com/Mycelium-LLC/primal-ui.git
-cd primal-ui &amp;&amp; npm install &amp;&amp; npm run pack
-
-# in your project
-npm install /path/to/primal-ui/dist/packs/*.tgz</code></pre>
-          <p>Then load the styles in <code>angular.json</code>, tokens first:</p>
+cd primal-ui &amp;&amp; npm install &amp;&amp; npm run pack</code></pre>
+          <p>It ends with the <code>npm install</code> line to run in your project. Then load the styles in <code>angular.json</code>, tokens first:</p>
           <pre><code>"styles": [
   "node_modules/@mycelium-llc/primal-tokens/primal-tokens.css",
   "node_modules/@mycelium-llc/primal-css/src/primal.css"
@@ -188,7 +185,7 @@ npm install /path/to/primal-ui/dist/packs/*.tgz</code></pre>
           <ol>
             <li>Make your copy with <strong>Use this template</strong> on GitHub.</li>
             <li>Set your three colours on the <a href="showcase/foundation/colour">Colour page</a> and save its file.</li>
-            <li>Write your contracts in your copy and check them: <code>npm run check:contracts</code></li>
+            <li>Write your contracts in your copy, build them with <code>node packages/contracts/build.mjs</code>, and check them with <code>npm run check:contracts</code></li>
           </ol>
           <p><a class="pr-button" href="https://github.com/Mycelium-LLC/primal-ui/generate">Fork Primal</a></p>
           <p><a href="https://github.com/Mycelium-LLC/primal-ui/blob/main/docs/fork.md">Read the Fork Guide</a></p>

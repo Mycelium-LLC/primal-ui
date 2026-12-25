@@ -34,6 +34,14 @@
     "css": [
       ".pr-breadcrumbs",
       "[aria-current=\"page\"]"
+    ],
+    "attributes": [
+      {
+        "name": "aria-current",
+        "on": "the last item",
+        "value": "page",
+        "means": "The page itself."
+      }
     ]
   },
   "usage": {

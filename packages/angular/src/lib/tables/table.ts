@@ -1,4 +1,5 @@
 import { DestroyRef, Directive, ElementRef, afterNextRender, inject, input, booleanAttribute } from '@angular/core';
+import { PrimalPreferences } from '../preferences';
 import { outputFromObservable } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
 import { PrimalAnnouncer } from '../behaviour/announcer';
@@ -6,10 +7,11 @@ import { PrimalAnnouncer } from '../behaviour/announcer';
 export type PrimalSortDirection = 'ascending' | 'descending';
 
 export interface PrimalSort {
-  /** The column's index, from 0, and its header's words. */
+  /** The column's index, from 0. */
   readonly column: number;
+  /** Its header's words. */
   readonly label: string;
-  /** null: back to the order the rows came in. */
+  /** How it is sorted now. null: back to the order the rows came in. */
   readonly direction: PrimalSortDirection | null;
 }
 
@@ -34,9 +36,11 @@ const NEXT: Record<string, PrimalSortDirection | null> = { none: 'ascending', as
   host: { '[class.pr-sortable]': 'sortable()' },
 })
 export class PrimalTable {
+  private readonly words = inject(PrimalPreferences).words;
   private readonly table = inject<ElementRef<HTMLTableElement>>(ElementRef).nativeElement;
   private readonly announcer = inject(PrimalAnnouncer);
 
+  /** Its columns can be sorted. Turn off where the order of the rows is the point. */
   readonly sortable = input(true, { transform: booleanAttribute });
 
   private readonly sorts = new Subject<PrimalSort>();
@@ -91,7 +95,7 @@ export class PrimalTable {
     if (direction) th.setAttribute('aria-sort', direction);
 
     const label = th.textContent?.trim() ?? '';
-    this.announcer.announce(direction ? `Sorted by ${label}, ${direction}.` : `Back to the original order.`);
+    this.announcer.announce(direction ? this.words().sorted(label, direction) : this.words().originalOrder);
 
     this.active = direction ? { column, direction, numeric: th.hasAttribute('data-numeric') } : null;
     if (this.sorts.observed) {

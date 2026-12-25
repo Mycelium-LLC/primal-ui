@@ -154,6 +154,86 @@
         "source": "/showcase/surfaces/settings",
         "destination": "/showcase/surfaces/settings/profile",
         "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/stack",
+        "destination": "/showcase/contracts/catalog/layout",
+        "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/stack.md",
+        "destination": "/showcase/contracts/catalog/layout.md",
+        "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/inline",
+        "destination": "/showcase/contracts/catalog/layout",
+        "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/inline.md",
+        "destination": "/showcase/contracts/catalog/layout.md",
+        "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/grid",
+        "destination": "/showcase/contracts/catalog/layout",
+        "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/grid.md",
+        "destination": "/showcase/contracts/catalog/layout.md",
+        "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/container",
+        "destination": "/showcase/contracts/catalog/layout",
+        "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/container.md",
+        "destination": "/showcase/contracts/catalog/layout.md",
+        "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/divider",
+        "destination": "/showcase/contracts/catalog/layout",
+        "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/divider.md",
+        "destination": "/showcase/contracts/catalog/layout.md",
+        "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/search-field",
+        "destination": "/showcase/contracts/catalog/search",
+        "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/search-field.md",
+        "destination": "/showcase/contracts/catalog/search.md",
+        "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/item-tile",
+        "destination": "/showcase/contracts/catalog/card",
+        "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/item-tile.md",
+        "destination": "/showcase/contracts/catalog/card.md",
+        "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/subscribe",
+        "destination": "/showcase/contracts/catalog/form",
+        "type": 301
+      },
+      {
+        "source": "/showcase/contracts/catalog/subscribe.md",
+        "destination": "/showcase/contracts/catalog/form.md",
+        "type": 301
       }
     ]
   }

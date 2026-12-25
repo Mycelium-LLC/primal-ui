@@ -1,4 +1,4 @@
-<h1>Direction</h1>
+<h1>Right to left and Hebrew</h1>
 <p>
   Every component is laid out with logical properties: start and end instead of left and right, block and inline instead of
   top and side. That way the same styles work left to right and right to left. Switch Direction in the header and the whole
@@ -28,3 +28,45 @@
     </ul>
   </section>
 </div>
+
+<h2>Hebrew, including Primal's own words</h2>
+<p>
+  Turning a page around is half the work. A component also says things on its own: "Optional" beside a label, "Close Dialog" to a
+  screen reader, the message under a wrong answer. One call says them all in Hebrew, and sets the page's language and direction:
+</p>
+<primal-code-block language="TypeScript" [code]="speak" />
+<p>Try it on this page. Send the form empty to see the messages.</p>
+<p>
+  <button primalButton type="button" (click)="toggle()">{{ hebrew() ? 'Show in English' : 'הצגה בעברית' }}</button>
+</p>
+<form class="pr-region" primalForm (validSubmit)="sent.set(true)" (input)="sent.set(false)" [attr.lang]="hebrew() ? 'he' : 'en'" [attr.aria-label]="t().form">
+  <primal-field [label]="t().name"><input primalControl type="text" name="name" autocomplete="name" required /></primal-field>
+  <primal-field [label]="t().email"><input primalControl type="email" name="email" autocomplete="email" required /></primal-field>
+  <primal-field [label]="t().seats">
+    <primal-number><input primalControl type="number" name="seats" min="1" max="50" value="3" /></primal-number>
+  </primal-field>
+  <primal-field [label]="t().note"><textarea primalControl name="note" rows="2"></textarea></primal-field>
+  <div class="pr-form-actions">
+    <button primalButton type="submit" emphasis="primary">{{ t().send }}</button>
+  </div>
+  <p role="status">{{ sent() ? t().sent : '' }}</p>
+</form>
+<p>
+  Your own text stays yours to translate. Another language is one object: copy <code>primalEnglish</code>, write its words and
+  messages, and give it to <code>speak()</code>.
+</p>
+
+<h2>Names and numbers that read the other way</h2>
+<p>
+  An English name, a phone number or a version inside a Hebrew sentence can pull the punctuation around it out of place. Wrap each
+  one in <code>&lt;bdi&gt;</code> and it keeps to itself:
+</p>
+<primal-code-block language="HTML" [code]="mixed" />
+<p class="pr-region" dir="rtl" lang="he"><span>הקובץ <bdi>report-v2.pdf</bdi> נשלח אל <bdi>Ada Shapiro</bdi>, בשעה <bdi>14:30</bdi>.</span></p>
+
+<h2>What to check</h2>
+<ul>
+  <li>Arrows and progress point the way the page reads. Clocks, media controls and logos never flip.</li>
+  <li>The arrow keys follow the screen: in tabs and toolbars, the left arrow moves left.</li>
+  <li>Email, phone and code fields hold left-to-right text, and their labels stay at the start of the line.</li>
+</ul>

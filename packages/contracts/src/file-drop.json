@@ -44,10 +44,12 @@
     "angular": [
       "primal-file-drop"
     ],
-    "inputs": [
-      "dragWords",
-      "chooseWords",
-      "dropWords"
+    "attributes": [
+      {
+        "name": "data-dragging",
+        "on": ".pr-drop-zone",
+        "means": "A file is over the zone. Angular sets it for you."
+      }
     ]
   },
   "usage": {

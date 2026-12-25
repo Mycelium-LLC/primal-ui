@@ -26,7 +26,7 @@ export const appConfig: ApplicationConfig = {
 };`;
 
   protected readonly prefs = `import { inject } from '@angular/core';
-import { PrimalPreferences } from '@mycelium-llc/primal-angular';
+import { PrimalPreferences, primalHebrew } from '@mycelium-llc/primal-angular';
 
 export class AppShell {
   private readonly prefs = inject(PrimalPreferences);
@@ -36,7 +36,7 @@ export class AppShell {
   }
 
   protected useHebrew(): void {
-    this.prefs.direction.set('rtl'); // 'ltr' | 'rtl'
+    this.prefs.speak(primalHebrew); // the words, lang="he" and dir="rtl"
   }
 
   protected keepScrollOnPageChange(): void {
@@ -56,10 +56,9 @@ export class AppShell {
   protected readonly build = `git clone https://github.com/Mycelium-LLC/primal-ui.git
 cd primal-ui
 npm install
-npm run pack            # writes dist/packs/*.tgz
+npm run pack            # ends with the line to install them
+`;
 
-# in your project
-npm install /path/to/primal-ui/dist/packs/*.tgz`;
-
-  protected readonly cssOnly = `npm install /path/to/primal-ui/dist/packs/mycelium-llc-primal-{tokens,css}-*.tgz`;
+  protected readonly agents = `The interface is built with Mycelium Primal. Before you use a part, read
+node_modules/@mycelium-llc/primal-angular/docs/README.md, then that part's file beside it.`;
 }

@@ -41,6 +41,26 @@
       ".pr-split-list",
       ".pr-split-detail",
       ".pr-split-back"
+    ],
+    "attributes": [
+      {
+        "name": "data-showing",
+        "on": ".pr-split",
+        "value": "list",
+        "means": "On a phone, the list shows."
+      },
+      {
+        "name": "data-showing",
+        "on": ".pr-split",
+        "value": "detail",
+        "means": "On a phone, the open item shows."
+      },
+      {
+        "name": "aria-current",
+        "on": ".pr-list-items > li",
+        "value": "true",
+        "means": "The open item."
+      }
     ]
   },
   "usage": {

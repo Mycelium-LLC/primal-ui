@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { inject, ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { PrimalPreferences } from '../preferences';
 
 /**
  * Moves through one list, page by page. The first and last pages and the ones around yours are
@@ -11,22 +12,22 @@ import { ChangeDetectionStrategy, Component, computed, input, model } from '@ang
   selector: 'primal-pagination',
   host: { class: 'pr-pagination' },
   template: `
-    <nav [attr.aria-label]="label()">
+    <nav [attr.aria-label]="label() ?? words().pages">
       <ul>
         <li>
-          <button type="button" [disabled]="page() <= 1" (click)="page.set(page() - 1)">{{ previous() }}</button>
+          <button type="button" [disabled]="page() <= 1" (click)="page.set(page() - 1)">{{ previous() ?? words().previousPage }}</button>
         </li>
         @for (p of shown(); track $index) {
           <li>
             @if (p === null) {
               <span class="pr-pagination-gap" aria-hidden="true">…</span>
             } @else {
-              <button type="button" [attr.aria-current]="p === page() ? 'page' : null" [attr.aria-label]="'Page ' + p" (click)="page.set(p)">{{ p }}</button>
+              <button type="button" [attr.aria-current]="p === page() ? 'page' : null" [attr.aria-label]="words().page(p)" (click)="page.set(p)">{{ p }}</button>
             }
           </li>
         }
         <li>
-          <button type="button" [disabled]="page() >= pages()" (click)="page.set(page() + 1)">{{ next() }}</button>
+          <button type="button" [disabled]="page() >= pages()" (click)="page.set(page() + 1)">{{ next() ?? words().nextPage }}</button>
         </li>
       </ul>
     </nav>
@@ -34,13 +35,17 @@ import { ChangeDetectionStrategy, Component, computed, input, model } from '@ang
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalPagination {
+  protected readonly words = inject(PrimalPreferences).words;
+  /** How many pages there are. */
   readonly pages = input.required<number>();
   /** The page shown, from 1. */
   readonly page = model(1);
   /** What the list is, read aloud: "Invoices, pages". */
-  readonly label = input('Pages');
-  readonly previous = input('Previous Page');
-  readonly next = input('Next Page');
+  readonly label = input<string>();
+  /** The words on the way back; by default, in the chosen language. */
+  readonly previous = input<string>();
+  /** The words on the way on; by default, in the chosen language. */
+  readonly next = input<string>();
 
   /** 1 … 4 5 6 … 12: null is a gap. */
   protected readonly shown = computed<(number | null)[]>(() => {

@@ -54,14 +54,16 @@
 
 <h2>Several from a list</h2>
 <p>When the person can choose more than one, the list stays open in the page, so they see everything they've chosen.</p>
-<primal-field label="Languages" description="Hold Ctrl or Cmd to choose more than one.">
-  <select primalControl multiple size="4">
-    <option selected>English</option>
-    <option>Hebrew</option>
-    <option>Portuguese</option>
-    <option>Arabic</option>
-  </select>
-</primal-field>
+<primal-field-group legend="Which languages do you write in?" description="Choose all that apply.">
+  <primal-field label="English"><input primalControl type="checkbox" name="languages" value="en" checked /></primal-field>
+  <primal-field label="Hebrew"><input primalControl type="checkbox" name="languages" value="he" /></primal-field>
+  <primal-field label="Portuguese"><input primalControl type="checkbox" name="languages" value="pt" /></primal-field>
+  <primal-field label="Arabic"><input primalControl type="checkbox" name="languages" value="ar" /></primal-field>
+</primal-field-group>
+<p>
+  It is a <a routerLink="/forms/choices">group of checkboxes</a>, because the browser's own list of several needs a key held down
+  that most people don't know about.
+</p>
 
 <h2>Autocomplete</h2>
 <p>

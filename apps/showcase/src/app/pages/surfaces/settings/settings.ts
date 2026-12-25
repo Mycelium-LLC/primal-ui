@@ -46,14 +46,6 @@ export class SurfacesSettingsPage {
     { label: 'When someone comments', description: 'Only on reports you own.', on: false },
     { label: 'A weekly summary', description: 'Mondays at 09:00.', on: true },
   ];
-  protected readonly savedNote = signal<string | null>(null);
-  private noteTimer?: ReturnType<typeof setTimeout>;
-  /** A switch saves the moment it changes, and says so beside itself for two seconds. */
-  protected toggled(label: string): void {
-    clearTimeout(this.noteTimer);
-    this.savedNote.set(label);
-    this.noteTimer = setTimeout(() => this.savedNote.set(null), 2000);
-  }
 
   protected readonly themes: { value: PrimalTheme; label: string; description: string }[] = [
     { value: 'system', label: 'Follow the system', description: 'Light by day, dark by night, as your device says.' },

@@ -1,0 +1,98 @@
+{
+  "$schema": "../schema.json",
+  "id": "layout",
+  "name": "Layout",
+  "layer": "primitive",
+  "layerWhy": "It arranges other parts by space; it keeps no promise to the person of its own.",
+  "promise": "What belongs together sits together, and the space between says how related things are.",
+  "expectation": "Groups you can see without a box around them.",
+  "evidence": "Strip every border and fill and the grouping still reads.",
+  "behaviour": [
+    "Stack: one under the other, a known gap apart. A list drops its bullets in a stack, a row or a grid.",
+    "Inline: side by side, lined up on their middles, wrapping when room runs out; .pr-push sends one to the end.",
+    "Grid: equal columns, as many as fit, one on a phone.",
+    "Container: a centred column at reading width, with the gutter at its edges.",
+    "Divider: a line where one section ends and the next begins; between controls in a row it stands upright."
+  ],
+  "context": "Any page. Reach for it before a card or a border; a form's fields already carry their own gap and need no stack.",
+  "relationships": [
+    "The gap says how related the parts are: component inside one thing, group between its parts, section between sections.",
+    "Children of a grid are equals.",
+    "Every page has one container."
+  ],
+  "states": [
+    "Component gap",
+    "Group gap",
+    "Section gap",
+    "Wrapped",
+    "One column"
+  ],
+  "accessibility": [
+    "Keeps the markup's order: what is seen first is read first.",
+    "A divider is an <hr>, announced as a separator."
+  ],
+  "failures": [
+    "Never a box to make a group.",
+    "Never scrolls the page sideways.",
+    "Never a line as decoration."
+  ],
+  "do": [
+    "Pick the gap by relation.",
+    "Set --pr-grid-min to the narrowest its content reads well at.",
+    "Use data-width=\"full\" for an app screen that uses the whole width."
+  ],
+  "dont": [
+    "Margins on each child instead.",
+    "A grid for a form.",
+    "A container inside a container.",
+    "Lines between every row of a form."
+  ],
+  "api": {
+    "css": [
+      ".pr-stack",
+      ".pr-inline",
+      ".pr-push",
+      ".pr-grid",
+      ".pr-container",
+      "hr",
+      ".pr-divider"
+    ],
+    "attributes": [
+      {
+        "name": "data-gap",
+        "on": ".pr-stack, .pr-inline, .pr-grid",
+        "value": "component",
+        "means": "Parts of one thing."
+      },
+      {
+        "name": "data-gap",
+        "on": ".pr-stack, .pr-inline, .pr-grid",
+        "value": "group",
+        "means": "Things in one group.",
+        "default": true
+      },
+      {
+        "name": "data-gap",
+        "on": ".pr-stack, .pr-inline, .pr-grid",
+        "value": "section",
+        "means": "Separate sections."
+      },
+      {
+        "name": "data-width",
+        "on": ".pr-container",
+        "value": "full",
+        "means": "The whole width, for an app screen."
+      },
+      {
+        "name": "--pr-grid-min",
+        "on": ".pr-grid",
+        "value": "a length",
+        "means": "The narrowest a column may be, such as 12rem."
+      }
+    ]
+  },
+  "usage": {
+    "markup": "<main class=\"pr-container\">\n  <div class=\"pr-stack\">\n    <div class=\"pr-inline\" data-gap=\"component\">\n      <strong>Ada Shapiro</strong>\n      <span class=\"pr-badge\">Owner</span>\n      <button type=\"button\" class=\"pr-button-quiet pr-push\">Message Ada</button>\n    </div>\n    <hr class=\"pr-divider\" />\n    <div class=\"pr-grid\" style=\"--pr-grid-min: 12rem\">…equal parts…</div>\n  </div>\n</main>"
+  },
+  "example": "/content/layout"
+}

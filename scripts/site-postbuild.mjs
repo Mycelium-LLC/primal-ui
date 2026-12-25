@@ -22,6 +22,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { transform } from 'esbuild';
 import { JSDOM } from 'jsdom';
+import { contractMarkdown } from '../packages/contracts/markdown.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist/site');
@@ -49,7 +50,6 @@ async function loadTs(file) {
   return import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 }
 const { NAV } = await loadTs(join(root, 'apps/showcase/src/app/shell/nav.ts'));
-const LAYER_TITLE = { primitive: 'primitive', cell: 'cell', surface: 'surface' };
 
 /* ── the pages the prerender produced ─────────────────────────────────────── */
 // The client-only shell is never served: every address has its own page.
@@ -317,76 +317,6 @@ function tidy(md) {
     .trim();
 }
 
-/* ── each contract's twin, written from the contract itself ───────────────── */
-function contractMarkdown(c) {
-  const list = (items) => items.map((l) => `- ${l}`).join('\n');
-  const code = (s) => s.map((x) => `\`${x}\``).join(', ');
-  const usage = [];
-  if (c.usage.import) usage.push('```ts', c.usage.import, '```', '');
-  usage.push('```html', c.usage.markup, '```');
-  return [
-    `# ${c.name}`,
-    '',
-    `${c.name} is a ${LAYER_TITLE[c.layer]} in ${NAME}. ${c.layerWhy}`,
-    '',
-    `## How to use ${c.name} in Primal`,
-    '',
-    c.usage.import ? 'In Angular, import it and write the markup:' : 'Write the markup; the CSS in `@mycelium-llc/primal-css` styles it, with or without a framework:',
-    '',
-    ...usage,
-    '',
-    `See it live: ${pageUrl(c.example.split('?')[0])}`,
-    '',
-    '## What it promises',
-    '',
-    `- **It promises:** ${c.promise}`,
-    `- **Its presence says:** ${c.expectation}`,
-    `- **It shows it kept it:** ${c.evidence}`,
-    '',
-    '## Behaviour',
-    '',
-    list(c.behaviour),
-    '',
-    '## Context',
-    '',
-    c.context,
-    '',
-    '## Relationships',
-    '',
-    list(c.relationships),
-    '',
-    '## States',
-    '',
-    list(c.states),
-    '',
-    '## Accessibility',
-    '',
-    list(c.accessibility),
-    '',
-    '## It never',
-    '',
-    list(c.failures),
-    '',
-    "## Do and don't",
-    '',
-    '**Do**',
-    '',
-    list(c.do),
-    '',
-    "**Don't**",
-    '',
-    list(c.dont),
-    '',
-    '## API',
-    '',
-    `- **CSS:** ${code(c.api.css)}`,
-    ...(c.api.angular?.length ? [`- **Angular:** ${code(c.api.angular)}`] : []),
-    ...(c.api.inputs?.length ? ['- **Inputs and outputs:**', ...c.api.inputs.map((i) => `  - ${i}`)] : []),
-    '',
-    `The contract as data: \`${c.id}\` in ${SITE}/primal/contracts.json (schema: ${REPO}/blob/main/packages/contracts/schema.json).`,
-  ].join('\n');
-}
-
 /* ── structured data ──────────────────────────────────────────────────────── */
 const ORG_ID = `${SITE}/#org`;
 const SITE_ID = `${SITE}/#website`;
@@ -470,12 +400,12 @@ function writeHead(html, head) {
   meta('property', 'og:title', head.title);
   meta('property', 'og:description', head.description);
   meta('property', 'og:url', head.canonical);
-  // The Primal mark, square: a card the size of a mark, never a missing wide picture.
-  meta('property', 'og:image', `${SITE}/brand/primal-mark.png`);
-  meta('property', 'og:image:width', '256');
-  meta('property', 'og:image:height', '256');
-  meta('property', 'og:image:alt', 'The Primal mark');
-  meta('name', 'twitter:card', 'summary');
+  // The wide card a shared link shows: the headline beside real parts, drawn with Primal's own CSS.
+  meta('property', 'og:image', `${SITE}/brand/primal-share.png`);
+  meta('property', 'og:image:width', '1200');
+  meta('property', 'og:image:height', '630');
+  meta('property', 'og:image:alt', 'Design from first principles. A list with a person and an agent, and a Send Reminders button, drawn with Primal.');
+  meta('name', 'twitter:card', 'summary_large_image');
   const ld = set('script#ld-page', (d) => {
     const s = d.createElement('script');
     s.id = 'ld-page';
@@ -508,7 +438,7 @@ for (const p of routes) {
   const isPlace = title.split(' · ').length === 3 && !contract && !isMockItem(p);
   let description;
   if (p === '/') description = software.description;
-  else if (contract) description = snippet(`${contract.name}, a ${LAYER_TITLE[contract.layer]} in Primal: ${contract.promise} ${contract.expectation}`);
+  else if (contract) description = snippet(`${contract.name}, a ${contract.layer} in Primal: ${contract.promise} ${contract.expectation}`);
   else {
     const first = [...body.querySelectorAll('p')].find((x) => !x.closest('nav, .pr-demo, .pr-demo-row, [aria-hidden="true"]') && squash(x.textContent).trim().length > 40);
     if (!first) fail(`${p}: no paragraph to describe it by.`);
@@ -524,7 +454,7 @@ for (const p of routes) {
   const section = sectionOf(p);
   const crumbs = [{ name: NAME, url: `${SITE}/` }, { name: 'Showcase', url: pageUrl('/') }];
   if (section?.path) crumbs.push({ name: section.name, url: pageUrl(section.path) });
-  if (p !== '/') crumbs.push({ name: title.split(' · ')[0], url: pageUrl(p) });
+  if (p !== '/') crumbs.push({ name: contract?.name ?? NAV.flatMap((s) => s.pages).find((x) => x.path === p)?.title ?? title.split(' · ')[0], url: pageUrl(p) });
   const dates = datesOf(sourceOf(p));
   const type = p === '/' || p === '/contracts/catalog' ? 'CollectionPage' : 'TechArticle';
   const head = {
@@ -537,7 +467,7 @@ for (const p of routes) {
   // The prerender's font preload is written from the server root (/media/…), past the base href.
   writeFileSync(file, writeHead(html.replaceAll('href="/media/', 'href="/showcase/media/'), head));
 
-  let md = contract ? contractMarkdown(contract) : convert(body, pageUrl(p));
+  let md = contract ? contractMarkdown(contract, { site: SITE, repo: REPO }) : convert(body, pageUrl(p));
   if (!/^# /m.test(md)) md = `# ${title}\n\n${md}`;
   const words = md.split(/\s+/).length;
   if (words < 80) fail(`${p} came out with only ${words} words of markdown.`);

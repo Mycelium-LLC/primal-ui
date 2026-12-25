@@ -12,6 +12,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import type { PrimalActionKind } from '../behaviour/model';
 import { primalLayerId, primalPlace } from '../top-layers/place';
 
 /** The button that opens a menu. */
@@ -30,7 +31,8 @@ export class PrimalMenuTrigger {
 })
 export class PrimalMenuItem {
   readonly element = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
-  readonly kind = input<string>();
+  /** What the command does; a destructive one is drawn as danger. */
+  readonly kind = input<PrimalActionKind>();
 }
 
 /**

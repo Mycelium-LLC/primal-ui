@@ -9,7 +9,8 @@
   "evidence": "It is drawn only inside a list of cards; the title link covers it; its payload stays and wraps while metadata marked data-gives-way goes first.",
   "behaviour": [
     "The whole card opens; buttons inside sit above that cover.",
-    "Narrower than 15rem, metadata gives way."
+    "Narrower than 15rem, metadata gives way.",
+    "In a narrow card (under 15rem) whatever is marked data-gives-way goes first; the title stays and wraps, never cut."
   ],
   "context": "Collections people open: reports, issues, products. Never a page, a section, or a lone piece of content.",
   "relationships": [
@@ -29,7 +30,8 @@
     "Never cuts its title."
   ],
   "do": [
-    "Name its payload; mark what can give way."
+    "Name its payload; mark what can give way.",
+    "Mark everything but the title data-gives-way where cards can be narrow."
   ],
   "dont": [
     "A card around a form."
@@ -40,8 +42,20 @@
       ".pr-card",
       ".pr-card-title",
       ".pr-card-meta",
-      ".pr-card-media",
-      "[data-gives-way]"
+      ".pr-card-media"
+    ],
+    "attributes": [
+      {
+        "name": "data-gives-way",
+        "on": "anything in .pr-card",
+        "means": "Hidden first when the card is narrow."
+      },
+      {
+        "name": "--pr-card-min",
+        "on": ".pr-cards",
+        "value": "a length",
+        "means": "The narrowest a card may be."
+      }
     ]
   },
   "usage": {

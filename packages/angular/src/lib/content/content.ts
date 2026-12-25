@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { inject, ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { PrimalPreferences } from '../preferences';
 import { PrimalButton } from '../actions/button';
 
 /**
@@ -13,21 +14,25 @@ import { PrimalButton } from '../actions/button';
   host: { class: 'pr-code-block' },
   template: `
     <div class="pr-code-block-bar">
-      <span>{{ language() }}</span>
-      <button primalButton type="button" emphasis="quiet" kind="constructive" [run]="copy">{{ copyLabel() }}</button>
+      <span>{{ language() ?? words().codeLanguage }}</span>
+      <button primalButton type="button" emphasis="quiet" kind="constructive" [run]="copy">{{ copyLabel() ?? words().copyCode }}</button>
     </div>
-    <pre tabindex="0" [attr.aria-label]="language() + ' code'"><code>{{ code() }}</code></pre>
+    <pre tabindex="0" [attr.aria-label]="words().code(language() ?? '')"><code>{{ code() }}</code></pre>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalCodeBlock {
+  protected readonly words = inject(PrimalPreferences).words;
+  /** The code, as it is copied. */
   readonly code = input.required<string>();
-  readonly language = input('Code');
-  readonly copyLabel = input('Copy Code');
+  /** The language, named above the code: "TypeScript". */
+  readonly language = input<string>();
+  /** The words on the copy button; by default, in the chosen language. */
+  readonly copyLabel = input<string>();
 
   protected readonly copy = async () => {
     await navigator.clipboard.writeText(this.code());
-    return 'Copied';
+    return this.words().copied;
   };
 }
 
@@ -36,14 +41,16 @@ export class PrimalCodeBlock {
  * to load. The name is what is read; the initials are only seen.
  *
  *   <primal-avatar name="Ada Shapiro" src="/people/ada.jpg" />
+ *   <primal-avatar name="Desk" kind="agent" />
  */
 @Component({
   selector: 'primal-avatar',
   host: {
     class: 'pr-avatar',
     role: 'img',
-    '[attr.aria-label]': 'name()',
+    '[attr.aria-label]': "kind() === 'agent' ? words().agent(name()) : name()",
     '[attr.data-size]': 'size()',
+    '[attr.data-kind]': "kind() === 'agent' ? 'agent' : null",
   },
   template: `
     @if (src() && !failed()) {
@@ -55,9 +62,15 @@ export class PrimalCodeBlock {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalAvatar {
+  protected readonly words = inject(PrimalPreferences).words;
+  /** Whose it is, read aloud; its initials show when there is no picture. */
   readonly name = input.required<string>();
+  /** The address of a picture. If it fails to load, the initials show. */
   readonly src = input<string>();
+  /** Small in a line of text, medium in a list, large at the head of a page. */
   readonly size = input<'small' | 'medium' | 'large'>('medium');
+  /** A person is round. An agent is square with an ink edge, and "agent" is read with its name. */
+  readonly kind = input<'person' | 'agent'>('person');
 
   protected readonly failed = signal(false);
   /** The first letters of the first and last words: "Ada Shapiro" is AS, "Primal" is P. */
@@ -92,6 +105,7 @@ export class PrimalAvatar {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalEmpty {
+  /** What is empty, in the person’s words: "No invoices yet". */
   readonly title = input.required<string>();
   /** Why it is empty, and what makes it fill. */
   readonly reason = input.required<string>();

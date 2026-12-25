@@ -49,11 +49,6 @@
     ],
     "angular": [
       "button[primalIconButton], a[primalIconButton]"
-    ],
-    "inputs": [
-      "label: its name (required)",
-      "emphasis: quiet by default",
-      "kind"
     ]
   },
   "usage": {

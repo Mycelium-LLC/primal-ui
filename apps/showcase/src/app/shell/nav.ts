@@ -18,7 +18,7 @@ export const NAV: NavSection[] = [
       { path: '/foundation/shape', title: 'Radius, borders and elevation', release: '0.1.0' },
       { path: '/foundation/motion', title: 'Motion', release: '0.1.0' },
       { path: '/foundation/themes', title: 'Themes', release: '0.1.0' },
-      { path: '/foundation/direction', title: 'Direction', release: '0.1.0' },
+      { path: '/foundation/direction', title: 'Right to left and Hebrew', release: '0.1.0' },
     ],
   },
   {

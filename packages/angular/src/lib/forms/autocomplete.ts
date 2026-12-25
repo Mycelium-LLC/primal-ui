@@ -14,6 +14,7 @@ import {
   viewChild,
   booleanAttribute,
 } from '@angular/core';
+import { PrimalPreferences } from '../preferences';
 import { PrimalControl } from './control';
 import { PrimalForm } from './form';
 import { PrimalListItem, PrimalListPopup, PrimalOption, firstEnabled, fold, lastEnabled, listKey, step, toItems } from './list';
@@ -70,14 +71,15 @@ interface Shown extends PrimalListItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalAutocomplete {
+  protected readonly words = inject(PrimalPreferences).words;
   /** The answers to offer: strings, or { value, label, group, disabled }. */
   readonly options = input<(string | PrimalOption)[]>([]);
   /** Only one of the options is a valid answer; anything else gets the strict message. */
   readonly strict = input(false, { transform: booleanAttribute });
   /** What the field says when typing leaves nothing. {text} is what the person typed. */
-  readonly emptyMessage = input('Nothing matches “{text}”.');
+  readonly emptyMessage = input<string>();
   /** The message when `strict` and the text is not one of the options. */
-  readonly strictMessage = input('Choose one of the options in the list.');
+  readonly strictMessage = input<string>();
   /**
    * What the list shows while the field is empty, in place of every option: recent searches,
    * popular pages. Give each a group ("Recent") so the list says what they are.
@@ -141,7 +143,7 @@ export class PrimalAutocomplete {
 
   protected readonly active = signal(-1);
   protected readonly activeId = computed(() => this.shown()[this.active()]?.id ?? null);
-  protected readonly emptyText = computed(() => this.emptyMessage().replace('{text}', this.query().trim()));
+  protected readonly emptyText = computed(() => this.emptyMessage()?.replace('{text}', this.query().trim()) ?? `${this.words().nothingMatches(this.query().trim())}.`);
   protected readonly status = computed(() => {
     if (!this.popup.open()) return '';
     const n = this.shown().length;
@@ -294,7 +296,7 @@ export class PrimalAutocomplete {
     if (!el) return;
     const ok = !this.strict() || !el.value || this.all().some((i) => i.value === el.value);
     // A page rendered on a server has no constraint validation; the browser sets it when it takes over.
-    el.setCustomValidity?.(ok ? '' : this.strictMessage());
+    el.setCustomValidity?.(ok ? '' : (this.strictMessage() ?? this.words().chooseFromList));
     this.control()?.check();
   }
 }

@@ -43,10 +43,8 @@
     "angular": [
       "primal-empty"
     ],
-    "inputs": [
-      "title (required)",
-      "reason (required)",
-      "[empty-art]: the product's illustration, above the words (Primal ships none)"
+    "notes": [
+      "[empty-art]: put it on the product's own illustration; it goes above the words. Primal ships none."
     ]
   },
   "usage": {

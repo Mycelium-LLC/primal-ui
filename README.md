@@ -8,7 +8,7 @@
 
 ## Why Primal
 
-- **Every element keeps a promise.** Each of its 53 parts has a contract: what it promises, its states, keys, accessibility and the markup to copy. The contracts are plain JSON, and a checker keeps yours just as complete.
+- **Every element keeps a promise.** Each of its 46 parts has a contract: what it promises, its states, keys, accessibility and the markup to copy. The contracts are plain JSON, and a checker keeps yours just as complete.
 - **Your brand in three choices.** Pick a black, a white and a primary; every colour role derives from them in light and dark, and every pair is measured against WCAG 2.2 AA.
 - **Native first.** Real `<button>`, `<input>`, `<dialog>` and popovers, with keyboard and screen readers handled, never a `<div>` dressed as one.
 - **Right to left and dark from the start.** Every rule is a logical property and every colour has its dark value.
@@ -22,11 +22,7 @@ git clone https://github.com/Mycelium-LLC/primal-ui.git
 cd primal-ui && npm install && npm run pack
 ```
 
-Then, in your Angular 22 project, install the files that wrote:
-
-```bash
-npm install /path/to/primal-ui/dist/packs/*.tgz
-```
+It ends with an `npm install` line that names the four files. Run that line in your Angular 22 project.
 
 Load the styles in `angular.json`, tokens first, then your own theme:
 
@@ -48,10 +44,23 @@ Or start from the starter, a working app with Primal already set up. From the fo
 
 ```bash
 cp -r primal-ui/starter my-app
-cd my-app && npm install ../primal-ui/dist/packs/*.tgz && npm start
+cd my-app
+# the npm install line from npm run pack, then:
+npm start
 ```
 
-Not on Angular? The two CSS packages work on any web page: install `mycelium-llc-primal-tokens-*.tgz` and `mycelium-llc-primal-css-*.tgz` the same way, then link `primal-tokens.css`, then `primal.css`. The adapter's [README](packages/angular/README.md) and the showcase's [Getting started](https://primal.myceliumllc.dev/showcase/start) go further.
+Not on Angular? The two CSS packages work on any web page: run the second line it prints, for the tokens and the CSS only, then link `primal-tokens.css`, then `primal.css`. The adapter's [README](packages/angular/README.md) and the showcase's [Getting started](https://primal.myceliumllc.dev/showcase/start) go further.
+
+## Build with a coding agent
+
+Primal's docs ship inside its packages, so an agent reads them in your own `node_modules`, for the version you installed: the markup of every part, its inputs with their types and defaults, and the exact value of every attribute. Tell yours once, in `AGENTS.md` or `CLAUDE.md`:
+
+```md
+The interface is built with Mycelium Primal. Before you use a part, read
+node_modules/@mycelium-llc/primal-angular/docs/README.md, then that part's file beside it.
+```
+
+The same pages are on the web as markdown: [llms.txt](https://primal.myceliumllc.dev/llms.txt).
 
 ## Fork Primal
 
@@ -80,7 +89,7 @@ npx ng serve showcase   # http://localhost:6840
 npm test                # the adapter's unit tests
 npm run build           # tokens, contracts, the adapter and the showcase
 npm run build:site      # the landing page and the showcase, as served
-npm run pack            # the four packages as dist/packs/*.tgz
+npm run pack            # the four packages in dist/packs, and the line to install them
 ```
 
 Read [CONTRIBUTING](CONTRIBUTING.md) first. Security reports go through [SECURITY](SECURITY.md).

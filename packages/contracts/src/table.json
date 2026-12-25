@@ -41,16 +41,47 @@
     "css": [
       "table",
       ".pr-table",
-      "[data-numeric]",
-      "td[data-empty]",
       ".pr-sort"
     ],
     "angular": [
       "table"
     ],
-    "inputs": [
-      "sortable",
-      "(sorted)"
+    "attributes": [
+      {
+        "name": "data-numeric",
+        "on": "th, td",
+        "means": "A column of numbers: lined up at the end, sorted as numbers."
+      },
+      {
+        "name": "data-empty",
+        "on": "td",
+        "means": "The one cell that says why the table is empty."
+      },
+      {
+        "name": "data-tall",
+        "on": ".pr-table",
+        "means": "Stops short of the screen's height and scrolls within itself, its header kept in view."
+      },
+      {
+        "name": "data-sort",
+        "on": "th",
+        "value": "false",
+        "means": "This column is not sortable."
+      },
+      {
+        "name": "data-sort-value",
+        "on": "td",
+        "value": "any text",
+        "means": "What the cell sorts by, when it is not its words."
+      }
+    ],
+    "services": [
+      {
+        "call": "What (sorted) tells you",
+        "options": [
+          "PrimalSort"
+        ]
+      }
     ]
   },
   "usage": {

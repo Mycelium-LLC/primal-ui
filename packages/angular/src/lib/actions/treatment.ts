@@ -20,7 +20,9 @@ export type PrimalEmphasis = 'default' | 'primary' | 'quiet';
   },
 })
 export abstract class PrimalActionTreatment {
+  /** What the action does to the person’s things. A destructive one wears the danger edge. */
   readonly kind = input<PrimalActionKind>('mutative');
+  /** How loud it is among its siblings: one primary in a place, the rest default or quiet. */
   readonly emphasis = input<PrimalEmphasis>('default');
   /** The last step of an irreversible destructive action, after its gate. */
   readonly final = input(false, { transform: booleanAttribute });

@@ -11,11 +11,13 @@
     "Payload: the results.",
     "Waits 250 ms after typing; a late answer never replaces a newer one.",
     "Empty shows its blank list (popular).",
-    "Escape clears."
+    "Escape clears.",
+    "The field on its own (.pr-search-field) is a native search input with a magnifier at its start: use it where a list is filtered in place."
   ],
   "context": "Docs, records, a product's whole content.",
   "relationships": [
-    "Built from a search field, list items, skeletons, an empty state and an alert."
+    "Built from a search field, list items, skeletons, an empty state and an alert.",
+    "The field alone sits in a bar or above a list; its placeholder may say what it searches, its label must."
   ],
   "states": [
     "Idle",
@@ -25,35 +27,41 @@
     "Failed"
   ],
   "accessibility": [
-    "A search landmark; the count and states are announced."
+    "A search landmark; the count and states are announced.",
+    "The field alone is a labelled <input type=\"search\">, inside a search landmark where it searches the page."
   ],
   "failures": [
     "Never a blank result area."
   ],
   "do": [
-    "Give it a blank list."
+    "Give it a blank list.",
+    "Say what it searches."
   ],
   "dont": [
     "A search that only works on Enter with no feedback."
   ],
   "api": {
     "css": [
+      ".pr-search-field",
+      "input[type=\"search\"]",
       ".pr-search-results",
       ".pr-search-count"
     ],
     "angular": [
       "primal-search"
     ],
-    "inputs": [
-      "label (required)",
-      "search(query) (required)",
-      "blank",
-      "blankTitle"
+    "services": [
+      {
+        "call": "Each result your search resolves with",
+        "options": [
+          "PrimalSearchResult"
+        ]
+      }
     ]
   },
   "usage": {
     "import": "import { PRIMAL_CELLS } from '@mycelium-llc/primal-angular';",
-    "markup": "<primal-search label=\"Search the docs\" [search]=\"searchDocs\" [blank]=\"popular\" />"
+    "markup": "<primal-search label=\"Search the docs\" [search]=\"searchDocs\" [blank]=\"popular\" />\n\n<!-- The field alone, with no Angular -->\n<label for=\"find\" class=\"pr-visually-hidden\">Search members</label>\n<span class=\"pr-search-field\"><input id=\"find\" type=\"search\" placeholder=\"Search members\" /></span>"
   },
   "example": "/content/cells"
 }

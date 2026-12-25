@@ -1,14 +1,14 @@
 <h1>Settings</h1>
 <p>
   A settings area: the sections listed at the side, each its own address, so "Notifications" can be linked to. A switch saves the
-  moment it changes and says so beside it; a form of several fields saves when you press Save Changes; the irreversible lives last,
+  moment it changes, and its move says so; a form of several fields saves when you press Save Changes; the irreversible lives last,
   apart, behind a confirmation.
 </p>
 
 <h2>The journey</h2>
 <ol class="pr-journey">
   <li><strong>Arrive</strong> at a section from a link, or pick one at the side.</li>
-  <li><strong>Change</strong> a setting: a switch saves at once; a form saves with Save Changes, and says "Saved" where you pressed.</li>
+  <li><strong>Change</strong> a setting: a switch saves at once, and its move is the answer; a form saves with Save Changes, and says "Saved" where you pressed.</li>
   <li><strong>Leave</strong>: nothing is lost, because every change was saved as it was made.</li>
 </ol>
 <p class="pr-moves">Next two moves, within reach in every section: the other sections at the side, and Save Changes at the end of a form.</p>
@@ -31,14 +31,9 @@
           @case ('notifications') {
             <p>Email only; nothing is sent in the night (22:00 to 07:00).</p>
             @for (n of notifications; track n.label) {
-              <div class="pr-inline" data-gap="component">
-                <primal-field [label]="n.label" [description]="n.description">
-                  <input primalControl type="checkbox" role="switch" [checked]="n.on" (change)="toggled(n.label)" />
-                </primal-field>
-                @if (savedNote() === n.label) {
-                  <span class="pr-status pr-demo-note" data-state="positive" role="status">Saved</span>
-                }
-              </div>
+              <primal-field [label]="n.label" [description]="n.description">
+                <input primalControl type="checkbox" role="switch" [checked]="n.on" />
+              </primal-field>
             }
           }
           @case ('appearance') {

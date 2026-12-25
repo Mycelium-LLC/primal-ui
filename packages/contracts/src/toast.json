@@ -47,8 +47,21 @@
     "angular": [
       "primal-toaster"
     ],
-    "inputs": [
-      "PrimalToaster.show(message, { action, duration })"
+    "attributes": [
+      {
+        "name": "data-leaving",
+        "on": ".pr-toast",
+        "means": "It is fading out. Angular sets it for you."
+      }
+    ],
+    "services": [
+      {
+        "call": "inject(PrimalToaster).show(message, options)",
+        "options": [
+          "PrimalToastOptions",
+          "PrimalToastAction"
+        ]
+      }
     ]
   },
   "usage": {

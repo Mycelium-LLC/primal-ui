@@ -269,6 +269,16 @@
       "n": 49,
       "decision": "npm, properly, with Trusted Publishing",
       "ruling": "Niko through TL, 2026-11-15: 'lets do the npm, proper, with logo and all, on hello@ account'. Primal publishes to npmjs under the npm user myceliumllc (hello@myceliumllc.dev) and organisation mycelium-llc, with npm Trusted Publishing (GitHub OIDC, no stored token; npm restricts tokens that bypass two-factor authentication). npm can trust a publisher only for a package that exists, so each package's first version is published by hand once, then its trusted publisher is set (docs/publishing.md). A brief switch to GitHub Packages the same morning was dropped before release. Replaces the NPM_TOKEN of decisions 36 and 43."
+    },
+    {
+      "n": 50,
+      "decision": "Cut two parts, fold six",
+      "ruling": "Niko, 2026-12-26, on a decision card: 'Cut both, fold six thin ones'. Subscribe and Item tile leave Primal. Stack, inline, grid, container and divider become one Layout contract, and the search field joins Search; their CSS stays."
+    },
+    {
+      "n": 51,
+      "decision": "A written standard, for people and agents",
+      "ruling": "Niko, 2026-12-26: 'my main concern is value vs ai slop. we need to make sure all in primal ui is up to our standards', 'also we build for the agent era', 'so seo and llm visibility heavily'. docs/standard.md holds the five questions every part must pass."
     }
   ],
   "releases": [
@@ -1969,6 +1979,50 @@
       ],
       "rollout": "Merged and tagged 1.1.1; the site deploys on the tag. No package code changes; publish.yml skips packages that are not on npm yet.",
       "doneWhen": "The live site and the repository make no claim that the packages are on npm, and their steps work from an empty folder.",
+      "mutations": []
+    },
+    {
+      "kind": "release",
+      "state": "approved",
+      "pending": null,
+      "plannedFor": null,
+      "makesTrue": [],
+      "globalOrIrreversible": false,
+      "businessMeasure": "A person or a coding agent builds a screen with Primal from its packages alone, with nothing to guess.",
+      "version": "1.2.0",
+      "name": "Right the first time",
+      "track": "Distribution",
+      "status": "In QA 2026-12-26.",
+      "dependsOn": [
+        "1.1.1"
+      ],
+      "goal": "Every part in Primal passes a written standard, and its docs say exactly what to type.",
+      "usersSee": "Exact values and every input on each part's page and inside the packages; Primal's own words in Hebrew; agents told apart from people; phone layouts that fit; two weak parts gone.",
+      "size": "M",
+      "items": [
+        {
+          "text": "*Done 2026-12-26:* Review of all 53 parts against the standard: 25 kept, 20 fixed, 6 folded, 2 cut. docs/standard.md holds the five questions.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-26:* Contracts list exact attribute values and every input, output and option, generated from the adapter; the docs ship in primal-angular and primal-contracts.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-26:* PrimalPreferences.speak(): English and Hebrew words and messages, lang and dir.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-26:* Avatar kind agent, status stopped, stacked actions on phones, no overflow in list-and-detail, settings and the app shell.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-26:* Right-to-left and Hebrew guide, descriptive page titles, a wide sharing picture, 301s for the folded and removed contracts.",
+          "state": "done"
+        }
+      ],
+      "rollout": "Merged and tagged 1.2.0; the site deploys on the tag. primal-subscribe is removed: use a form.",
+      "doneWhen": "The live site states 1.2.0, the old contract addresses redirect, and an app built from the packs needs only their docs.",
       "mutations": []
     }
   ],

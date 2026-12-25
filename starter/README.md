@@ -12,7 +12,7 @@ cd primal-ui && npm install && npm run pack
 cd ..
 cp -r primal-ui/starter my-app
 cd my-app
-npm install ../primal-ui/dist/packs/*.tgz
+# run the npm install line that npm run pack printed
 npm start          # http://localhost:4200
 ```
 

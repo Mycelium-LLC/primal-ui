@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, computed, contentChild, inject, input, signal } from '@angular/core';
+import { PrimalPreferences } from '../preferences';
 import { PrimalControl } from './control';
 
 /** How long a held button waits before it repeats, then how often it repeats. */
@@ -21,7 +22,7 @@ const REPEAT = 80;
   selector: 'primal-number',
   host: { class: 'pr-number', '[class.pr-number-disabled]': 'disabled()' },
   template: `
-    <button type="button" class="pr-number-step" tabindex="-1" [attr.aria-label]="'Decrease ' + label()" [disabled]="disabled() || atMin()"
+    <button type="button" class="pr-number-step" tabindex="-1" [attr.aria-label]="words().decrease(label())" [disabled]="disabled() || atMin()"
       (pointerdown)="hold($event, -1)" (click)="$event.detail === 0 && stepBy(-1)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12" /></svg>
     </button>
@@ -31,7 +32,7 @@ const REPEAT = 80;
         <span class="pr-number-unit" aria-hidden="true">{{ unit() }}</span>
       }
     </span>
-    <button type="button" class="pr-number-step" tabindex="-1" [attr.aria-label]="'Increase ' + label()" [disabled]="disabled() || atMax()"
+    <button type="button" class="pr-number-step" tabindex="-1" [attr.aria-label]="words().increase(label())" [disabled]="disabled() || atMax()"
       (pointerdown)="hold($event, 1)" (click)="$event.detail === 0 && stepBy(1)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
     </button>
@@ -39,12 +40,13 @@ const REPEAT = 80;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalNumber {
+  protected readonly words = inject(PrimalPreferences).words;
   /** What the number counts, shown after it ("seats", "kg", "%"). Put it in the label too, for screen readers. */
   readonly unit = input<string>();
 
   private readonly control = contentChild.required(PrimalControl);
   private readonly el = computed(() => this.control().element as HTMLInputElement);
-  protected readonly label = computed(() => this.control().label() || 'value');
+  protected readonly label = computed(() => this.control().label() || this.words().value);
 
   /** The value, read from the input whenever it changes. */
   private readonly value = signal<number | null>(null);

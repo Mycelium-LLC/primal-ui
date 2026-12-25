@@ -36,6 +36,14 @@
     "css": [
       ".pr-nav-list",
       "[aria-current=\"page\"]"
+    ],
+    "attributes": [
+      {
+        "name": "aria-current",
+        "on": ".pr-nav-list a",
+        "value": "page",
+        "means": "The place the person is in."
+      }
     ]
   },
   "usage": {

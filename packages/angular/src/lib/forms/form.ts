@@ -18,6 +18,7 @@ export class PrimalForm {
 
   /** True once the person has tried to submit: every field then shows what's wrong. */
   readonly submitted = signal(false);
+  /** The person submitted and every answer is valid: do the work here. */
   readonly validSubmit = output<SubmitEvent>();
   /** Counts resets, so every control in the form starts over as untouched. */
   readonly resets = signal(0);

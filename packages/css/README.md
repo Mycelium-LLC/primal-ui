@@ -23,11 +23,7 @@ git clone https://github.com/Mycelium-LLC/primal-ui.git
 cd primal-ui && npm install && npm run pack
 ```
 
-Then, in your project:
-
-```bash
-npm install /path/to/primal-ui/dist/packs/mycelium-llc-primal-tokens-*.tgz /path/to/primal-ui/dist/packs/mycelium-llc-primal-css-*.tgz
-```
+It ends with two `npm install` lines. Run the second, for the tokens and the CSS only, in your project.
 
 ## In 30 seconds
 

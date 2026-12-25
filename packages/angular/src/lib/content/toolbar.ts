@@ -24,6 +24,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, inject
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalToolbar {
+  /** What the controls are for, read aloud: "Text formatting". */
   readonly label = input.required<string>();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 

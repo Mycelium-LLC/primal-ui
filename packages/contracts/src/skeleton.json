@@ -35,14 +35,37 @@
   "api": {
     "css": [
       ".pr-skeleton",
-      "[data-shape]",
       "[aria-busy=\"true\"]"
     ],
     "angular": [
       "primal-skeleton"
     ],
-    "inputs": [
-      "shape: line | text | circle | block"
+    "attributes": [
+      {
+        "name": "data-shape",
+        "on": ".pr-skeleton",
+        "value": "line",
+        "means": "A line of text.",
+        "default": true
+      },
+      {
+        "name": "data-shape",
+        "on": ".pr-skeleton",
+        "value": "text",
+        "means": "A paragraph."
+      },
+      {
+        "name": "data-shape",
+        "on": ".pr-skeleton",
+        "value": "circle",
+        "means": "An avatar."
+      },
+      {
+        "name": "data-shape",
+        "on": ".pr-skeleton",
+        "value": "block",
+        "means": "A picture or a card."
+      }
     ]
   },
   "usage": {

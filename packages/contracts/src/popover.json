@@ -40,10 +40,6 @@
     "angular": [
       "primal-popover",
       "[primalPopoverTrigger]"
-    ],
-    "inputs": [
-      "label (required)",
-      "side"
     ]
   },
   "usage": {

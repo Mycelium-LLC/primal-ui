@@ -11,6 +11,11 @@
   border-radius: var(--pr-radius-layer);
 }
 
+.pr-region + p,
+primal-code-block + .pr-region {
+  margin-block-start: var(--pr-gap-group);
+}
+
 .pr-region h3 {
   margin-block-start: 0;
 }

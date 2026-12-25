@@ -63,6 +63,14 @@
   </tbody>
 </table>
 <p>
-  Another language or another voice: provide <code>PRIMAL_MESSAGES</code> with your own function, from a control and its label
+  They come in Hebrew too: <a routerLink="/foundation/direction">speak Hebrew</a> and every message changes with the page. For
+  another language or another voice, provide <code>PRIMAL_MESSAGES</code> with your own function, from a control and its label
   to a message.
 </p>
+
+<h2>Read the answers</h2>
+<p>
+  <code>(validSubmit)</code> fires only when every answer is valid. Each control is the browser's own, so its name and value are in
+  the form's data, and Angular's forms work on it as on any input.
+</p>
+<primal-code-block language="TypeScript" [code]="reading" />

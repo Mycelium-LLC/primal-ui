@@ -38,8 +38,20 @@
   "api": {
     "css": [
       ".pr-steps",
-      "[aria-current=\"step\"]",
-      "[data-done]"
+      "[aria-current=\"step\"]"
+    ],
+    "attributes": [
+      {
+        "name": "data-done",
+        "on": ".pr-steps > li",
+        "means": "A step already answered."
+      },
+      {
+        "name": "aria-current",
+        "on": ".pr-steps > li",
+        "value": "step",
+        "means": "The step shown."
+      }
     ]
   },
   "usage": {

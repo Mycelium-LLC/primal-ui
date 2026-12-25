@@ -47,9 +47,13 @@
       "[primalMenuTrigger]",
       "button[primalMenuItem]"
     ],
-    "inputs": [
-      "label (required)",
-      "primalMenuItem: kind"
+    "attributes": [
+      {
+        "name": "data-kind",
+        "on": "[role=\"menuitem\"]",
+        "value": "destructive",
+        "means": "Takes something away: drawn as danger."
+      }
     ]
   },
   "usage": {

@@ -10,7 +10,8 @@
   "behaviour": [
     "Lays itself out by its own width.",
     "The current place is marked in the navigation.",
-    "On a phone, Show Menu opens the navigation with focus on the current place; Escape closes it and returns focus to the button; choosing a place closes it (primalShellMenu)."
+    "On a phone, Show Menu opens the navigation with focus on the current place; Escape closes it and returns focus to the button; choosing a place closes it (primalShellMenu).",
+    "Fills the height of its parent: give the parent one (block-size: 100dvh)."
   ],
   "context": "Every product with more than one place.",
   "relationships": [
@@ -49,10 +50,15 @@
       "button[primalShellMenu]",
       "a.pr-skip"
     ],
-    "inputs": [
-      "[primalShellMenu]: the shell navigation it opens",
-      "[(open)]: whether the phone menu is open",
-      "a.pr-skip: with PRIMAL_NAVIGATION imported, it focuses its target in place, never reloading the app under a <base href>"
+    "attributes": [
+      {
+        "name": "data-open",
+        "on": ".pr-shell-nav",
+        "means": "On a phone, the menu is open. Angular sets it for you."
+      }
+    ],
+    "notes": [
+      "a.pr-skip: with PRIMAL_NAVIGATION imported it focuses its target in place, never reloading the app under a <base href>."
     ]
   },
   "usage": {

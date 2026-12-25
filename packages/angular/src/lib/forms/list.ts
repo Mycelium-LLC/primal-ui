@@ -2,8 +2,11 @@ import { DestroyRef, signal } from '@angular/core';
 
 /** One option in a Primal list: what it stores, what it says, and whether it can be chosen now. */
 export interface PrimalOption {
+  /** What the field's value becomes when it is chosen. */
   value: string;
+  /** What the person reads. */
   label: string;
+  /** Shown, but it can't be chosen now. */
   disabled?: boolean;
   /** The heading of the group it belongs to, if any. */
   group?: string;

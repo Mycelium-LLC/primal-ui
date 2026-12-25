@@ -1,23 +1,31 @@
 #!/usr/bin/env node
 /**
  * Bundles every contract in src/ into contracts.json, the one file the documentation is generated
- * from. Never edit contracts.json; edit a contract in src/ and build.
+ * from, and into docs/, the markdown that ships in the packages. Never edit contracts.json; edit a contract in src/ and build. Every Angular input, output
+ * and option is read from the adapter's source (adapter-api.mjs), so it can't drift from the code.
  *
  *   node packages/contracts/build.mjs          write it
  *   node packages/contracts/build.mjs --check  fail if it is out of date
  */
 
-import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readAdapter } from './adapter-api.mjs';
+import { contractMarkdown, docsIndex } from './markdown.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
+const adapter = readAdapter(join(here, '../angular/src/lib'));
 const order = { primitive: 0, cell: 1, surface: 2 };
 const contracts = readdirSync(join(here, 'src'))
   .filter((f) => f.endsWith('.json'))
   .map((f) => {
     const { $schema, ...c } = JSON.parse(readFileSync(join(here, 'src', f), 'utf8'));
-    return c;
+    const reference = [
+      ...(c.api.angular ?? []).map((of) => ({ of, members: adapter.parts.get(of) ?? [] })),
+      ...(c.api.services ?? []).flatMap((s) => s.options.map((of) => ({ of, members: adapter.options.get(of) ?? [] }))),
+    ].filter((r) => r.members.length);
+    return reference.length ? { ...c, api: { ...c.api, reference } } : c;
   })
   .sort((a, b) => order[a.layer] - order[b.layer] || a.name.localeCompare(b.name));
 
@@ -32,5 +40,14 @@ if (process.argv.includes('--check')) {
   console.log('✔ contracts.json is up to date');
 } else {
   writeFileSync(file, out);
+  // The same contracts as markdown, for the two packages an app installs them from: docs/README.md
+  // first, then one file a part. Not committed.
+  const { version } = JSON.parse(readFileSync(join(here, 'package.json'), 'utf8'));
+  for (const docs of [join(here, 'docs'), join(here, '../angular/docs')]) {
+    rmSync(docs, { recursive: true, force: true });
+    mkdirSync(docs);
+    writeFileSync(join(docs, 'README.md'), docsIndex(contracts, version));
+    for (const c of contracts) writeFileSync(join(docs, `${c.id}.md`), contractMarkdown(c) + '\n');
+  }
   console.log(`✔ ${contracts.length} contracts written to contracts.json`);
 }

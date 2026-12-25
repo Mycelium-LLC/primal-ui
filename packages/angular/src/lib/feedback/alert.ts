@@ -33,7 +33,9 @@ export type PrimalTone = 'info' | 'success' | 'warning' | 'danger';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalAlert {
+  /** What the news means: its colour, its icon and how urgently it is read. */
   readonly tone = input<PrimalTone>('info');
+  /** The news in a few words, above the rest. */
   readonly title = input<string>();
   /** About the whole product (offline, maintenance): edge to edge, above everything. */
   readonly banner = input(false, { transform: booleanAttribute });

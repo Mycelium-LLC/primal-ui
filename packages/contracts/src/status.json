@@ -4,13 +4,13 @@
   "name": "Status",
   "layer": "primitive",
   "layerWhy": "It says how one thing stands; no job.",
-  "promise": "This is fine, needs attention, has stopped, hasn't started, or is under way.",
+  "promise": "This is fine, needs attention, failed, was stopped, hasn't started, or is under way.",
   "expectation": "A mark and a word at the end of a row, saying how that row stands.",
   "evidence": "The mark's shape says the state (dot, triangle, square, ring, half), the word says it fully, the colour only adds.",
   "behaviour": [
-    "Five states, each with its own shape."
+    "Six states. Failed and stopped share a square: red when it went wrong, grey when someone or a rule stopped it."
   ],
-  "context": "Records with a state: invoices, members, jobs.",
+  "context": "Records with a state: invoices, members, jobs, an agent's work.",
   "relationships": [
     "One status per item."
   ],
@@ -18,6 +18,7 @@
     "Positive",
     "Warning",
     "Negative",
+    "Stopped",
     "Neutral",
     "In progress"
   ],
@@ -28,15 +29,53 @@
     "Never colour alone."
   ],
   "do": [
-    "Use the state's own word."
+    "Use the state's own word.",
+    "Use \"stopped\" for work a person or a rule halted, so a choice never reads as a failure."
   ],
   "dont": [
     "A status dot with no word."
   ],
   "api": {
     "css": [
-      ".pr-status",
-      "[data-state]"
+      ".pr-status"
+    ],
+    "attributes": [
+      {
+        "name": "data-state",
+        "on": ".pr-status",
+        "value": "positive",
+        "means": "Fine: a full dot."
+      },
+      {
+        "name": "data-state",
+        "on": ".pr-status",
+        "value": "warning",
+        "means": "Needs attention: a triangle."
+      },
+      {
+        "name": "data-state",
+        "on": ".pr-status",
+        "value": "negative",
+        "means": "Failed: a red square."
+      },
+      {
+        "name": "data-state",
+        "on": ".pr-status",
+        "value": "stopped",
+        "means": "Stopped on purpose, by a person or a rule: a grey square."
+      },
+      {
+        "name": "data-state",
+        "on": ".pr-status",
+        "value": "neutral",
+        "means": "Hasn't started: a ring."
+      },
+      {
+        "name": "data-state",
+        "on": ".pr-status",
+        "value": "progress",
+        "means": "Under way: a half-filled ring."
+      }
     ]
   },
   "usage": {

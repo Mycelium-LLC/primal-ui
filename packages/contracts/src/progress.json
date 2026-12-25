@@ -40,11 +40,6 @@
     ],
     "angular": [
       "primal-progress"
-    ],
-    "inputs": [
-      "label",
-      "value",
-      "max"
     ]
   },
   "usage": {

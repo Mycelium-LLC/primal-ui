@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, computed, contentChild, inject, input, signal } from '@angular/core';
+import { PrimalPreferences } from '../preferences';
 import { PrimalAnnouncer } from '../behaviour/announcer';
 import { PrimalControl } from './control';
 
@@ -53,9 +54,9 @@ function accepts(accept: string, file: File): boolean {
       </svg>
       <p class="pr-drop-zone-words" aria-hidden="true">
         @if (dragging()) {
-          {{ dropWords() }}
+          {{ dropWords() ?? words().dropFiles }}
         } @else {
-          {{ dragWords() }}<span class="pr-drop-zone-choose">{{ chooseWords() }}</span>
+          {{ dragWords() ?? words().dragFiles }}<span class="pr-drop-zone-choose">{{ chooseWords() ?? words().chooseFiles }}</span>
         }
       </p>
       <ng-content />
@@ -64,12 +65,12 @@ function accepts(accept: string, file: File): boolean {
       <p class="pr-field-message" role="status">{{ turnedAway() }}</p>
     }
     @if (picked().length) {
-      <ul class="pr-file-list" [attr.aria-label]="'Chosen ' + (multiple() ? 'files' : 'file')">
+      <ul class="pr-file-list" [attr.aria-label]="words().chosenFiles">
         @for (f of picked(); track f.name + $index) {
           <li>
             <span class="pr-file-name">{{ f.name }}</span>
             <span class="pr-file-size">{{ f.size }}</span>
-            <button type="button" class="pr-icon-button pr-button-quiet" [attr.aria-label]="'Remove ' + f.name" [attr.title]="'Remove ' + f.name" (click)="remove($index)">
+            <button type="button" class="pr-icon-button pr-button-quiet" [attr.aria-label]="words().removeFile(f.name)" [attr.title]="words().removeFile(f.name)" (click)="remove($index)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
             </button>
           </li>
@@ -80,11 +81,13 @@ function accepts(accept: string, file: File): boolean {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalFileDrop {
-  /** The zone's words: "Drag files here, or " + "choose them". */
-  readonly dragWords = input('Drag files here, or ');
-  readonly chooseWords = input('choose them');
-  /** While a file is over the zone. */
-  readonly dropWords = input('Drop to add');
+  protected readonly words = inject(PrimalPreferences).words;
+  /** The zone's first words: "Drag files here, or ". By default, in the chosen language. */
+  readonly dragWords = input<string>();
+  /** The words that open the file picker: "choose them". */
+  readonly chooseWords = input<string>();
+  /** What it says while a file is over the zone. */
+  readonly dropWords = input<string>();
 
   private readonly control = contentChild.required(PrimalControl);
   private readonly el = computed(() => this.control().element as HTMLInputElement);
@@ -92,14 +95,12 @@ export class PrimalFileDrop {
 
   protected readonly dragging = signal(false);
   protected readonly picked = signal<Picked[]>([]);
-  protected readonly multiple = signal(false);
   protected readonly turnedAway = signal<string | null>(null);
 
   constructor() {
     const destroy = inject(DestroyRef);
     afterNextRender(() => {
       const el = this.el();
-      this.multiple.set(el.multiple);
       // Dragging over the zone's children fires enter and leave in pairs: count them.
       let depth = 0;
       const enter = (e: DragEvent) => {
@@ -138,13 +139,12 @@ export class PrimalFileDrop {
     const away = files.filter((f) => !kept.includes(f));
     if (away.length) {
       this.set(kept);
-      const names = away.map((f) => `“${f.name}”`).join(', ');
-      this.turnedAway.set(`${names} ${away.length === 1 ? "isn't" : "aren't"} a kind of file this field takes, so ${away.length === 1 ? 'it was' : 'they were'} left out.`);
+      this.turnedAway.set(this.words().refusedFiles(away.map((f) => f.name)));
     } else {
       this.turnedAway.set(null);
     }
     this.read();
-    if (kept.length) this.announcer.announce(kept.length === 1 ? `Added ${kept[0].name}.` : `Added ${kept.length} files.`);
+    if (kept.length) this.announcer.announce(this.words().addedFiles(kept.map((f) => f.name)));
   }
 
   protected remove(index: number): void {
@@ -155,7 +155,7 @@ export class PrimalFileDrop {
     this.read();
     this.el().dispatchEvent(new Event('input', { bubbles: true }));
     this.el().dispatchEvent(new Event('change', { bubbles: true }));
-    if (gone) this.announcer.announce(`Removed ${gone.name}.`);
+    if (gone) this.announcer.announce(this.words().removedFile(gone.name));
     this.el().focus();
   }
 

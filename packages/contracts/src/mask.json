@@ -42,10 +42,6 @@
     ],
     "angular": [
       "input[primalMask]"
-    ],
-    "inputs": [
-      "primalMask: phone | email | url | a pattern",
-      "phonePattern"
     ]
   },
   "usage": {
