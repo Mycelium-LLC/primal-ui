@@ -4,10 +4,15 @@
 
 ## Start
 
+Primal's packages are coming to npm. Until then, build them from a clone (needs Node 24), copy this folder and install them into it:
+
 ```bash
-npx degit Mycelium-LLC/primal-ui/starter my-app
+git clone https://github.com/Mycelium-LLC/primal-ui.git
+cd primal-ui && npm install && npm run pack
+cd ..
+cp -r primal-ui/starter my-app
 cd my-app
-npm install
+npm install ../primal-ui/dist/packs/*.tgz
 npm start          # http://localhost:4200
 ```
 

@@ -56,10 +56,10 @@ node packages/contracts/build.mjs   # rebuilds contracts.json from src/
 npm run check:contracts             # every contract complete, every Angular part has one
 ```
 
-In another repository, check a folder of your contracts with the published checker. The folder must hold contracts only, since every `.json` in it is read as one:
+In another repository, check a folder of your contracts with the same checker, run from your clone (the package is coming to npm). The folder must hold contracts only, since every `.json` in it is read as one:
 
 ```bash
-npx -p @mycelium-llc/primal-contracts primal-contracts-check contracts/
+node /path/to/primal-ui/packages/contracts/validate.mjs contracts/
 ```
 
 ## 6. Ship it

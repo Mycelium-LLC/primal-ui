@@ -5,7 +5,7 @@
 ## Run it
 
 ```bash
-npm install          # installs @mycelium-llc/primal-* ^1.0.0
+npm install ../dist/packs/*.tgz   # Primal, packed by `npm run pack` at the root; coming to npm
 npx ng build         # production build, base href /demo/
 ```
 

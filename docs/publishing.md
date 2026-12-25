@@ -10,7 +10,7 @@ From a clone at the release tag, signed in to npm as `myceliumllc` (two-factor a
 
 ```bash
 git clone https://github.com/Mycelium-LLC/primal-ui.git && cd primal-ui
-git checkout 1.0.1
+git checkout x.y.z           # the newest release tag
 nvm use                      # Node 24, from .nvmrc
 npm ci
 npm run build                # also builds dist/primal-angular
@@ -36,6 +36,10 @@ For each of the four packages, on npmjs.com open the package's **Settings** page
 The packages: `@mycelium-llc/primal-tokens`, `@mycelium-llc/primal-css`, `@mycelium-llc/primal-contracts`, `@mycelium-llc/primal-angular`.
 
 Then, on the same page under **Publishing access**, choose **Require two-factor authentication and disallow tokens**: from then on only the workflow, or a person with two-factor authentication, can publish. npm says a new trusted publisher must complete a publish within two days, or it has to be set again.
+
+## Once: say it's on npm
+
+Until the first publish, the README, the landing page, Getting started, the starter's README, the acceptance app's, the fork guide and the four package READMEs say the packages are coming to npm. Change them back to `npm install @mycelium-llc/primal-…` in the first release after npm has the packages, never before.
 
 ## Every release after that
 

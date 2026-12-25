@@ -53,12 +53,13 @@ export class AppShell {
   --pr-tertiary-angle: -30;
 }`;
 
-  protected readonly install = `npm install @mycelium-llc/primal-tokens @mycelium-llc/primal-css @mycelium-llc/primal-angular`;
-
-  protected readonly build = `# in a clone of Mycelium-LLC/primal-ui
+  protected readonly build = `git clone https://github.com/Mycelium-LLC/primal-ui.git
+cd primal-ui
 npm install
 npm run pack            # writes dist/packs/*.tgz
 
 # in your project
 npm install /path/to/primal-ui/dist/packs/*.tgz`;
+
+  protected readonly cssOnly = `npm install /path/to/primal-ui/dist/packs/mycelium-llc-primal-{tokens,css}-*.tgz`;
 }
