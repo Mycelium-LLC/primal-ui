@@ -254,6 +254,11 @@
         "markup": {
           "type": "string",
           "minLength": 10
+        },
+        "component": {
+          "type": "string",
+          "minLength": 10,
+          "description": "A whole, working Angular page. Primal's own come from packages/contracts/examples/<id>.ts."
         }
       }
     },

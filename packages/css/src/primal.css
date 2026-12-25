@@ -1438,8 +1438,13 @@ input[type='number'] {
   border-radius: inherit;
 }
 
+/*
+ * The mark shrinks while it is pressed, and that lifts it above the label halfway through a click,
+ * which the browser then drops. The label takes every press instead.
+ */
 .pr-choice-cards .pr-choice > input {
   margin-block-start: 0.15em;
+  pointer-events: none;
 }
 
 .pr-choice-cards .pr-choice:hover:not(:has(:disabled, :checked, :user-invalid, [aria-invalid='true'])) {
@@ -1800,6 +1805,11 @@ a.pr-button::after {
   flex-wrap: wrap;
   gap: var(--pr-gap-component);
   margin-inline-start: auto;
+}
+
+/* Room before what follows; a layout that sets its own gaps (a stack, a settings section) takes it back. */
+:where(.pr-actions, form > .pr-alert):not(:last-child) {
+  margin-block-end: var(--pr-gap-group);
 }
 
 /* On a phone they stack, full width, as a dialog's answers do: the main one on top, a destructive one last. */

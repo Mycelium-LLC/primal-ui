@@ -1,0 +1,30 @@
+<h1>Search</h1>
+<p>
+  Two ways to find something. When the answers come from somewhere else, use the whole search, which looks after waiting, finding
+  nothing and failing. When the list is already on the page, a search field above it is enough.
+</p>
+
+<h2>Search with results</h2>
+<p>
+  While it waits it shows the results' shape, then how many there are, each with the match marked. With none it offers a way out; if
+  search fails it says so in place. Search for <code>field</code>, <code>zzz</code>, or <code>break</code>.
+</p>
+<primal-search label="Search the docs" [search]="searchDocs" [blank]="popular" />
+
+<h2>Narrow a list in place</h2>
+<p>The field on its own, over a list that is already here. It answers as you type, so it needs no waiting state, only an empty one.</p>
+<div class="pr-stack" data-gap="component">
+  <label for="foundation-filter">Find a foundation page</label>
+  <span class="pr-search-field"><input #box id="foundation-filter" type="search" [value]="filter()" (input)="filter.set(box.value)" /></span>
+  @if (foundations().length) {
+    <ul class="pr-list-items">
+      @for (page of foundations(); track page.path) {
+        <li><span class="pr-item-body"><span class="pr-item-title"><a [href]="page.path.slice(1)">{{ page.title }}</a></span></span></li>
+      }
+    </ul>
+  } @else {
+    <primal-empty [title]="'No page matches “' + filter() + '”'" reason="Check the spelling, or try a shorter word.">
+      <button type="button" (click)="filter.set('')">Clear Search</button>
+    </primal-empty>
+  }
+</div>

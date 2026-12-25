@@ -33,6 +33,12 @@ jobs:
       - name: The live site states this version
         run: |
           want=$(node -p "require('./package.json').version")
-          got=$(curl -fsS https://mycelium-primal.web.app/version.json | node -p "JSON.parse(require('fs').readFileSync(0)).version")
-          echo "live: $got, released: $want"
-          [ "$got" = "$want" ]
+          # The new files take a few seconds to reach every server: ask for up to a minute before calling it a failure.
+          for try in $(seq 1 12); do
+            got=$(curl -fsS https://mycelium-primal.web.app/version.json | node -p "JSON.parse(require('fs').readFileSync(0)).version" || true)
+            echo "live: $got, released: $want"
+            if [ "$got" = "$want" ]; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::The live site still says $got a minute after deploying $want."
+          exit 1

@@ -27,7 +27,7 @@ export interface Contract {
     /** Every input, output and option, read from the adapter's source. */
     reference?: { of: string; members: { name: string; kind: 'input' | 'model' | 'output' | 'option'; type: string; required?: true; default?: string; about?: string }[] }[];
   };
-  usage: { import?: string; markup: string };
+  usage: { import?: string; markup: string; component?: string };
   example: string;
 }
 

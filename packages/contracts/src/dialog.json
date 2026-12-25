@@ -50,8 +50,8 @@
     ]
   },
   "usage": {
-    "import": "import { PRIMAL_TOP_LAYERS, PRIMAL_ACTIONS } from '@mycelium-llc/primal-angular';",
-    "markup": "<primal-dialog title=\"Rename report\" [(open)]=\"renaming\">\n  …fields…\n  <div class=\"pr-dialog-actions\" dialog-actions>\n    <button primalButton type=\"button\" emphasis=\"quiet\" (click)=\"renaming.set(false)\">Keep Name</button>\n    <button primalButton type=\"button\" emphasis=\"primary\" [run]=\"rename\">Rename Report</button>\n  </div>\n</primal-dialog>"
+    "import": "import { PRIMAL_TOP_LAYERS, PRIMAL_ACTIONS, PRIMAL_FORMS } from '@mycelium-llc/primal-angular';",
+    "markup": "<primal-dialog title=\"Rename report\" [(open)]=\"renaming\">\n  <form id=\"rename-form\" primalForm>\n    <primal-field label=\"Report name\"><input #name primalControl name=\"name\" required [value]=\"report().name\" /></primal-field>\n  </form>\n  <div class=\"pr-dialog-actions\" dialog-actions>\n    <button primalButton type=\"button\" emphasis=\"quiet\" (click)=\"renaming.set(false)\">Keep Name</button>\n    <button primalButton type=\"submit\" form=\"rename-form\" emphasis=\"primary\" [run]=\"rename(name)\">Rename Report</button>\n  </div>\n</primal-dialog>"
   },
   "example": "/navigation/dialogs"
 }

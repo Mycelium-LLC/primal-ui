@@ -2,6 +2,15 @@
 
 Every release of Mycelium Primal, newest first. Each one's full plan is in [`.folio/`](.folio/README.md), and its QA record in [`docs/qa/`](docs/qa/).
 
+## 1.3.0 — Whole pages to copy (2026-12-26)
+
+- **Three whole pages, ready to copy.** Authentication (sign in, sign up, reset), Settings, and List and detail each come as a complete Angular page, with what shows while it waits, when there is nothing and when saving fails. You supply the data. They are on each part's page and in the packages' docs, and they are compiled from the packed packages before every release.
+- **A click on a choice card's circle now chooses it.** It was ignored: the circle shrank under the press and the browser dropped the click. The words and the rest of the card always worked.
+- **Search has its own page**, in place of Cells: search with results, and a list narrowed in place. The old address redirects.
+- **A message that is already showing changes with the language**, in a strict autocomplete and a file field too. The autocomplete's "3 options." is now said in the chosen language. If you wrote a language of your own, add `options: (count) => …` to its words.
+- An alert inside a form no longer touches the field after it, and neither does a row of actions touch the text after it.
+- The Form and Dialog examples show real fields instead of "…fields…".
+
 ## 1.2.0 — Right the first time (2026-12-26)
 
 Every part was reviewed against a written standard ([`docs/standard.md`](docs/standard.md)). This release fixes what fell short.

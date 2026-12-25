@@ -50,7 +50,7 @@
   },
   "usage": {
     "import": "import { PRIMAL_FORMS } from '@mycelium-llc/primal-angular';",
-    "markup": "<form primalForm (validSubmit)=\"send()\">\n  …fields…\n  <div class=\"pr-form-actions\"><button primalButton type=\"submit\" emphasis=\"primary\">Send Invoice</button></div>\n</form>"
+    "markup": "<form primalForm (validSubmit)=\"send($event)\">\n  <primal-field label=\"Customer\"><input primalControl name=\"customer\" required /></primal-field>\n  <primal-field label=\"Due date\"><input primalControl type=\"date\" name=\"due\" required /></primal-field>\n  <div class=\"pr-form-actions\"><button primalButton type=\"submit\" emphasis=\"primary\">Send Invoice</button></div>\n</form>"
   },
   "example": "/forms/validation"
 }

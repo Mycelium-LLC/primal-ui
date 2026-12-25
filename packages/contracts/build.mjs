@@ -25,7 +25,10 @@ const contracts = readdirSync(join(here, 'src'))
       ...(c.api.angular ?? []).map((of) => ({ of, members: adapter.parts.get(of) ?? [] })),
       ...(c.api.services ?? []).flatMap((s) => s.options.map((of) => ({ of, members: adapter.options.get(of) ?? [] }))),
     ].filter((r) => r.members.length);
-    return reference.length ? { ...c, api: { ...c.api, reference } } : c;
+    // A whole, working page for the parts an outline leaves too much to guess. check-app compiles them.
+    const example = join(here, 'examples', f.replace(/\.json$/, '.ts'));
+    const usage = existsSync(example) ? { ...c.usage, component: readFileSync(example, 'utf8') } : c.usage;
+    return reference.length ? { ...c, usage, api: { ...c.api, reference } } : { ...c, usage };
   })
   .sort((a, b) => order[a.layer] - order[b.layer] || a.name.localeCompare(b.name));
 

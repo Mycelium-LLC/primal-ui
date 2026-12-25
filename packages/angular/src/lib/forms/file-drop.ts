@@ -95,7 +95,9 @@ export class PrimalFileDrop {
 
   protected readonly dragging = signal(false);
   protected readonly picked = signal<Picked[]>([]);
-  protected readonly turnedAway = signal<string | null>(null);
+  private readonly refused = signal<readonly string[]>([]);
+  /** Worked out from the names, so it follows the language while it shows. */
+  protected readonly turnedAway = computed(() => (this.refused().length ? this.words().refusedFiles(this.refused()) : null));
 
   constructor() {
     const destroy = inject(DestroyRef);
@@ -137,12 +139,8 @@ export class PrimalFileDrop {
     const files = [...(el.files ?? [])];
     const kept = files.filter((f) => accepts(el.accept, f));
     const away = files.filter((f) => !kept.includes(f));
-    if (away.length) {
-      this.set(kept);
-      this.turnedAway.set(this.words().refusedFiles(away.map((f) => f.name)));
-    } else {
-      this.turnedAway.set(null);
-    }
+    if (away.length) this.set(kept);
+    this.refused.set(away.map((f) => f.name));
     this.read();
     if (kept.length) this.announcer.announce(this.words().addedFiles(kept.map((f) => f.name)));
   }
@@ -151,7 +149,7 @@ export class PrimalFileDrop {
     const files = [...(this.el().files ?? [])];
     const [gone] = files.splice(index, 1);
     this.set(files);
-    this.turnedAway.set(null);
+    this.refused.set([]);
     this.read();
     this.el().dispatchEvent(new Event('input', { bubbles: true }));
     this.el().dispatchEvent(new Event('change', { bubbles: true }));

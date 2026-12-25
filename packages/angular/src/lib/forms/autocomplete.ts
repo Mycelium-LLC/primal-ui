@@ -147,7 +147,7 @@ export class PrimalAutocomplete {
   protected readonly status = computed(() => {
     if (!this.popup.open()) return '';
     const n = this.shown().length;
-    return n === 0 ? this.emptyText() : n === 1 ? '1 option.' : `${n} options.`;
+    return n === 0 ? this.emptyText() : this.words().options(n);
   });
 
   constructor() {
@@ -161,6 +161,9 @@ export class PrimalAutocomplete {
     effect(() => {
       this.all();
       this.strict();
+      // The message is stored on the input, so a new language has to write it again.
+      this.strictMessage();
+      this.words();
       untracked(() => this.validate());
     });
     effect(() => {
