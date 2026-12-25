@@ -22,5 +22,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalButtonGroup {
+  /** What the buttons are about, read aloud: "Text alignment". */
   readonly label = input.required<string>();
 }

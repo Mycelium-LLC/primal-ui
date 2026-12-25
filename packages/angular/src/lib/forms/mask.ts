@@ -23,6 +23,7 @@ const INPUTMODE: Record<string, string> = { phone: 'tel', email: 'email', url: '
 export class PrimalMask {
   private readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
 
+  /** What is typed: a phone number, an email, an address, or your own pattern. */
   readonly primalMask = input.required<PrimalMaskKind>();
   /** The pattern the 'phone' mask writes to. */
   readonly phonePattern = input('000-000-0000');

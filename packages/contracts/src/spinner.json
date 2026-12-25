@@ -36,9 +36,6 @@
     ],
     "angular": [
       "primal-spinner"
-    ],
-    "inputs": [
-      "label"
     ]
   },
   "usage": {

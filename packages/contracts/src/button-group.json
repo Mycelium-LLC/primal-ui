@@ -45,9 +45,6 @@
     ],
     "angular": [
       "primal-button-group"
-    ],
-    "inputs": [
-      "label: the group's name (required)"
     ]
   },
   "usage": {

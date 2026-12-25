@@ -6,7 +6,7 @@
   "layerWhy": "It is a place: sections of settings, each a cell, serving the journey of changing how the product works.",
   "promise": "Each section has its own address; changes are saved as they are made.",
   "expectation": "Sections at the side, the section's settings beside them.",
-  "evidence": "A switch says \"Saved\" beside itself; a form says it on its button; the irreversible sits apart behind a confirmation.",
+  "evidence": "A switch moves, which says it saved; only a failure speaks, beside it, and moves it back. A form says \"Saved\" on its button; the irreversible sits apart behind a confirmation.",
   "behaviour": [
     "/settings/<section> restores cold.",
     "On a phone the sections sit above as a row."

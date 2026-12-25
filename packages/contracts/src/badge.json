@@ -37,8 +37,39 @@
   ],
   "api": {
     "css": [
-      ".pr-badge",
-      "[data-tone]"
+      ".pr-badge"
+    ],
+    "attributes": [
+      {
+        "name": "data-tone",
+        "on": ".pr-badge",
+        "value": "primary",
+        "means": "The one that matters most here."
+      },
+      {
+        "name": "data-tone",
+        "on": ".pr-badge",
+        "value": "info",
+        "means": "Worth knowing."
+      },
+      {
+        "name": "data-tone",
+        "on": ".pr-badge",
+        "value": "success",
+        "means": "Good."
+      },
+      {
+        "name": "data-tone",
+        "on": ".pr-badge",
+        "value": "warning",
+        "means": "Needs attention."
+      },
+      {
+        "name": "data-tone",
+        "on": ".pr-badge",
+        "value": "danger",
+        "means": "Wrong, or overdue."
+      }
     ]
   },
   "usage": {

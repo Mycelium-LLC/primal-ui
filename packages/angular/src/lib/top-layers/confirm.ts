@@ -14,6 +14,7 @@ import { PrimalActionKind } from '../behaviour/model';
 import { PrimalDialog } from './dialog';
 
 export interface PrimalConfirmOptions {
+  /** The question, naming the thing: "Delete “Acme Studio” for good?" */
   readonly title: string;
   /** What happens, and what it costs, in a sentence or two. */
   readonly body?: string;

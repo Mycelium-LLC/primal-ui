@@ -4,7 +4,8 @@
  * this repository can install them before Primal is published:
  *
  *   npm run pack
- *   npm install /path/to/primal-ui/dist/packs/*.tgz      (from the other project)
+ * It ends with the install line to run in the other project, each file written out in full, so it
+ * works in every shell.
  */
 
 import { execSync } from 'node:child_process';
@@ -24,4 +25,14 @@ run('node packages/contracts/build.mjs');
 run('npx ng build primal-angular');
 for (const dir of ['packages/tokens', 'packages/css', 'packages/contracts', 'dist/primal-angular']) run(`npm pack --pack-destination ${out}`, join(root, dir));
 
-console.log(`\n✔ packed into dist/packs:\n${readdirSync(out).map((f) => `  ${f}`).join('\n')}`);
+const packs = readdirSync(out).map((f) => join(out, f));
+const line = (files) => `  npm install ${files.map((f) => (/\s/.test(f) ? `"${f}"` : f)).join(' ')}`;
+console.log(`
+✔ 4 packages in dist/packs. In your project, run:
+
+${line(packs)}
+
+Not on Angular? The tokens and the CSS are enough:
+
+${line(packs.filter((f) => /-(tokens|css)-\d/.test(f)))}
+`);

@@ -26,6 +26,8 @@ export class PrimalIconButton extends PrimalActionTreatment {
 
   protected readonly hasTooltip = !!inject(PrimalTooltip, { self: true, optional: true });
 
+  /** Its name, read aloud and shown on hover: "Close Panel". */
   readonly label = input.required<string>();
+  /** How loud it is among its siblings. Quiet by default: it usually sits among others. */
   override readonly emphasis = input<PrimalEmphasis>('quiet');
 }

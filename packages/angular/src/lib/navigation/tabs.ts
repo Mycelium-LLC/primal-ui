@@ -18,12 +18,14 @@ import { primalLayerId } from '../top-layers/place';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalTab {
+  /** The word on the tab. */
   readonly label = input.required<string>();
+  /** It can’t be opened now. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
   readonly panelId = primalLayerId('tabpanel');
   readonly tabId = primalLayerId('tab');
-  /** Set by the tabs. */
+  /** Whether its face is the one shown. The tabs set it; read it, don't write it. */
   readonly shown = model(false);
 }
 

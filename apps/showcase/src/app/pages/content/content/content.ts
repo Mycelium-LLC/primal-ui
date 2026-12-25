@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import pkg from '../../../../../../../package.json';
 import { PRIMAL_CONTENT, PRIMAL_TABLES } from '@mycelium-llc/primal-angular';
 
 // Sample reports and people (mock data), at real length.
@@ -23,6 +24,7 @@ const PEOPLE = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContentContentPage {
+  protected readonly version = pkg.version;
   protected readonly reports = REPORTS;
   protected readonly people = PEOPLE;
 

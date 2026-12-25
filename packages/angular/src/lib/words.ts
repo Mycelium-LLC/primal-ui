@@ -1,0 +1,159 @@
+import { primalEnglishMessages, primalHebrewMessages, PrimalMessages } from './forms/message-words';
+
+/** Every word a part says on its own, seen or read aloud. The words you give a part's input win over these. */
+export interface PrimalWords {
+  /** After the label of a field that may be left empty. */
+  readonly optional: string;
+  /** Read before a field's message. */
+  readonly error: string;
+  readonly loading: string;
+  readonly closeDialog: string;
+  readonly closeMessage: string;
+  /** The name of the place where toasts appear. */
+  readonly notifications: string;
+  readonly newTab: string;
+  readonly pages: string;
+  readonly page: (n: number) => string;
+  readonly previousPage: string;
+  readonly nextPage: string;
+  readonly decrease: (label: string) => string;
+  readonly increase: (label: string) => string;
+  /** When a number has no label. */
+  readonly value: string;
+  readonly dragFiles: string;
+  readonly chooseFiles: string;
+  readonly dropFiles: string;
+  readonly chosenFiles: string;
+  readonly removeFile: (name: string) => string;
+  readonly removedFile: (name: string) => string;
+  readonly addedFiles: (names: readonly string[]) => string;
+  readonly refusedFiles: (names: readonly string[]) => string;
+  readonly copyCode: string;
+  readonly copied: string;
+  readonly code: (language: string) => string;
+  readonly codeLanguage: string;
+  /** An avatar that stands for an agent: "Desk, agent". */
+  readonly agent: (name: string) => string;
+  readonly nothingMatches: (query: string) => string;
+  readonly tryOtherWords: string;
+  readonly clearSearch: string;
+  readonly searchFailed: string;
+  readonly searchFailedHelp: string;
+  readonly tryAgain: string;
+  readonly popular: string;
+  readonly results: (count: number, query: string) => string;
+  readonly chooseFromList: string;
+  readonly sorted: (column: string, direction: 'ascending' | 'descending') => string;
+  readonly originalOrder: string;
+}
+
+/** A language Primal's parts can speak: set it with PrimalPreferences.speak(). */
+export interface PrimalLanguage {
+  /** The page's lang: "he". */
+  readonly code: string;
+  readonly direction: 'ltr' | 'rtl';
+  readonly words: PrimalWords;
+  /** The fields' messages: what is wrong, and what to type. */
+  readonly messages: PrimalMessages;
+}
+
+const quoted = (names: readonly string[]) => names.map((n) => `“${n}”`).join(', ');
+
+export const primalEnglish: PrimalLanguage = {
+  code: 'en',
+  direction: 'ltr',
+  messages: primalEnglishMessages,
+  words: {
+    optional: 'Optional',
+    error: 'Error:',
+    loading: 'Loading',
+    closeDialog: 'Close Dialog',
+    closeMessage: 'Close Message',
+    notifications: 'Notifications',
+    newTab: '(opens in a new tab)',
+    pages: 'Pages',
+    page: (n) => `Page ${n}`,
+    previousPage: 'Previous Page',
+    nextPage: 'Next Page',
+    decrease: (label) => `Decrease ${label}`,
+    increase: (label) => `Increase ${label}`,
+    value: 'value',
+    dragFiles: 'Drag files here, or ',
+    chooseFiles: 'choose them',
+    dropFiles: 'Drop to add',
+    chosenFiles: 'Chosen files',
+    removeFile: (name) => `Remove ${name}`,
+    removedFile: (name) => `Removed ${name}.`,
+    addedFiles: (names) => (names.length === 1 ? `Added ${names[0]}.` : `Added ${names.length} files.`),
+    refusedFiles: (names) =>
+      names.length === 1
+        ? `${quoted(names)} isn't a kind of file this field takes, so it was left out.`
+        : `${quoted(names)} aren't a kind of file this field takes, so they were left out.`,
+    copyCode: 'Copy Code',
+    copied: 'Copied',
+    code: (language) => `${language} code`,
+    codeLanguage: 'Code',
+    agent: (name) => `${name}, agent`,
+    nothingMatches: (query) => `Nothing matches “${query}”`,
+    tryOtherWords: 'Check the spelling, or try a shorter word.',
+    clearSearch: 'Clear Search',
+    searchFailed: 'Search isn’t answering',
+    searchFailedHelp: 'Your words are kept. Try again in a moment.',
+    tryAgain: 'Try Again',
+    popular: 'Popular',
+    results: (count, query) => `${count} ${count === 1 ? 'result' : 'results'} for “${query}”`,
+    chooseFromList: 'Choose one of the options in the list.',
+    sorted: (column, direction) => `Sorted by ${column}, ${direction}.`,
+    originalOrder: 'Back to the original order.',
+  },
+};
+
+/** Hebrew, written in Hebrew. Buttons are nouns of action, so they address everyone the same way. */
+export const primalHebrew: PrimalLanguage = {
+  code: 'he',
+  direction: 'rtl',
+  messages: primalHebrewMessages,
+  words: {
+    optional: 'לא חובה',
+    error: 'שגיאה:',
+    loading: 'בטעינה',
+    closeDialog: 'סגירת החלון',
+    closeMessage: 'סגירת ההודעה',
+    notifications: 'הודעות',
+    newTab: '(נפתח בכרטיסייה חדשה)',
+    pages: 'עמודים',
+    page: (n) => `עמוד ${n}`,
+    previousPage: 'העמוד הקודם',
+    nextPage: 'העמוד הבא',
+    decrease: (label) => `הפחתה: ${label}`,
+    increase: (label) => `הוספה: ${label}`,
+    value: 'ערך',
+    dragFiles: 'אפשר לגרור לכאן קבצים, או ',
+    chooseFiles: 'לבחור אותם',
+    dropFiles: 'שחרור כאן יוסיף אותם',
+    chosenFiles: 'הקבצים שנבחרו',
+    removeFile: (name) => `הסרת ${name}`,
+    removedFile: (name) => `${name} הוסר.`,
+    addedFiles: (names) => (names.length === 1 ? `${names[0]} נוסף.` : `נוספו ${names.length} קבצים.`),
+    refusedFiles: (names) =>
+      names.length === 1
+        ? `השדה לא מקבל קבצים מהסוג של ${quoted(names)}, ולכן הקובץ לא נוסף.`
+        : `השדה לא מקבל קבצים מהסוג של ${quoted(names)}, ולכן הם לא נוספו.`,
+    copyCode: 'העתקת הקוד',
+    copied: 'הועתק',
+    code: (language) => `קוד ${language}`,
+    codeLanguage: 'קוד',
+    agent: (name) => `${name}, סוכן AI`,
+    nothingMatches: (query) => `אין תוצאות עבור “${query}”`,
+    tryOtherWords: 'כדאי לבדוק את האיות או לנסות מילה קצרה יותר.',
+    clearSearch: 'ניקוי החיפוש',
+    searchFailed: 'החיפוש לא מגיב',
+    searchFailedHelp: 'מה שהקלדת נשמר. אפשר לנסות שוב בעוד רגע.',
+    tryAgain: 'ניסיון נוסף',
+    popular: 'נפוצים',
+    results: (count, query) => (count === 1 ? `תוצאה אחת עבור “${query}”` : `${count} תוצאות עבור “${query}”`),
+    chooseFromList: 'יש לבחור אחת מהאפשרויות ברשימה.',
+    sorted: (column, direction) => `ממוין לפי ${column}, ${direction === 'ascending' ? 'בסדר עולה' : 'בסדר יורד'}.`,
+    originalOrder: 'חזרה לסדר המקורי.',
+  },
+};

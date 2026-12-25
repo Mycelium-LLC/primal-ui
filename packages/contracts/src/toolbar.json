@@ -38,9 +38,6 @@
     ],
     "angular": [
       "primal-toolbar"
-    ],
-    "inputs": [
-      "label (required)"
     ]
   },
   "usage": {

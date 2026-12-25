@@ -1,12 +1,15 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import { PrimalPreferences } from '../preferences';
 import { PrimalButton } from '../actions/button';
 import { PrimalEmpty } from '../content/content';
 import { PrimalAlert } from '../feedback/alert';
 import { PrimalSkeleton } from '../feedback/indicators';
 
 export interface PrimalSearchResult {
+  /** Its name, with the match marked. */
   readonly title: string;
+  /** Where it opens. Without one it is shown and not linked. */
   readonly href?: string;
   /** A line about it, where the match is marked too. */
   readonly snippet?: string;
@@ -58,19 +61,19 @@ const SETTLE = 250;
           <ng-container [ngTemplateOutlet]="list" />
         }
         @case ('none') {
-          <primal-empty [title]="'Nothing matches “' + query() + '”'" reason="Check the spelling, or try a shorter word.">
-            <button primalButton type="button" (click)="clear(box)">Clear Search</button>
+          <primal-empty [title]="words().nothingMatches(query())" [reason]="words().tryOtherWords">
+            <button primalButton type="button" (click)="clear(box)">{{ words().clearSearch }}</button>
           </primal-empty>
         }
         @case ('failed') {
-          <primal-alert tone="danger" title="Search isn’t answering" [live]="true">
-            <p>Your words are kept. Try again in a moment.</p>
-            <div class="pr-alert-actions"><button primalButton type="button" (click)="run(query())">Try Again</button></div>
+          <primal-alert tone="danger" [title]="words().searchFailed" [live]="true">
+            <p>{{ words().searchFailedHelp }}</p>
+            <div class="pr-alert-actions"><button primalButton type="button" (click)="run(query())">{{ words().tryAgain }}</button></div>
           </primal-alert>
         }
         @default {
           @if (blank()?.length) {
-            <p class="pr-search-count">{{ blankTitle() }}</p>
+            <p class="pr-search-count">{{ blankTitle() ?? words().popular }}</p>
             <ul class="pr-list-items">
               @for (r of blank(); track r.title) {
                 <li><span class="pr-item-body"><span class="pr-item-title"><a [href]="r.href ?? null">{{ r.title }}</a></span></span></li>
@@ -104,11 +107,15 @@ const SETTLE = 250;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalSearch {
+  protected readonly words = inject(PrimalPreferences).words;
+  /** What it searches: "Search the docs". */
   readonly label = input.required<string>();
+  /** Your search. Resolve with the results, or reject and it offers Try Again. */
   readonly search = input.required<(query: string) => Promise<PrimalSearchResult[]>>();
   /** What shows before anything is typed: popular or recent. */
   readonly blank = input<PrimalSearchResult[]>();
-  readonly blankTitle = input('Popular');
+  /** What the blank list is: "Popular pages". */
+  readonly blankTitle = input<string>();
 
   private static next = 0;
   protected readonly id = `pr-search-${++PrimalSearch.next}`;
@@ -124,8 +131,7 @@ export class PrimalSearch {
   }
 
   protected readonly countText = computed(() => {
-    const n = this.results().length;
-    return `${n} ${n === 1 ? 'result' : 'results'} for “${this.query()}”`;
+    return this.words().results(this.results().length, this.query());
   });
 
   protected readonly said = computed(() => {
@@ -133,9 +139,9 @@ export class PrimalSearch {
       case 'results':
         return this.countText();
       case 'none':
-        return `Nothing matches “${this.query()}”.`;
+        return `${this.words().nothingMatches(this.query())}.`;
       case 'failed':
-        return 'Search isn’t answering.';
+        return `${this.words().searchFailed}.`;
       default:
         return '';
     }

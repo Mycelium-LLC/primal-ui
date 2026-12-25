@@ -29,6 +29,7 @@ export class PrimalShellMenu {
   private readonly button = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
   /** The shell's navigation element. */
   readonly nav = input.required<HTMLElement>({ alias: 'primalShellMenu' });
+  /** Whether the phone menu is open. */
   readonly open = model(false);
 
   constructor() {

@@ -51,10 +51,6 @@
     ],
     "angular": [
       "a[primalLink]"
-    ],
-    "inputs": [
-      "external: opens elsewhere (another site by default)",
-      "file: what a download is (\"PDF, 2 MB\")"
     ]
   },
   "usage": {

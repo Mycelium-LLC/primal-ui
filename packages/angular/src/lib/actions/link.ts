@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, HostAttributeToken, computed, inject, input } from '@angular/core';
+import { PrimalPreferences } from '../preferences';
 import { optionalBoolean } from '../attributes';
 
 /**
@@ -16,10 +17,11 @@ import { optionalBoolean } from '../attributes';
     '[attr.target]': "isExternal() ? '_blank' : null",
     '[attr.rel]': "isExternal() ? 'noopener noreferrer external' : null",
   },
-  template: `<ng-content />@if (isExternal()) {<span class="pr-visually-hidden"> (opens in a new tab)</span>}@if (file()) {&ngsp;<span class="pr-link-file">({{ file() }})</span>}`,
+  template: `<ng-content />@if (isExternal()) {<span class="pr-visually-hidden">&ngsp;{{ words().newTab }}</span>}@if (file()) {&ngsp;<span class="pr-link-file">({{ file() }})</span>}`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalLink {
+  protected readonly words = inject(PrimalPreferences).words;
   private readonly href = inject(new HostAttributeToken('href'), { optional: true });
 
   /** Opens elsewhere. By default, true for an address on another site. */

@@ -19,7 +19,9 @@ const WAIT = 500;
 export class PrimalTooltip {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
+  /** The words. Never the only place something is said. */
   readonly primalTooltip = input.required<string>();
+  /** Where it opens; it flips when there is no room. */
   readonly tooltipSide = input<PrimalSide>('above');
 
   protected readonly id = primalLayerId('tooltip');

@@ -23,10 +23,10 @@ git clone https://github.com/Mycelium-LLC/primal-ui.git
 cd primal-ui && npm install && npm run pack
 ```
 
-Then, in your project:
+Then, in your project, install the contracts file it wrote in `dist/packs`, by its full name:
 
 ```bash
-npm install --save-dev /path/to/primal-ui/dist/packs/mycelium-llc-primal-contracts-*.tgz
+npm install --save-dev /path/to/primal-ui/dist/packs/mycelium-llc-primal-contracts-1.2.0.tgz
 ```
 
 ## In 30 seconds
@@ -48,7 +48,12 @@ The folder must hold contracts only: every `.json` in it is read as one, named f
 ```js
 import catalog from '@mycelium-llc/primal-contracts/contracts.json' with { type: 'json' };
 console.log(catalog.contracts.length); // every primitive, cell and surface
+
+const status = catalog.contracts.find((c) => c.id === 'status');
+console.log(status.api.attributes); // the exact values: data-state="positive", "warning", …
 ```
+
+Each contract carries what you need to write the part without opening its source: the markup, every attribute's exact values (`api.attributes`), and every Angular input, output and option with its type and default (`api.reference`), read from the adapter itself.
 
 `schema.json` is the shape a contract takes. Browse them all in the [contract catalog](https://primal.myceliumllc.dev/showcase/contracts/catalog).
 

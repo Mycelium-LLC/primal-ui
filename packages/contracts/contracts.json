@@ -86,7 +86,6 @@
       "api": {
         "css": [
           ".pr-alert",
-          "[data-tone]",
           ".pr-banner",
           ".pr-alert-title",
           ".pr-alert-actions"
@@ -94,11 +93,66 @@
         "angular": [
           "primal-alert"
         ],
-        "inputs": [
-          "tone: info | success | warning | danger",
-          "title",
-          "banner",
-          "live"
+        "attributes": [
+          {
+            "name": "data-tone",
+            "on": ".pr-alert",
+            "value": "info",
+            "means": "News that asks nothing.",
+            "default": true
+          },
+          {
+            "name": "data-tone",
+            "on": ".pr-alert",
+            "value": "success",
+            "means": "It worked, and the page needs to say so."
+          },
+          {
+            "name": "data-tone",
+            "on": ".pr-alert",
+            "value": "warning",
+            "means": "It still works, and needs attention soon."
+          },
+          {
+            "name": "data-tone",
+            "on": ".pr-alert",
+            "value": "danger",
+            "means": "It failed, or something is about to be lost."
+          }
+        ],
+        "reference": [
+          {
+            "of": "primal-alert",
+            "members": [
+              {
+                "name": "tone",
+                "kind": "input",
+                "type": "'info' | 'success' | 'warning' | 'danger'",
+                "default": "'info'",
+                "about": "What the news means: its colour, its icon and how urgently it is read."
+              },
+              {
+                "name": "title",
+                "kind": "input",
+                "type": "string",
+                "about": "The news in a few words, above the rest."
+              },
+              {
+                "name": "banner",
+                "kind": "input",
+                "type": "boolean",
+                "default": "false",
+                "about": "About the whole product (offline, maintenance): edge to edge, above everything."
+              },
+              {
+                "name": "live",
+                "kind": "input",
+                "type": "boolean",
+                "default": "false",
+                "about": "Announce it: it appeared after the page loaded. Danger is urgent; the rest is polite."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -152,13 +206,90 @@
         "angular": [
           "primal-autocomplete"
         ],
-        "inputs": [
-          "options",
-          "strict",
-          "blank",
-          "openOnFocus",
-          "emptyMessage",
-          "strictMessage"
+        "services": [
+          {
+            "call": "Each of [options], and of [blank]",
+            "options": [
+              "PrimalOption"
+            ]
+          }
+        ],
+        "reference": [
+          {
+            "of": "primal-autocomplete",
+            "members": [
+              {
+                "name": "options",
+                "kind": "input",
+                "type": "(string | PrimalOption)[]",
+                "default": "[]",
+                "about": "The answers to offer: strings, or { value, label, group, disabled }."
+              },
+              {
+                "name": "strict",
+                "kind": "input",
+                "type": "boolean",
+                "default": "false",
+                "about": "Only one of the options is a valid answer; anything else gets the strict message."
+              },
+              {
+                "name": "emptyMessage",
+                "kind": "input",
+                "type": "string",
+                "about": "What the field says when typing leaves nothing. {text} is what the person typed."
+              },
+              {
+                "name": "strictMessage",
+                "kind": "input",
+                "type": "string",
+                "about": "The message when `strict` and the text is not one of the options."
+              },
+              {
+                "name": "blank",
+                "kind": "input",
+                "type": "(string | PrimalOption)[]",
+                "about": "What the list shows while the field is empty, in place of every option: recent searches, popular pages. Give each a group (\"Recent\") so the list says what they are."
+              },
+              {
+                "name": "openOnFocus",
+                "kind": "input",
+                "type": "boolean",
+                "default": "false",
+                "about": "Open the list as soon as the field has focus, empty or not: a search box."
+              }
+            ]
+          },
+          {
+            "of": "PrimalOption",
+            "members": [
+              {
+                "name": "value",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "What the field's value becomes when it is chosen."
+              },
+              {
+                "name": "label",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "What the person reads."
+              },
+              {
+                "name": "disabled",
+                "kind": "option",
+                "type": "boolean",
+                "about": "Shown, but it can't be chosen now."
+              },
+              {
+                "name": "group",
+                "kind": "option",
+                "type": "string",
+                "about": "The heading of the group it belongs to, if any."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -172,11 +303,12 @@
       "name": "Avatar",
       "layer": "primitive",
       "layerWhy": "It stands for a person or one thing; no job.",
-      "promise": "This is who or what it is.",
-      "expectation": "A round picture or initials.",
+      "promise": "This is who it is: a person, or an agent.",
+      "expectation": "A round picture or initials for a person; a square for an agent.",
       "evidence": "Its name is what is read; initials stand in when the picture is missing or fails.",
       "behaviour": [
-        "Overlapping avatars form a group."
+        "Overlapping avatars form a group.",
+        "An agent (kind=\"agent\") is square with an ink edge, and \"agent\" is said with its name."
       ],
       "context": "Beside a name, in a list, in a bar.",
       "relationships": [
@@ -185,6 +317,8 @@
       "states": [
         "Picture",
         "Initials",
+        "Person",
+        "Agent",
         "Small",
         "Medium",
         "Large"
@@ -196,29 +330,92 @@
         "Never the only place a name appears."
       ],
       "do": [
-        "Show the name beside it."
+        "Show the name beside it.",
+        "Mark an agent as one wherever it acts beside people."
       ],
       "dont": [
-        "An avatar for a non-person object with a person's look."
+        "A person's round picture for an agent or an object."
       ],
       "api": {
         "css": [
           ".pr-avatar",
-          ".pr-avatar-group",
-          "[data-size]"
+          ".pr-avatar-group"
         ],
         "angular": [
           "primal-avatar"
         ],
-        "inputs": [
-          "name (required)",
-          "src",
-          "size"
+        "attributes": [
+          {
+            "name": "data-size",
+            "on": ".pr-avatar",
+            "value": "small",
+            "means": "In a line of text."
+          },
+          {
+            "name": "data-size",
+            "on": ".pr-avatar",
+            "value": "medium",
+            "means": "In a list.",
+            "default": true
+          },
+          {
+            "name": "data-size",
+            "on": ".pr-avatar",
+            "value": "large",
+            "means": "At the head of a page."
+          },
+          {
+            "name": "data-kind",
+            "on": ".pr-avatar",
+            "value": "person",
+            "means": "A person: round.",
+            "default": true
+          },
+          {
+            "name": "data-kind",
+            "on": ".pr-avatar",
+            "value": "agent",
+            "means": "An agent: square, with an ink edge."
+          }
+        ],
+        "reference": [
+          {
+            "of": "primal-avatar",
+            "members": [
+              {
+                "name": "name",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "Whose it is, read aloud; its initials show when there is no picture."
+              },
+              {
+                "name": "src",
+                "kind": "input",
+                "type": "string",
+                "about": "The address of a picture. If it fails to load, the initials show."
+              },
+              {
+                "name": "size",
+                "kind": "input",
+                "type": "'small' | 'medium' | 'large'",
+                "default": "'medium'",
+                "about": "Small in a line of text, medium in a list, large at the head of a page."
+              },
+              {
+                "name": "kind",
+                "kind": "input",
+                "type": "'person' | 'agent'",
+                "default": "'person'",
+                "about": "A person is round. An agent is square with an ink edge, and \"agent\" is read with its name."
+              }
+            ]
+          }
         ]
       },
       "usage": {
         "import": "import { PRIMAL_CONTENT } from '@mycelium-llc/primal-angular';",
-        "markup": "<primal-avatar name=\"Ada Shapiro\" src=\"/people/ada.jpg\" />"
+        "markup": "<primal-avatar name=\"Ada Shapiro\" src=\"/people/ada.jpg\" />\n<primal-avatar name=\"Billing assistant\" kind=\"agent\" />"
       },
       "example": "/content/information"
     },
@@ -260,8 +457,39 @@
       ],
       "api": {
         "css": [
-          ".pr-badge",
-          "[data-tone]"
+          ".pr-badge"
+        ],
+        "attributes": [
+          {
+            "name": "data-tone",
+            "on": ".pr-badge",
+            "value": "primary",
+            "means": "The one that matters most here."
+          },
+          {
+            "name": "data-tone",
+            "on": ".pr-badge",
+            "value": "info",
+            "means": "Worth knowing."
+          },
+          {
+            "name": "data-tone",
+            "on": ".pr-badge",
+            "value": "success",
+            "means": "Good."
+          },
+          {
+            "name": "data-tone",
+            "on": ".pr-badge",
+            "value": "warning",
+            "means": "Needs attention."
+          },
+          {
+            "name": "data-tone",
+            "on": ".pr-badge",
+            "value": "danger",
+            "means": "Wrong, or overdue."
+          }
         ]
       },
       "usage": {
@@ -304,6 +532,14 @@
         "css": [
           ".pr-breadcrumbs",
           "[aria-current=\"page\"]"
+        ],
+        "attributes": [
+          {
+            "name": "aria-current",
+            "on": "the last item",
+            "value": "page",
+            "means": "The page itself."
+          }
         ]
       },
       "usage": {
@@ -377,13 +613,52 @@
         "angular": [
           "button[primalButton], a[primalButton]"
         ],
-        "inputs": [
-          "emphasis: default | primary | quiet",
-          "kind: the action kind (mutative by default)",
-          "final: the last step of an irreversible action",
-          "run: the work; its returned word is said in place",
-          "busy: busy from outside",
-          "(failed): the work threw"
+        "reference": [
+          {
+            "of": "button[primalButton], a[primalButton]",
+            "members": [
+              {
+                "name": "run",
+                "kind": "input",
+                "type": "PrimalRun",
+                "about": "The work to do on press. While it runs the button is busy; a second press does nothing."
+              },
+              {
+                "name": "busy",
+                "kind": "input",
+                "type": "boolean",
+                "default": "false",
+                "about": "Busy from outside, when you run the work yourself."
+              },
+              {
+                "name": "failed",
+                "kind": "output",
+                "type": "unknown",
+                "about": "The work failed. Show the failure beside the thing that failed; the button is ready again."
+              },
+              {
+                "name": "kind",
+                "kind": "input",
+                "type": "'destructive' | 'constructive' | 'mutative' | 'navigational' | 'background' | 'confirmatory'",
+                "default": "'mutative'",
+                "about": "What the action does to the person’s things. A destructive one wears the danger edge."
+              },
+              {
+                "name": "emphasis",
+                "kind": "input",
+                "type": "'default' | 'primary' | 'quiet'",
+                "default": "'default'",
+                "about": "How loud it is among its siblings: one primary in a place, the rest default or quiet."
+              },
+              {
+                "name": "final",
+                "kind": "input",
+                "type": "boolean",
+                "default": "false",
+                "about": "The last step of an irreversible destructive action, after its gate."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -439,8 +714,19 @@
         "angular": [
           "primal-button-group"
         ],
-        "inputs": [
-          "label: the group's name (required)"
+        "reference": [
+          {
+            "of": "primal-button-group",
+            "members": [
+              {
+                "name": "label",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "What the buttons are about, read aloud: \"Text alignment\"."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -459,7 +745,8 @@
       "evidence": "It is drawn only inside a list of cards; the title link covers it; its payload stays and wraps while metadata marked data-gives-way goes first.",
       "behaviour": [
         "The whole card opens; buttons inside sit above that cover.",
-        "Narrower than 15rem, metadata gives way."
+        "Narrower than 15rem, metadata gives way.",
+        "In a narrow card (under 15rem) whatever is marked data-gives-way goes first; the title stays and wraps, never cut."
       ],
       "context": "Collections people open: reports, issues, products. Never a page, a section, or a lone piece of content.",
       "relationships": [
@@ -479,7 +766,8 @@
         "Never cuts its title."
       ],
       "do": [
-        "Name its payload; mark what can give way."
+        "Name its payload; mark what can give way.",
+        "Mark everything but the title data-gives-way where cards can be narrow."
       ],
       "dont": [
         "A card around a form."
@@ -490,8 +778,20 @@
           ".pr-card",
           ".pr-card-title",
           ".pr-card-meta",
-          ".pr-card-media",
-          "[data-gives-way]"
+          ".pr-card-media"
+        ],
+        "attributes": [
+          {
+            "name": "data-gives-way",
+            "on": "anything in .pr-card",
+            "means": "Hidden first when the card is narrow."
+          },
+          {
+            "name": "--pr-card-min",
+            "on": ".pr-cards",
+            "value": "a length",
+            "means": "The narrowest a card may be."
+          }
         ]
       },
       "usage": {
@@ -538,10 +838,31 @@
         "angular": [
           "primal-code-block"
         ],
-        "inputs": [
-          "code (required)",
-          "language",
-          "copyLabel"
+        "reference": [
+          {
+            "of": "primal-code-block",
+            "members": [
+              {
+                "name": "code",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "The code, as it is copied."
+              },
+              {
+                "name": "language",
+                "kind": "input",
+                "type": "string",
+                "about": "The language, named above the code: \"TypeScript\"."
+              },
+              {
+                "name": "copyLabel",
+                "kind": "input",
+                "type": "string",
+                "about": "The words on the copy button; by default, in the chosen language."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -590,8 +911,53 @@
         "angular": [
           "primal-confirm-dialog"
         ],
-        "inputs": [
-          "PrimalConfirm.ask({ title, body, confirm, cancel, kind })"
+        "services": [
+          {
+            "call": "await inject(PrimalConfirm).ask(options)",
+            "options": [
+              "PrimalConfirmOptions"
+            ]
+          }
+        ],
+        "reference": [
+          {
+            "of": "PrimalConfirmOptions",
+            "members": [
+              {
+                "name": "title",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "The question, naming the thing: \"Delete “Acme Studio” for good?\""
+              },
+              {
+                "name": "body",
+                "kind": "option",
+                "type": "string",
+                "about": "What happens, and what it costs, in a sentence or two."
+              },
+              {
+                "name": "confirm",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "The answer that goes ahead, repeating the action: \"Delete Workspace\", never \"OK\"."
+              },
+              {
+                "name": "cancel",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "The answer that changes nothing: \"Keep Workspace\", never \"Cancel\" alone."
+              },
+              {
+                "name": "kind",
+                "kind": "option",
+                "type": "'destructive' | 'constructive' | 'mutative' | 'navigational' | 'background' | 'confirmatory'",
+                "about": "The kind of the action it confirms. A destructive one gets the final danger fill, and focus starts on the way out."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -599,48 +965,6 @@
         "markup": "const yes = await inject(PrimalConfirm).ask({\n  title: 'Delete “Acme Studio” for good?',\n  confirm: 'Delete Workspace',\n  cancel: 'Keep Workspace',\n  kind: 'destructive',\n});"
       },
       "example": "/navigation/dialogs"
-    },
-    {
-      "id": "container",
-      "name": "Container",
-      "layer": "primitive",
-      "layerWhy": "It arranges other parts by space; it keeps no promise to the person of its own.",
-      "promise": "Content at a width that reads, or the full width when the product needs it.",
-      "expectation": "A centred column with the gutter at its edges.",
-      "evidence": "Reading width by default; data-width=\"full\" for app surfaces (decision 11).",
-      "behaviour": [
-        "Centred; the gutter grows with the screen."
-      ],
-      "context": "The page's main column.",
-      "relationships": [
-        "Every page has one."
-      ],
-      "states": [
-        "Reading",
-        "Full"
-      ],
-      "accessibility": [
-        "No semantics of its own."
-      ],
-      "failures": [
-        "Never a card around the page."
-      ],
-      "do": [
-        "Use reading width for reading."
-      ],
-      "dont": [
-        "Nesting containers."
-      ],
-      "api": {
-        "css": [
-          ".pr-container",
-          "[data-width=\"full\"]"
-        ]
-      },
-      "usage": {
-        "markup": "<main class=\"pr-container\">…</main>"
-      },
-      "example": "/content/layout"
     },
     {
       "id": "details-list",
@@ -732,13 +1056,51 @@
         "angular": [
           "primal-dialog"
         ],
-        "inputs": [
-          "title (required)",
-          "description",
-          "open",
-          "dismissible",
-          "closeLabel",
-          "(dismissed)"
+        "reference": [
+          {
+            "of": "primal-dialog",
+            "members": [
+              {
+                "name": "title",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "What it asks or shows, read when it opens."
+              },
+              {
+                "name": "description",
+                "kind": "input",
+                "type": "string",
+                "about": "One sentence under the title, read when the dialog opens."
+              },
+              {
+                "name": "open",
+                "kind": "model",
+                "type": "boolean",
+                "default": "false",
+                "about": "Whether it is open: bind it both ways."
+              },
+              {
+                "name": "dismissible",
+                "kind": "input",
+                "type": "boolean",
+                "default": "true",
+                "about": "Close, Escape and the backdrop close it. Turn off only while it is working on the answer."
+              },
+              {
+                "name": "closeLabel",
+                "kind": "input",
+                "type": "string",
+                "about": "The name of the close button; by default, in the chosen language."
+              },
+              {
+                "name": "dismissed",
+                "kind": "output",
+                "type": "void",
+                "about": "It closed, by any way out."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -746,48 +1108,6 @@
         "markup": "<primal-dialog title=\"Rename report\" [(open)]=\"renaming\">\n  …fields…\n  <div class=\"pr-dialog-actions\" dialog-actions>\n    <button primalButton type=\"button\" emphasis=\"quiet\" (click)=\"renaming.set(false)\">Keep Name</button>\n    <button primalButton type=\"button\" emphasis=\"primary\" [run]=\"rename\">Rename Report</button>\n  </div>\n</primal-dialog>"
       },
       "example": "/navigation/dialogs"
-    },
-    {
-      "id": "divider",
-      "name": "Divider",
-      "layer": "primitive",
-      "layerWhy": "It arranges other parts by space; it keeps no promise to the person of its own.",
-      "promise": "What is before and after are different sections.",
-      "expectation": "A thin line where one section ends and the next begins.",
-      "evidence": "It is drawn only where that meaning holds; between controls it stands upright.",
-      "behaviour": [
-        "Horizontal in a stack; vertical in a row or toolbar."
-      ],
-      "context": "Between sections, between groups of controls.",
-      "relationships": [
-        "It separates; space groups."
-      ],
-      "states": [
-        "Horizontal",
-        "Vertical"
-      ],
-      "accessibility": [
-        "An <hr>, a separator."
-      ],
-      "failures": [
-        "Never decoration."
-      ],
-      "do": [
-        "Use space first."
-      ],
-      "dont": [
-        "Lines between every row of a form."
-      ],
-      "api": {
-        "css": [
-          "hr",
-          ".pr-divider"
-        ]
-      },
-      "usage": {
-        "markup": "<hr class=\"pr-divider\" />"
-      },
-      "example": "/content/layout"
     },
     {
       "id": "empty-state",
@@ -833,10 +1153,29 @@
         "angular": [
           "primal-empty"
         ],
-        "inputs": [
-          "title (required)",
-          "reason (required)",
-          "[empty-art]: the product's illustration, above the words (Primal ships none)"
+        "notes": [
+          "[empty-art]: put it on the product's own illustration; it goes above the words. Primal ships none."
+        ],
+        "reference": [
+          {
+            "of": "primal-empty",
+            "members": [
+              {
+                "name": "title",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "What is empty, in the person’s words: \"No invoices yet\"."
+              },
+              {
+                "name": "reason",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "Why it is empty, and what makes it fill."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -903,11 +1242,42 @@
           "primal-field",
           "input[primalControl], select[primalControl], textarea[primalControl]"
         ],
-        "inputs": [
-          "label (required)",
-          "description",
-          "optional: overrides the default",
-          "[primalControl]: an error from outside, worded"
+        "reference": [
+          {
+            "of": "primal-field",
+            "members": [
+              {
+                "name": "label",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "The question, in a few words."
+              },
+              {
+                "name": "description",
+                "kind": "input",
+                "type": "string",
+                "about": "What to give, in one line under the label."
+              },
+              {
+                "name": "optional",
+                "kind": "input",
+                "type": "boolean | undefined",
+                "about": "Show \"Optional\". By default it follows a typed control: optional unless it's required. Never on a choice."
+              }
+            ]
+          },
+          {
+            "of": "input[primalControl], select[primalControl], textarea[primalControl]",
+            "members": [
+              {
+                "name": "primalControl",
+                "kind": "input",
+                "type": "string | null | undefined",
+                "about": "An error from outside (your forms library, the server). It wins over the browser's own."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -961,10 +1331,32 @@
         "angular": [
           "primal-field-group"
         ],
-        "inputs": [
-          "legend (required)",
-          "description",
-          "cards"
+        "reference": [
+          {
+            "of": "primal-field-group",
+            "members": [
+              {
+                "name": "legend",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "The question the choices answer."
+              },
+              {
+                "name": "description",
+                "kind": "input",
+                "type": "string",
+                "about": "One line of help under the question."
+              },
+              {
+                "name": "cards",
+                "kind": "input",
+                "type": "boolean",
+                "default": "false",
+                "about": "Its choices as cards: each a whole target, side by side as the width allows, the chosen one in the primary's quiet fill. For a few options that each need a few words (a plan, a delivery speed)."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -1018,10 +1410,37 @@
         "angular": [
           "primal-file-drop"
         ],
-        "inputs": [
-          "dragWords",
-          "chooseWords",
-          "dropWords"
+        "attributes": [
+          {
+            "name": "data-dragging",
+            "on": ".pr-drop-zone",
+            "means": "A file is over the zone. Angular sets it for you."
+          }
+        ],
+        "reference": [
+          {
+            "of": "primal-file-drop",
+            "members": [
+              {
+                "name": "dragWords",
+                "kind": "input",
+                "type": "string",
+                "about": "The zone's first words: \"Drag files here, or \". By default, in the chosen language."
+              },
+              {
+                "name": "chooseWords",
+                "kind": "input",
+                "type": "string",
+                "about": "The words that open the file picker: \"choose them\"."
+              },
+              {
+                "name": "dropWords",
+                "kind": "input",
+                "type": "string",
+                "about": "What it says while a file is over the zone."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -1045,7 +1464,7 @@
       ],
       "context": "Any group of fields sent together.",
       "relationships": [
-        "Its actions sit a section gap under the last field (.pr-form-actions)."
+        "Its actions sit a group gap under the last field (.pr-form-actions)."
       ],
       "states": [
         "Untouched",
@@ -1063,7 +1482,8 @@
         "One primary action, worded by what it does."
       ],
       "dont": [
-        "Validating while the person is still typing their first try."
+        "Validating while the person is still typing their first try.",
+        "A stack around the fields: they already carry their gap."
       ],
       "api": {
         "css": [
@@ -1073,10 +1493,22 @@
         "angular": [
           "form[primalForm]"
         ],
-        "inputs": [
-          "(validSubmit)",
-          "submitted",
-          "resets"
+        "notes": [
+          "Read the answers from the event: new FormData(event.target as HTMLFormElement). Give each control a name. Angular's own forms work too: put ngModel or formControl on the control.",
+          "submitted: on PrimalForm, true once the person has tried to submit."
+        ],
+        "reference": [
+          {
+            "of": "form[primalForm]",
+            "members": [
+              {
+                "name": "validSubmit",
+                "kind": "output",
+                "type": "SubmitEvent",
+                "about": "The person submitted and every answer is valid: do the work here."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -1084,48 +1516,6 @@
         "markup": "<form primalForm (validSubmit)=\"send()\">\n  …fields…\n  <div class=\"pr-form-actions\"><button primalButton type=\"submit\" emphasis=\"primary\">Send Invoice</button></div>\n</form>"
       },
       "example": "/forms/validation"
-    },
-    {
-      "id": "grid",
-      "name": "Grid",
-      "layer": "primitive",
-      "layerWhy": "It arranges other parts by space; it keeps no promise to the person of its own.",
-      "promise": "Equal columns, as many as fit.",
-      "expectation": "Columns that fall to one on a phone.",
-      "evidence": "The column count follows the width; --pr-grid-min sets the narrowest.",
-      "behaviour": [
-        "Auto-fill columns at --pr-grid-min."
-      ],
-      "context": "Metrics, cards, tiles.",
-      "relationships": [
-        "Children are equals."
-      ],
-      "states": [
-        "Many columns",
-        "One column"
-      ],
-      "accessibility": [
-        "Keeps the markup's order."
-      ],
-      "failures": [
-        "Never ranks by column position."
-      ],
-      "do": [
-        "Set --pr-grid-min for the content."
-      ],
-      "dont": [
-        "A grid for a form."
-      ],
-      "api": {
-        "css": [
-          ".pr-grid",
-          "--pr-grid-min"
-        ]
-      },
-      "usage": {
-        "markup": "<div class=\"pr-grid\" style=\"--pr-grid-min: 12rem\">…</div>"
-      },
-      "example": "/content/layout"
     },
     {
       "id": "icon-button",
@@ -1178,10 +1568,40 @@
         "angular": [
           "button[primalIconButton], a[primalIconButton]"
         ],
-        "inputs": [
-          "label: its name (required)",
-          "emphasis: quiet by default",
-          "kind"
+        "reference": [
+          {
+            "of": "button[primalIconButton], a[primalIconButton]",
+            "members": [
+              {
+                "name": "label",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "Its name, read aloud and shown on hover: \"Close Panel\"."
+              },
+              {
+                "name": "emphasis",
+                "kind": "input",
+                "type": "'default' | 'primary' | 'quiet'",
+                "default": "'quiet'",
+                "about": "How loud it is among its siblings. Quiet by default: it usually sits among others."
+              },
+              {
+                "name": "kind",
+                "kind": "input",
+                "type": "'destructive' | 'constructive' | 'mutative' | 'navigational' | 'background' | 'confirmatory'",
+                "default": "'mutative'",
+                "about": "What the action does to the person’s things. A destructive one wears the danger edge."
+              },
+              {
+                "name": "final",
+                "kind": "input",
+                "type": "boolean",
+                "default": "false",
+                "about": "The last step of an irreversible destructive action, after its gate."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -1191,45 +1611,99 @@
       "example": "/actions/actions"
     },
     {
-      "id": "inline",
-      "name": "Inline",
+      "id": "layout",
+      "name": "Layout",
       "layer": "primitive",
       "layerWhy": "It arranges other parts by space; it keeps no promise to the person of its own.",
-      "promise": "Things side by side, wrapping when room runs out.",
-      "expectation": "A row aligned on its middles.",
-      "evidence": "It wraps instead of overflowing; .pr-push sends one to the end.",
+      "promise": "What belongs together sits together, and the space between says how related things are.",
+      "expectation": "Groups you can see without a box around them.",
+      "evidence": "Strip every border and fill and the grouping still reads.",
       "behaviour": [
-        "Wraps; aligns centred."
+        "Stack: one under the other, a known gap apart. A list drops its bullets in a stack, a row or a grid.",
+        "Inline: side by side, lined up on their middles, wrapping when room runs out; .pr-push sends one to the end.",
+        "Grid: equal columns, as many as fit, one on a phone.",
+        "Container: a centred column at reading width, with the gutter at its edges.",
+        "Divider: a line where one section ends and the next begins; between controls in a row it stands upright."
       ],
-      "context": "Name and badge, a row of metadata, a row of buttons.",
+      "context": "Any page. Reach for it before a card or a border; a form's fields already carry their own gap and need no stack.",
       "relationships": [
-        ".pr-push puts the last thing at the end."
+        "The gap says how related the parts are: component inside one thing, group between its parts, section between sections.",
+        "Children of a grid are equals.",
+        "Every page has one container."
       ],
       "states": [
-        "One line",
-        "Wrapped"
+        "Component gap",
+        "Group gap",
+        "Section gap",
+        "Wrapped",
+        "One column"
       ],
       "accessibility": [
-        "Keeps the markup's order."
+        "Keeps the markup's order: what is seen first is read first.",
+        "A divider is an <hr>, announced as a separator."
       ],
       "failures": [
-        "Never scrolls the page sideways."
+        "Never a box to make a group.",
+        "Never scrolls the page sideways.",
+        "Never a line as decoration."
       ],
       "do": [
-        "Use .pr-push rather than spacers."
+        "Pick the gap by relation.",
+        "Set --pr-grid-min to the narrowest its content reads well at.",
+        "Use data-width=\"full\" for an app screen that uses the whole width."
       ],
       "dont": [
-        "Floats."
+        "Margins on each child instead.",
+        "A grid for a form.",
+        "A container inside a container.",
+        "Lines between every row of a form."
       ],
       "api": {
         "css": [
+          ".pr-stack",
           ".pr-inline",
           ".pr-push",
-          "[data-gap]"
+          ".pr-grid",
+          ".pr-container",
+          "hr",
+          ".pr-divider"
+        ],
+        "attributes": [
+          {
+            "name": "data-gap",
+            "on": ".pr-stack, .pr-inline, .pr-grid",
+            "value": "component",
+            "means": "Parts of one thing."
+          },
+          {
+            "name": "data-gap",
+            "on": ".pr-stack, .pr-inline, .pr-grid",
+            "value": "group",
+            "means": "Things in one group.",
+            "default": true
+          },
+          {
+            "name": "data-gap",
+            "on": ".pr-stack, .pr-inline, .pr-grid",
+            "value": "section",
+            "means": "Separate sections."
+          },
+          {
+            "name": "data-width",
+            "on": ".pr-container",
+            "value": "full",
+            "means": "The whole width, for an app screen."
+          },
+          {
+            "name": "--pr-grid-min",
+            "on": ".pr-grid",
+            "value": "a length",
+            "means": "The narrowest a column may be, such as 12rem."
+          }
         ]
       },
       "usage": {
-        "markup": "<div class=\"pr-inline\" data-gap=\"component\">\n  <strong>Ada Shapiro</strong>\n  <span class=\"pr-badge\">Owner</span>\n  <button type=\"button\" class=\"pr-button-quiet pr-push\">Message Ada</button>\n</div>"
+        "markup": "<main class=\"pr-container\">\n  <div class=\"pr-stack\">\n    <div class=\"pr-inline\" data-gap=\"component\">\n      <strong>Ada Shapiro</strong>\n      <span class=\"pr-badge\">Owner</span>\n      <button type=\"button\" class=\"pr-button-quiet pr-push\">Message Ada</button>\n    </div>\n    <hr class=\"pr-divider\" />\n    <div class=\"pr-grid\" style=\"--pr-grid-min: 12rem\">…equal parts…</div>\n  </div>\n</main>"
       },
       "example": "/content/layout"
     },
@@ -1286,9 +1760,24 @@
         "angular": [
           "a[primalLink]"
         ],
-        "inputs": [
-          "external: opens elsewhere (another site by default)",
-          "file: what a download is (\"PDF, 2 MB\")"
+        "reference": [
+          {
+            "of": "a[primalLink]",
+            "members": [
+              {
+                "name": "external",
+                "kind": "input",
+                "type": "boolean | undefined",
+                "about": "Opens elsewhere. By default, true for an address on another site."
+              },
+              {
+                "name": "file",
+                "kind": "input",
+                "type": "string",
+                "about": "What a download is: its type and size (\"PDF, 2 MB\")."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -1395,9 +1884,38 @@
           "[primalMenuTrigger]",
           "button[primalMenuItem]"
         ],
-        "inputs": [
-          "label (required)",
-          "primalMenuItem: kind"
+        "attributes": [
+          {
+            "name": "data-kind",
+            "on": "[role=\"menuitem\"]",
+            "value": "destructive",
+            "means": "Takes something away: drawn as danger."
+          }
+        ],
+        "reference": [
+          {
+            "of": "primal-menu",
+            "members": [
+              {
+                "name": "label",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "What the commands are about, read aloud: \"Report actions\"."
+              }
+            ]
+          },
+          {
+            "of": "button[primalMenuItem]",
+            "members": [
+              {
+                "name": "kind",
+                "kind": "input",
+                "type": "'destructive' | 'constructive' | 'mutative' | 'navigational' | 'background' | 'confirmatory'",
+                "about": "What the command does; a destructive one is drawn as danger."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -1443,6 +1961,14 @@
         "css": [
           ".pr-nav-list",
           "[aria-current=\"page\"]"
+        ],
+        "attributes": [
+          {
+            "name": "aria-current",
+            "on": ".pr-nav-list a",
+            "value": "page",
+            "means": "The place the person is in."
+          }
         ]
       },
       "usage": {
@@ -1455,7 +1981,7 @@
       "name": "Number",
       "layer": "primitive",
       "layerWhy": "One field whose answer is a number; part of a form.",
-      "promise": "A number typed or stepped, never past its limits.",
+      "promise": "A number typed, or stepped a little at a time within its limits.",
       "expectation": "The value between − and +, its unit beside it.",
       "evidence": "− and + stop at min and max (disabled there), repeat while held, and keep focus in the input.",
       "behaviour": [
@@ -1478,7 +2004,7 @@
         "The buttons are named \"Decrease Seats\" and are out of the tab order; the input keeps the keys."
       ],
       "failures": [
-        "Never steps past a limit."
+        "The buttons never step past a limit; a number typed past it stays, and the message says the limit."
       ],
       "do": [
         "Set min, max and step."
@@ -1495,8 +2021,18 @@
         "angular": [
           "primal-number"
         ],
-        "inputs": [
-          "unit"
+        "reference": [
+          {
+            "of": "primal-number",
+            "members": [
+              {
+                "name": "unit",
+                "kind": "input",
+                "type": "string",
+                "about": "What the number counts, shown after it (\"seats\", \"kg\", \"%\"). Put it in the label too, for screen readers."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -1547,12 +2083,52 @@
         "angular": [
           "primal-pagination"
         ],
-        "inputs": [
-          "pages (required)",
-          "page",
-          "label",
-          "previous",
-          "next"
+        "attributes": [
+          {
+            "name": "aria-current",
+            "on": "the page shown",
+            "value": "page",
+            "means": "The page the person is on."
+          }
+        ],
+        "reference": [
+          {
+            "of": "primal-pagination",
+            "members": [
+              {
+                "name": "pages",
+                "kind": "input",
+                "type": "number",
+                "required": true,
+                "about": "How many pages there are."
+              },
+              {
+                "name": "page",
+                "kind": "model",
+                "type": "number",
+                "default": "1",
+                "about": "The page shown, from 1."
+              },
+              {
+                "name": "label",
+                "kind": "input",
+                "type": "string",
+                "about": "What the list is, read aloud: \"Invoices, pages\"."
+              },
+              {
+                "name": "previous",
+                "kind": "input",
+                "type": "string",
+                "about": "The words on the way back; by default, in the chosen language."
+              },
+              {
+                "name": "next",
+                "kind": "input",
+                "type": "string",
+                "about": "The words on the way on; by default, in the chosen language."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -1603,9 +2179,26 @@
           "primal-popover",
           "[primalPopoverTrigger]"
         ],
-        "inputs": [
-          "label (required)",
-          "side"
+        "reference": [
+          {
+            "of": "primal-popover",
+            "members": [
+              {
+                "name": "label",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "What it holds, read aloud when it opens: \"Share report\"."
+              },
+              {
+                "name": "side",
+                "kind": "input",
+                "type": "'below' | 'above'",
+                "default": "'below'",
+                "about": "Where it opens; it flips when there is no room."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -1656,10 +2249,32 @@
         "angular": [
           "primal-progress"
         ],
-        "inputs": [
-          "label",
-          "value",
-          "max"
+        "reference": [
+          {
+            "of": "primal-progress",
+            "members": [
+              {
+                "name": "label",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "What is being done: \"Uploading 3 files\"."
+              },
+              {
+                "name": "value",
+                "kind": "input",
+                "type": "number | undefined",
+                "about": "How much is done; leave it out while the length is not known."
+              },
+              {
+                "name": "max",
+                "kind": "input",
+                "type": "number",
+                "default": "100",
+                "about": "The value that means done."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -1675,10 +2290,10 @@
       "layerWhy": "It places actions by their weight; it decides no job of its own.",
       "promise": "Safe actions sit together at the end, the main one last; a destructive one sits apart.",
       "expectation": "The main action is where the hand expects it, and taking something away is never next to keeping it.",
-      "evidence": "The destructive action is a section gap from the safe ones and in the danger treatment; on a phone the row stacks.",
+      "evidence": "The destructive action is a section gap from the safe ones and in the danger treatment; on a phone every action is full width, the main one on top and the destructive one last.",
       "behaviour": [
-        "Danger at the start, safe group at the end.",
-        "Wraps on narrow widths with the main action first in reading."
+        "Danger at the start, safe group at the end, the main action last in it.",
+        "On a phone it stacks: main action, the other safe ones, then the destructive one."
       ],
       "context": "At the end of a form, a dialog or a detail.",
       "relationships": [
@@ -1687,10 +2302,10 @@
       ],
       "states": [
         "Wide",
-        "Wrapped"
+        "Stacked on a phone"
       ],
       "accessibility": [
-        "Order in the markup is the reading and tab order."
+        "The tab order is the markup's: write the destructive action first, then the safe group with the main action last."
       ],
       "failures": [
         "Never puts Delete between Cancel and Save."
@@ -1746,54 +2361,19 @@
       ],
       "api": {
         "css": [
-          ".pr-scroll",
-          "--pr-scroll-height"
+          ".pr-scroll"
+        ],
+        "attributes": [
+          {
+            "name": "--pr-scroll-height",
+            "on": ".pr-scroll",
+            "value": "a length",
+            "means": "How tall it may grow before it scrolls."
+          }
         ]
       },
       "usage": {
         "markup": "<div class=\"pr-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Activity\" style=\"--pr-scroll-height: 12rem\">…</div>"
-      },
-      "example": "/content/layout"
-    },
-    {
-      "id": "search-field",
-      "name": "Search field",
-      "layer": "primitive",
-      "layerWhy": "It is one field: a way in, not a question.",
-      "promise": "Typing here finds things.",
-      "expectation": "A field with a magnifier at its start.",
-      "evidence": "The magnifier says what it is before a word is read; it is never marked Optional.",
-      "behaviour": [
-        "The native search input keeps Escape to clear."
-      ],
-      "context": "Bars, lists, the top of results.",
-      "relationships": [
-        "Its placeholder may say what it searches, its label must."
-      ],
-      "states": [
-        "Empty",
-        "Typed"
-      ],
-      "accessibility": [
-        "A labelled <input type=\"search\">, inside a search landmark where it searches the page."
-      ],
-      "failures": [
-        "Never without a label."
-      ],
-      "do": [
-        "Say what it searches."
-      ],
-      "dont": [
-        "A search field that filters by default without saying so."
-      ],
-      "api": {
-        "css": [
-          ".pr-search-field",
-          "input[type=\"search\"]"
-        ]
-      },
-      "usage": {
-        "markup": "<label for=\"find\" class=\"pr-visually-hidden\">Search members</label>\n<span class=\"pr-search-field\"><input id=\"find\" type=\"search\" placeholder=\"Search members\" /></span>"
       },
       "example": "/content/layout"
     },
@@ -1843,9 +2423,6 @@
         ],
         "angular": [
           "primal-select"
-        ],
-        "inputs": [
-          "options"
         ]
       },
       "usage": {
@@ -1898,9 +2475,26 @@
         "angular": [
           "input[primalMask]"
         ],
-        "inputs": [
-          "primalMask: phone | email | url | a pattern",
-          "phonePattern"
+        "reference": [
+          {
+            "of": "input[primalMask]",
+            "members": [
+              {
+                "name": "primalMask",
+                "kind": "input",
+                "type": "'phone' | 'email' | 'url' | string",
+                "required": true,
+                "about": "What is typed: a phone number, an email, an address, or your own pattern."
+              },
+              {
+                "name": "phonePattern",
+                "kind": "input",
+                "type": "string",
+                "default": "'000-000-0000'",
+                "about": "The pattern the 'phone' mask writes to."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -1945,14 +2539,51 @@
       "api": {
         "css": [
           ".pr-skeleton",
-          "[data-shape]",
           "[aria-busy=\"true\"]"
         ],
         "angular": [
           "primal-skeleton"
         ],
-        "inputs": [
-          "shape: line | text | circle | block"
+        "attributes": [
+          {
+            "name": "data-shape",
+            "on": ".pr-skeleton",
+            "value": "line",
+            "means": "A line of text.",
+            "default": true
+          },
+          {
+            "name": "data-shape",
+            "on": ".pr-skeleton",
+            "value": "text",
+            "means": "A paragraph."
+          },
+          {
+            "name": "data-shape",
+            "on": ".pr-skeleton",
+            "value": "circle",
+            "means": "An avatar."
+          },
+          {
+            "name": "data-shape",
+            "on": ".pr-skeleton",
+            "value": "block",
+            "means": "A picture or a card."
+          }
+        ],
+        "reference": [
+          {
+            "of": "primal-skeleton",
+            "members": [
+              {
+                "name": "shape",
+                "kind": "input",
+                "type": "'line' | 'text' | 'circle' | 'block'",
+                "default": "'line'",
+                "about": "What it stands in for: a line, a paragraph, a round picture or a block."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -1999,8 +2630,18 @@
         "angular": [
           "primal-spinner"
         ],
-        "inputs": [
-          "label"
+        "reference": [
+          {
+            "of": "primal-spinner",
+            "members": [
+              {
+                "name": "label",
+                "kind": "input",
+                "type": "string",
+                "about": "What is taking time, read aloud; by default, \"Loading\" in the chosen language."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -2010,61 +2651,17 @@
       "example": "/actions/feedback"
     },
     {
-      "id": "stack",
-      "name": "Stack",
-      "layer": "primitive",
-      "layerWhy": "It arranges other parts by space; it keeps no promise to the person of its own.",
-      "promise": "Things one under the other, a known gap apart.",
-      "expectation": "Grouping by space alone.",
-      "evidence": "Strip every border and fill and the grouping still reads.",
-      "behaviour": [
-        "data-gap: component, group (default) or section.",
-        "A list as a stack drops its bullets."
-      ],
-      "context": "Any group read top to bottom: a profile, a form's fields, a list of facts.",
-      "relationships": [
-        "The gap says how related the parts are."
-      ],
-      "states": [
-        "Component gap",
-        "Group gap",
-        "Section gap"
-      ],
-      "accessibility": [
-        "Keeps the markup's order."
-      ],
-      "failures": [
-        "Never a box to make a group."
-      ],
-      "do": [
-        "Pick the gap by relation."
-      ],
-      "dont": [
-        "Margins on each child instead."
-      ],
-      "api": {
-        "css": [
-          ".pr-stack",
-          "[data-gap]"
-        ]
-      },
-      "usage": {
-        "markup": "<div class=\"pr-stack\" data-gap=\"component\">…</div>"
-      },
-      "example": "/content/layout"
-    },
-    {
       "id": "status",
       "name": "Status",
       "layer": "primitive",
       "layerWhy": "It says how one thing stands; no job.",
-      "promise": "This is fine, needs attention, has stopped, hasn't started, or is under way.",
+      "promise": "This is fine, needs attention, failed, was stopped, hasn't started, or is under way.",
       "expectation": "A mark and a word at the end of a row, saying how that row stands.",
       "evidence": "The mark's shape says the state (dot, triangle, square, ring, half), the word says it fully, the colour only adds.",
       "behaviour": [
-        "Five states, each with its own shape."
+        "Six states. Failed and stopped share a square: red when it went wrong, grey when someone or a rule stopped it."
       ],
-      "context": "Records with a state: invoices, members, jobs.",
+      "context": "Records with a state: invoices, members, jobs, an agent's work.",
       "relationships": [
         "One status per item."
       ],
@@ -2072,6 +2669,7 @@
         "Positive",
         "Warning",
         "Negative",
+        "Stopped",
         "Neutral",
         "In progress"
       ],
@@ -2082,15 +2680,53 @@
         "Never colour alone."
       ],
       "do": [
-        "Use the state's own word."
+        "Use the state's own word.",
+        "Use \"stopped\" for work a person or a rule halted, so a choice never reads as a failure."
       ],
       "dont": [
         "A status dot with no word."
       ],
       "api": {
         "css": [
-          ".pr-status",
-          "[data-state]"
+          ".pr-status"
+        ],
+        "attributes": [
+          {
+            "name": "data-state",
+            "on": ".pr-status",
+            "value": "positive",
+            "means": "Fine: a full dot."
+          },
+          {
+            "name": "data-state",
+            "on": ".pr-status",
+            "value": "warning",
+            "means": "Needs attention: a triangle."
+          },
+          {
+            "name": "data-state",
+            "on": ".pr-status",
+            "value": "negative",
+            "means": "Failed: a red square."
+          },
+          {
+            "name": "data-state",
+            "on": ".pr-status",
+            "value": "stopped",
+            "means": "Stopped on purpose, by a person or a rule: a grey square."
+          },
+          {
+            "name": "data-state",
+            "on": ".pr-status",
+            "value": "neutral",
+            "means": "Hasn't started: a ring."
+          },
+          {
+            "name": "data-state",
+            "on": ".pr-status",
+            "value": "progress",
+            "means": "Under way: a half-filled ring."
+          }
         ]
       },
       "usage": {
@@ -2140,16 +2776,93 @@
         "css": [
           "table",
           ".pr-table",
-          "[data-numeric]",
-          "td[data-empty]",
           ".pr-sort"
         ],
         "angular": [
           "table"
         ],
-        "inputs": [
-          "sortable",
-          "(sorted)"
+        "attributes": [
+          {
+            "name": "data-numeric",
+            "on": "th, td",
+            "means": "A column of numbers: lined up at the end, sorted as numbers."
+          },
+          {
+            "name": "data-empty",
+            "on": "td",
+            "means": "The one cell that says why the table is empty."
+          },
+          {
+            "name": "data-tall",
+            "on": ".pr-table",
+            "means": "Stops short of the screen's height and scrolls within itself, its header kept in view."
+          },
+          {
+            "name": "data-sort",
+            "on": "th",
+            "value": "false",
+            "means": "This column is not sortable."
+          },
+          {
+            "name": "data-sort-value",
+            "on": "td",
+            "value": "any text",
+            "means": "What the cell sorts by, when it is not its words."
+          }
+        ],
+        "services": [
+          {
+            "call": "What (sorted) tells you",
+            "options": [
+              "PrimalSort"
+            ]
+          }
+        ],
+        "reference": [
+          {
+            "of": "table",
+            "members": [
+              {
+                "name": "sortable",
+                "kind": "input",
+                "type": "boolean",
+                "default": "true",
+                "about": "Its columns can be sorted. Turn off where the order of the rows is the point."
+              },
+              {
+                "name": "sorted",
+                "kind": "output",
+                "type": "PrimalSort",
+                "about": "Bind it to sort the data yourself; Primal then leaves the rows where they are."
+              }
+            ]
+          },
+          {
+            "of": "PrimalSort",
+            "members": [
+              {
+                "name": "column",
+                "kind": "option",
+                "type": "number",
+                "required": true,
+                "about": "The column's index, from 0."
+              },
+              {
+                "name": "label",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "Its header's words."
+              },
+              {
+                "name": "direction",
+                "kind": "option",
+                "type": "'ascending' | 'descending' | null",
+                "required": true,
+                "about": "How it is sorted now. null: back to the order the rows came in."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -2205,10 +2918,52 @@
           "primal-tabs",
           "primal-tab"
         ],
-        "inputs": [
-          "label (required)",
-          "selected",
-          "primal-tab: label, disabled"
+        "reference": [
+          {
+            "of": "primal-tabs",
+            "members": [
+              {
+                "name": "label",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "What the tabs are faces of, read aloud: \"Report\"."
+              },
+              {
+                "name": "selected",
+                "kind": "model",
+                "type": "number",
+                "default": "0",
+                "about": "The face shown, by its place from 0."
+              }
+            ]
+          },
+          {
+            "of": "primal-tab",
+            "members": [
+              {
+                "name": "label",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "The word on the tab."
+              },
+              {
+                "name": "disabled",
+                "kind": "input",
+                "type": "boolean",
+                "default": "false",
+                "about": "It can’t be opened now."
+              },
+              {
+                "name": "shown",
+                "kind": "model",
+                "type": "boolean",
+                "default": "false",
+                "about": "Whether its face is the one shown. The tabs set it; read it, don't write it."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -2265,8 +3020,59 @@
         "angular": [
           "primal-toaster"
         ],
-        "inputs": [
-          "PrimalToaster.show(message, { action, duration })"
+        "attributes": [
+          {
+            "name": "data-leaving",
+            "on": ".pr-toast",
+            "means": "It is fading out. Angular sets it for you."
+          }
+        ],
+        "services": [
+          {
+            "call": "inject(PrimalToaster).show(message, options)",
+            "options": [
+              "PrimalToastOptions",
+              "PrimalToastAction"
+            ]
+          }
+        ],
+        "reference": [
+          {
+            "of": "PrimalToastOptions",
+            "members": [
+              {
+                "name": "action",
+                "kind": "option",
+                "type": "PrimalToastAction",
+                "about": "One action, usually Undo. A toast with an action stays longer: that is its window."
+              },
+              {
+                "name": "duration",
+                "kind": "option",
+                "type": "number",
+                "about": "How long it stays, in milliseconds. 5 seconds, or 8 with an action."
+              }
+            ]
+          },
+          {
+            "of": "PrimalToastAction",
+            "members": [
+              {
+                "name": "label",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "The person's verb: \"Undo\", \"View Report\"."
+              },
+              {
+                "name": "run",
+                "kind": "option",
+                "type": "() => void",
+                "required": true,
+                "about": "What the button does. The toast closes itself after it."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -2315,8 +3121,19 @@
         "angular": [
           "primal-toolbar"
         ],
-        "inputs": [
-          "label (required)"
+        "reference": [
+          {
+            "of": "primal-toolbar",
+            "members": [
+              {
+                "name": "label",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "What the controls are for, read aloud: \"Text formatting\"."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -2365,9 +3182,26 @@
         "angular": [
           "[primalTooltip]"
         ],
-        "inputs": [
-          "primalTooltip (required)",
-          "tooltipSide"
+        "reference": [
+          {
+            "of": "[primalTooltip]",
+            "members": [
+              {
+                "name": "primalTooltip",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "The words. Never the only place something is said."
+              },
+              {
+                "name": "tooltipSide",
+                "kind": "input",
+                "type": "'below' | 'above'",
+                "default": "'above'",
+                "about": "Where it opens; it flips when there is no room."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -2375,49 +3209,6 @@
         "markup": "<button primalIconButton type=\"button\" label=\"Copy Address\" primalTooltip=\"Copy address, ⌘C\">…</button>"
       },
       "example": "/navigation/popovers"
-    },
-    {
-      "id": "item-tile",
-      "name": "Item tile",
-      "layer": "cell",
-      "layerWhy": "It shows one item with its payload named and kept, a whole job of presenting a thing in a collection.",
-      "promise": "The one thing this tile exists to show stays, whatever the width.",
-      "expectation": "A card with its state, its title, and metadata that gives way.",
-      "evidence": "At 320px with real-length data the title is shown in full; in a narrow tile the number, labels and assignee give way first.",
-      "behaviour": [
-        "Payload: the title.",
-        "Built on the card."
-      ],
-      "context": "Issues, tasks, products in a board or grid.",
-      "relationships": [
-        "A status, badges and an avatar around the payload."
-      ],
-      "states": [
-        "Wide",
-        "Narrow"
-      ],
-      "accessibility": [
-        "As the card."
-      ],
-      "failures": [
-        "Never cuts the payload while metadata survives."
-      ],
-      "do": [
-        "Mark everything but the payload data-gives-way."
-      ],
-      "dont": [
-        "Truncating the title with an ellipsis."
-      ],
-      "api": {
-        "css": [
-          ".pr-card",
-          "[data-gives-way]"
-        ]
-      },
-      "usage": {
-        "markup": "<ul class=\"pr-cards\">\n  <li class=\"pr-card\">\n    <p class=\"pr-card-meta\"><span class=\"pr-status\" data-state=\"negative\">Bug</span><span data-gives-way>#214</span></p>\n    <h3 class=\"pr-card-title\"><a href=\"/issues/214\">Export drops the last row</a></h3>\n  </li>\n</ul>"
-      },
-      "example": "/content/cells"
     },
     {
       "id": "search",
@@ -2431,11 +3222,13 @@
         "Payload: the results.",
         "Waits 250 ms after typing; a late answer never replaces a newer one.",
         "Empty shows its blank list (popular).",
-        "Escape clears."
+        "Escape clears.",
+        "The field on its own (.pr-search-field) is a native search input with a magnifier at its start: use it where a list is filtered in place."
       ],
       "context": "Docs, records, a product's whole content.",
       "relationships": [
-        "Built from a search field, list items, skeletons, an empty state and an alert."
+        "Built from a search field, list items, skeletons, an empty state and an alert.",
+        "The field alone sits in a bar or above a list; its placeholder may say what it searches, its label must."
       ],
       "states": [
         "Idle",
@@ -2445,95 +3238,104 @@
         "Failed"
       ],
       "accessibility": [
-        "A search landmark; the count and states are announced."
+        "A search landmark; the count and states are announced.",
+        "The field alone is a labelled <input type=\"search\">, inside a search landmark where it searches the page."
       ],
       "failures": [
         "Never a blank result area."
       ],
       "do": [
-        "Give it a blank list."
+        "Give it a blank list.",
+        "Say what it searches."
       ],
       "dont": [
         "A search that only works on Enter with no feedback."
       ],
       "api": {
         "css": [
+          ".pr-search-field",
+          "input[type=\"search\"]",
           ".pr-search-results",
           ".pr-search-count"
         ],
         "angular": [
           "primal-search"
         ],
-        "inputs": [
-          "label (required)",
-          "search(query) (required)",
-          "blank",
-          "blankTitle"
+        "services": [
+          {
+            "call": "Each result your search resolves with",
+            "options": [
+              "PrimalSearchResult"
+            ]
+          }
+        ],
+        "reference": [
+          {
+            "of": "primal-search",
+            "members": [
+              {
+                "name": "label",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "What it searches: \"Search the docs\"."
+              },
+              {
+                "name": "search",
+                "kind": "input",
+                "type": "(query: string) => Promise<PrimalSearchResult[]>",
+                "required": true,
+                "about": "Your search. Resolve with the results, or reject and it offers Try Again."
+              },
+              {
+                "name": "blank",
+                "kind": "input",
+                "type": "PrimalSearchResult[]",
+                "about": "What shows before anything is typed: popular or recent."
+              },
+              {
+                "name": "blankTitle",
+                "kind": "input",
+                "type": "string",
+                "about": "What the blank list is: \"Popular pages\"."
+              }
+            ]
+          },
+          {
+            "of": "PrimalSearchResult",
+            "members": [
+              {
+                "name": "title",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "Its name, with the match marked."
+              },
+              {
+                "name": "href",
+                "kind": "option",
+                "type": "string",
+                "about": "Where it opens. Without one it is shown and not linked."
+              },
+              {
+                "name": "snippet",
+                "kind": "option",
+                "type": "string",
+                "about": "A line about it, where the match is marked too."
+              },
+              {
+                "name": "meta",
+                "kind": "option",
+                "type": "string",
+                "about": "Where it lives (\"Forms › Text fields\"): the first thing to give way."
+              }
+            ]
+          }
         ]
       },
       "usage": {
         "import": "import { PRIMAL_CELLS } from '@mycelium-llc/primal-angular';",
-        "markup": "<primal-search label=\"Search the docs\" [search]=\"searchDocs\" [blank]=\"popular\" />"
-      },
-      "example": "/content/cells"
-    },
-    {
-      "id": "subscribe",
-      "name": "Subscribe",
-      "layer": "cell",
-      "layerWhy": "It does one whole job, subscribing someone, end to end with its feedback, from primitives only.",
-      "promise": "Give an email and get what was promised, or be told exactly what to fix.",
-      "expectation": "A promise, an email field and one button.",
-      "evidence": "It ends in a subscription said in place, naming the address, or in an error under the field that says what to do; nothing is left to the page.",
-      "behaviour": [
-        "Payload: the promise.",
-        "Busy at once; a bad address or a failure keeps what was typed.",
-        "\"Use Another Address\" starts over."
-      ],
-      "context": "A newsletter, release notes, a waitlist.",
-      "relationships": [
-        "Built from a field, a shaped input, a button and an alert."
-      ],
-      "states": [
-        "Ready",
-        "Busy",
-        "Error",
-        "Subscribed"
-      ],
-      "accessibility": [
-        "The result is announced; focus returns to the field on an error."
-      ],
-      "failures": [
-        "Never ends without saying what happened.",
-        "Never loses the typed address."
-      ],
-      "do": [
-        "Say what arrives and how often."
-      ],
-      "dont": [
-        "A subscribe form that only says \"Thanks!\""
-      ],
-      "api": {
-        "css": [
-          ".pr-subscribe"
-        ],
-        "angular": [
-          "primal-subscribe"
-        ],
-        "inputs": [
-          "title",
-          "promise",
-          "subscribe(email) (required)",
-          "fieldLabel",
-          "actionLabel",
-          "doneTitle",
-          "doneText",
-          "anotherLabel"
-        ]
-      },
-      "usage": {
-        "import": "import { PRIMAL_CELLS } from '@mycelium-llc/primal-angular';",
-        "markup": "<primal-subscribe title=\"Get the newsletter\" promise=\"One email per release.\" [subscribe]=\"subscribe\" />"
+        "markup": "<primal-search label=\"Search the docs\" [search]=\"searchDocs\" [blank]=\"popular\" />\n\n<!-- The field alone, with no Angular -->\n<label for=\"find\" class=\"pr-visually-hidden\">Search members</label>\n<span class=\"pr-search-field\"><input id=\"find\" type=\"search\" placeholder=\"Search members\" /></span>"
       },
       "example": "/content/cells"
     },
@@ -2548,7 +3350,8 @@
       "behaviour": [
         "Lays itself out by its own width.",
         "The current place is marked in the navigation.",
-        "On a phone, Show Menu opens the navigation with focus on the current place; Escape closes it and returns focus to the button; choosing a place closes it (primalShellMenu)."
+        "On a phone, Show Menu opens the navigation with focus on the current place; Escape closes it and returns focus to the button; choosing a place closes it (primalShellMenu).",
+        "Fills the height of its parent: give the parent one (block-size: 100dvh)."
       ],
       "context": "Every product with more than one place.",
       "relationships": [
@@ -2587,10 +3390,36 @@
           "button[primalShellMenu]",
           "a.pr-skip"
         ],
-        "inputs": [
-          "[primalShellMenu]: the shell navigation it opens",
-          "[(open)]: whether the phone menu is open",
-          "a.pr-skip: with PRIMAL_NAVIGATION imported, it focuses its target in place, never reloading the app under a <base href>"
+        "attributes": [
+          {
+            "name": "data-open",
+            "on": ".pr-shell-nav",
+            "means": "On a phone, the menu is open. Angular sets it for you."
+          }
+        ],
+        "notes": [
+          "a.pr-skip: with PRIMAL_NAVIGATION imported it focuses its target in place, never reloading the app under a <base href>."
+        ],
+        "reference": [
+          {
+            "of": "button[primalShellMenu]",
+            "members": [
+              {
+                "name": "primalShellMenu",
+                "kind": "input",
+                "type": "HTMLElement",
+                "required": true,
+                "about": "The shell's navigation element."
+              },
+              {
+                "name": "open",
+                "kind": "model",
+                "type": "boolean",
+                "default": "false",
+                "about": "Whether the phone menu is open."
+              }
+            ]
+          }
         ]
       },
       "usage": {
@@ -2691,6 +3520,26 @@
           ".pr-split-list",
           ".pr-split-detail",
           ".pr-split-back"
+        ],
+        "attributes": [
+          {
+            "name": "data-showing",
+            "on": ".pr-split",
+            "value": "list",
+            "means": "On a phone, the list shows."
+          },
+          {
+            "name": "data-showing",
+            "on": ".pr-split",
+            "value": "detail",
+            "means": "On a phone, the open item shows."
+          },
+          {
+            "name": "aria-current",
+            "on": ".pr-list-items > li",
+            "value": "true",
+            "means": "The open item."
+          }
         ]
       },
       "usage": {
@@ -2737,8 +3586,20 @@
       "api": {
         "css": [
           ".pr-steps",
-          "[aria-current=\"step\"]",
-          "[data-done]"
+          "[aria-current=\"step\"]"
+        ],
+        "attributes": [
+          {
+            "name": "data-done",
+            "on": ".pr-steps > li",
+            "means": "A step already answered."
+          },
+          {
+            "name": "aria-current",
+            "on": ".pr-steps > li",
+            "value": "step",
+            "means": "The step shown."
+          }
         ]
       },
       "usage": {
@@ -2753,7 +3614,7 @@
       "layerWhy": "It is a place: sections of settings, each a cell, serving the journey of changing how the product works.",
       "promise": "Each section has its own address; changes are saved as they are made.",
       "expectation": "Sections at the side, the section's settings beside them.",
-      "evidence": "A switch says \"Saved\" beside itself; a form says it on its button; the irreversible sits apart behind a confirmation.",
+      "evidence": "A switch moves, which says it saved; only a failure speaks, beside it, and moves it back. A form says \"Saved\" on its button; the irreversible sits apart behind a confirmation.",
       "behaviour": [
         "/settings/<section> restores cold.",
         "On a phone the sections sit above as a row."

@@ -23,12 +23,13 @@
   <h2>Status</h2>
   <p>
     A mark and a word. The mark's shape says the state on its own: a full dot is fine, a triangle needs attention, a square has
-    stopped, a ring hasn't started, a half is under way.
+    stopped (red when it failed, grey when someone stopped it), a ring hasn't started, a half is under way.
   </p>
   <ul class="pr-stack" data-gap="component">
     <li><span class="pr-status" data-state="positive">Active</span></li>
     <li><span class="pr-status" data-state="warning">Payment due in 3 days</span></li>
-    <li><span class="pr-status" data-state="negative">Suspended</span></li>
+    <li><span class="pr-status" data-state="negative">Export failed</span></li>
+    <li><span class="pr-status" data-state="stopped">Stopped by Ada</span></li>
     <li><span class="pr-status" data-state="neutral">Invited, not joined</span></li>
     <li><span class="pr-status" data-state="progress">Importing</span></li>
   </ul>
@@ -47,7 +48,25 @@
       <primal-avatar name="Primal" />
     </span>
   </div>
-  <p class="pr-demo-note">Noa's picture doesn't load, so her initials stand in.</p>
+  <p class="pr-demo-note">Noa's picture doesn't load, so the initials stand in.</p>
+
+  <h3>People and agents</h3>
+  <p>
+    An agent is square with an ink edge, and "agent" is read with its name. In a list of who did what, nobody has to guess which
+    lines a person wrote.
+  </p>
+  <ul class="pr-list-items">
+    <li>
+      <primal-avatar name="Ada Shapiro" />
+      <span class="pr-item-body"><span class="pr-item-title">Ada Shapiro</span><span class="pr-item-line">Asked for the overdue invoices to be chased</span></span>
+      <span class="pr-item-end"><span class="pr-status" data-state="positive">Done</span></span>
+    </li>
+    <li>
+      <primal-avatar name="Billing assistant" kind="agent" />
+      <span class="pr-item-body"><span class="pr-item-title">Billing assistant</span><span class="pr-item-line">Writing 3 reminders</span></span>
+      <span class="pr-item-end"><span class="pr-status" data-state="progress">Working</span></span>
+    </li>
+  </ul>
 </div>
 
 <h2>Empty states</h2>

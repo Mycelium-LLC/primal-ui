@@ -45,9 +45,6 @@
     ],
     "angular": [
       "primal-select"
-    ],
-    "inputs": [
-      "options"
     ]
   },
   "usage": {

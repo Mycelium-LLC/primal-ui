@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, contentChild, effect, inject, input } from '@angular/core';
+import { PrimalPreferences } from '../preferences';
 import { optionalBoolean } from '../attributes';
 import { PrimalControl } from './control';
 import { PrimalFieldGroup } from './group';
@@ -21,21 +22,24 @@ import { PrimalFieldGroup } from './group';
   // One projection slot, always rendered: the control must never sit inside a branch, or Angular
   // drops it when the branch changes. Choices are laid out by .pr-choice's grid instead.
   template: `
-    <label [id]="labelId" [attr.for]="control()?.id()">{{ label() }}@if (showOptional()) {&ngsp;<span class="pr-optional">Optional</span>}</label>
+    <label [id]="labelId" [attr.for]="control()?.id()">{{ label() }}@if (showOptional()) {&ngsp;<span class="pr-optional">{{ words().optional }}</span>}</label>
     @if (description()) {
       <p class="pr-field-description" [id]="descriptionId">{{ description() }}</p>
     }
     <ng-content />
     @if (!inGroupRadio()) {
       <p class="pr-field-message" [id]="messageId" aria-live="polite">
-        @if (control()?.message(); as message) {<span class="pr-visually-hidden">Error: </span>{{ message }}}
+        @if (control()?.message(); as message) {<span class="pr-visually-hidden">{{ words().error }}&ngsp;</span>{{ message }}}
       </p>
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalField {
+  protected readonly words = inject(PrimalPreferences).words;
+  /** The question, in a few words. */
   readonly label = input.required<string>();
+  /** What to give, in one line under the label. */
   readonly description = input<string>();
   /** Show "Optional". By default it follows a typed control: optional unless it's required. Never on a choice. */
   readonly optional = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });

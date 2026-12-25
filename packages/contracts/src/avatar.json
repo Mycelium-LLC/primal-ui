@@ -4,11 +4,12 @@
   "name": "Avatar",
   "layer": "primitive",
   "layerWhy": "It stands for a person or one thing; no job.",
-  "promise": "This is who or what it is.",
-  "expectation": "A round picture or initials.",
+  "promise": "This is who it is: a person, or an agent.",
+  "expectation": "A round picture or initials for a person; a square for an agent.",
   "evidence": "Its name is what is read; initials stand in when the picture is missing or fails.",
   "behaviour": [
-    "Overlapping avatars form a group."
+    "Overlapping avatars form a group.",
+    "An agent (kind=\"agent\") is square with an ink edge, and \"agent\" is said with its name."
   ],
   "context": "Beside a name, in a list, in a bar.",
   "relationships": [
@@ -17,6 +18,8 @@
   "states": [
     "Picture",
     "Initials",
+    "Person",
+    "Agent",
     "Small",
     "Medium",
     "Large"
@@ -28,29 +31,58 @@
     "Never the only place a name appears."
   ],
   "do": [
-    "Show the name beside it."
+    "Show the name beside it.",
+    "Mark an agent as one wherever it acts beside people."
   ],
   "dont": [
-    "An avatar for a non-person object with a person's look."
+    "A person's round picture for an agent or an object."
   ],
   "api": {
     "css": [
       ".pr-avatar",
-      ".pr-avatar-group",
-      "[data-size]"
+      ".pr-avatar-group"
     ],
     "angular": [
       "primal-avatar"
     ],
-    "inputs": [
-      "name (required)",
-      "src",
-      "size"
+    "attributes": [
+      {
+        "name": "data-size",
+        "on": ".pr-avatar",
+        "value": "small",
+        "means": "In a line of text."
+      },
+      {
+        "name": "data-size",
+        "on": ".pr-avatar",
+        "value": "medium",
+        "means": "In a list.",
+        "default": true
+      },
+      {
+        "name": "data-size",
+        "on": ".pr-avatar",
+        "value": "large",
+        "means": "At the head of a page."
+      },
+      {
+        "name": "data-kind",
+        "on": ".pr-avatar",
+        "value": "person",
+        "means": "A person: round.",
+        "default": true
+      },
+      {
+        "name": "data-kind",
+        "on": ".pr-avatar",
+        "value": "agent",
+        "means": "An agent: square, with an ink edge."
+      }
     ]
   },
   "usage": {
     "import": "import { PRIMAL_CONTENT } from '@mycelium-llc/primal-angular';",
-    "markup": "<primal-avatar name=\"Ada Shapiro\" src=\"/people/ada.jpg\" />"
+    "markup": "<primal-avatar name=\"Ada Shapiro\" src=\"/people/ada.jpg\" />\n<primal-avatar name=\"Billing assistant\" kind=\"agent\" />"
   },
   "example": "/content/information"
 }

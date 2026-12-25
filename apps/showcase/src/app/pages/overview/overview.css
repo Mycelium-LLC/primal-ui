@@ -6,3 +6,17 @@
   font-size: var(--pr-text-large);
   color: var(--pr-color-text-muted);
 }
+
+/* Each section's pages in one line that wraps: the whole showcase at a glance. */
+.pr-showcase-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pr-gap-component) var(--pr-gap-group);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pr-showcase-pages li {
+  margin: 0;
+}

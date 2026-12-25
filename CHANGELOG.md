@@ -2,6 +2,21 @@
 
 Every release of Mycelium Primal, newest first. Each one's full plan is in [`.folio/`](.folio/README.md), and its QA record in [`docs/qa/`](docs/qa/).
 
+## 1.2.0 — Right the first time (2026-12-26)
+
+Every part was reviewed against a written standard ([`docs/standard.md`](docs/standard.md)). This release fixes what fell short.
+
+- **Every part's exact values are written down.** Each contract now lists every attribute with the value to type (`data-state="stopped"`), and every Angular input, output and option with its type, default and meaning, read from the adapter's own source. The build fails if one is missing.
+- **The docs ship in the packages.** `node_modules/@mycelium-llc/primal-angular/docs/README.md` leads to one markdown file a part, for you or a coding agent, for the version you installed.
+- **Primal speaks Hebrew.** `inject(PrimalPreferences).speak(primalHebrew)` sets the words parts say on their own, the messages under fields, and the page's language and direction. Another language is one object.
+- **People and agents look different.** `kind="agent"` on an avatar draws a square with an ink edge, and says "agent" with the name. A status can be `stopped`: halted on purpose, not failed.
+- **Phones:** a row of actions stacks with the main action on top and the destructive one last; list-and-detail, settings and the app shell no longer overflow; Previous and Next sit under the page numbers.
+- **Fields:** a label that is a question gets "Answer this question.", and a date limit is written as people write dates.
+- Also fixed: a choice card's hover hid its chosen or wrong edge; margins crept into Primal's own lists; code blocks touched what came after them; overlapping avatars cut the initials; an app's own `dir` and `data-theme` are kept.
+- **Removed:** `primal-subscribe` and the item tile pattern. Use a form, and a card with `data-gives-way`. Stack, inline, grid, container and divider are now one Layout contract, and the search field is part of Search; their classes haven't changed, and the old addresses redirect.
+- The install line that `npm run pack` prints works in every shell, Windows included.
+- A guide to right to left and Hebrew, page titles that say what the page is about, and a wide picture for shared links.
+
 ## 1.1.1 — Says how to get it today (2026-12-26)
 
 - **The packages are not on npm yet, and Primal now says so.** The README, the landing page, Getting started, the starter and the package READMEs told people to `npm install` packages that npm doesn't have. They now say the packages are coming to npm, and lead with the way that works today: build them from a clone and install the files.

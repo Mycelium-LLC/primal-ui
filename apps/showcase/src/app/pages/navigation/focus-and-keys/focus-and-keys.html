@@ -32,6 +32,13 @@
   <input type="text" aria-label="A note" placeholder="A note" />
 </div>
 
+<h2>When a press removes its own button</h2>
+<p>
+  Delete a row with the button inside it and the browser drops focus to the top of the page. Tell Primal just before you remove the
+  row, and focus goes to the same button in the next one, or to the heading when none is left.
+</p>
+<primal-code-block language="TypeScript" [code]="removing" />
+
 <h2>Every component's keys</h2>
 <p>Each component's whole job works from the keyboard. These are its keys, in the order you meet them.</p>
 @for (c of keys; track c.component) {

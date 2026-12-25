@@ -43,11 +43,6 @@
     ],
     "angular": [
       "primal-field-group"
-    ],
-    "inputs": [
-      "legend (required)",
-      "description",
-      "cards"
     ]
   },
   "usage": {

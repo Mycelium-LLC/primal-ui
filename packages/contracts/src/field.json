@@ -56,12 +56,6 @@
     "angular": [
       "primal-field",
       "input[primalControl], select[primalControl], textarea[primalControl]"
-    ],
-    "inputs": [
-      "label (required)",
-      "description",
-      "optional: overrides the default",
-      "[primalControl]: an error from outside, worded"
     ]
   },
   "usage": {

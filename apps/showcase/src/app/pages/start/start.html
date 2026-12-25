@@ -9,10 +9,12 @@
 </p>
 
 <h2>1. Get the packages</h2>
-<p>Primal's packages are coming to npm. Until then, build them from a clone, which needs Node 24, and install the files:</p>
+<p>Primal's packages are coming to npm. Until then, build them from a clone, which needs Node 24, and install the files it writes:</p>
 <pre><code>{{ build }}</code></pre>
-<p>Not on Angular? Install only the tokens and the CSS:</p>
-<pre><code>{{ cssOnly }}</code></pre>
+<p>
+  It ends with two <code>npm install</code> lines, each file written out. Run the first in your Angular project, or the second, for
+  the tokens and the CSS only, anywhere else.
+</p>
 <dl>
   <dt><code>@mycelium-llc/primal-tokens</code></dt>
   <dd>Every token as a CSS custom property, with its light and dark values (<code>primal-tokens.css</code>).</dd>
@@ -59,3 +61,11 @@
   Every token, its value and its meaning are under <a routerLink="/foundation/colour">Foundation</a>. Read the meaning before
   you override a token: a token keeps its meaning in every theme.
 </p>
+
+<h2>4. Tell your coding agent</h2>
+<p>
+  Primal's docs ship inside its packages, so an agent reads them in your own project, for the version you installed: each part's
+  markup, its inputs with their types and defaults, and the exact value of every attribute. Say so once, in <code>AGENTS.md</code>
+  or <code>CLAUDE.md</code>:
+</p>
+<pre><code>{{ agents }}</code></pre>

@@ -84,6 +84,63 @@
   </div>
 
   <h2>API</h2>
+  @if (c.api.attributes?.length) {
+    <h3>Exact values</h3>
+    <div class="pr-table" tabindex="0" role="region" aria-label="Exact values">
+      <table [sortable]="false">
+        <thead>
+          <tr><th scope="col">Write</th><th scope="col">On</th><th scope="col" class="pr-contract-words">It means</th></tr>
+        </thead>
+        <tbody>
+          @for (a of c.api.attributes; track $index) {
+            <tr>
+              <td><code>{{ a.name.startsWith('--') ? a.name : a.value ? a.name + '="' + a.value + '"' : a.name }}</code></td>
+              <td><code>{{ a.on }}</code></td>
+              <td>{{ a.means }}{{ a.default ? ' The default.' : '' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @for (r of c.api.reference; track r.of) {
+    <h3><code>{{ r.of }}</code></h3>
+    @if (callOf(r.of); as call) {
+      <p>{{ call }}</p>
+    }
+    <div class="pr-table" tabindex="0" role="region" [attr.aria-label]="r.of">
+      <table [sortable]="false">
+        <thead>
+          <tr><th scope="col">Name</th><th scope="col" class="pr-contract-words">What it is for</th><th scope="col">Type</th><th scope="col">Default</th></tr>
+        </thead>
+        <tbody>
+          @for (m of r.members; track m.name) {
+            <tr>
+              <td><code>{{ written(m) }}</code></td>
+              <td>{{ m.about }}</td>
+              <td><code>{{ m.type }}</code></td>
+              <td>
+                @if (m.required) {
+                  Required
+                } @else if (m.default) {
+                  <code>{{ m.default }}</code>
+                } @else {
+                  None
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (c.api.notes?.length) {
+    <ul>
+      @for (n of c.api.notes; track n) {
+        <li>{{ n }}</li>
+      }
+    </ul>
+  }
   <dl class="pr-details">
     <dt>CSS</dt>
     <dd>
@@ -97,16 +154,6 @@
         @for (s of c.api.angular; track s) {
           <code>{{ s }}</code>&ngsp;
         }
-      </dd>
-    }
-    @if (c.api.inputs?.length) {
-      <dt>Inputs and outputs</dt>
-      <dd>
-        <ul>
-          @for (s of c.api.inputs; track s) {
-            <li>{{ s }}</li>
-          }
-        </ul>
       </dd>
     }
   </dl>

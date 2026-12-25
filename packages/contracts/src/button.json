@@ -64,14 +64,6 @@
     ],
     "angular": [
       "button[primalButton], a[primalButton]"
-    ],
-    "inputs": [
-      "emphasis: default | primary | quiet",
-      "kind: the action kind (mutative by default)",
-      "final: the last step of an irreversible action",
-      "run: the work; its returned word is said in place",
-      "busy: busy from outside",
-      "(failed): the work threw"
     ]
   },
   "usage": {

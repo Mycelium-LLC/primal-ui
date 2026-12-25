@@ -50,6 +50,7 @@ export class PrimalPopoverTrigger {
 export class PrimalPopover {
   /** What it holds, read aloud when it opens: "Share report". */
   readonly label = input.required<string>();
+  /** Where it opens; it flips when there is no room. */
   readonly side = input<PrimalSide>('below');
 
   private readonly trigger = contentChild.required(PrimalPopoverTrigger);

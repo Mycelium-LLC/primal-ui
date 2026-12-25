@@ -4,7 +4,7 @@
   "name": "Number",
   "layer": "primitive",
   "layerWhy": "One field whose answer is a number; part of a form.",
-  "promise": "A number typed or stepped, never past its limits.",
+  "promise": "A number typed, or stepped a little at a time within its limits.",
   "expectation": "The value between − and +, its unit beside it.",
   "evidence": "− and + stop at min and max (disabled there), repeat while held, and keep focus in the input.",
   "behaviour": [
@@ -27,7 +27,7 @@
     "The buttons are named \"Decrease Seats\" and are out of the tab order; the input keeps the keys."
   ],
   "failures": [
-    "Never steps past a limit."
+    "The buttons never step past a limit; a number typed past it stays, and the message says the limit."
   ],
   "do": [
     "Set min, max and step."
@@ -43,9 +43,6 @@
     ],
     "angular": [
       "primal-number"
-    ],
-    "inputs": [
-      "unit"
     ]
   },
   "usage": {

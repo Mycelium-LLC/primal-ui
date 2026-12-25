@@ -38,10 +38,6 @@
     ],
     "angular": [
       "[primalTooltip]"
-    ],
-    "inputs": [
-      "primalTooltip (required)",
-      "tooltipSide"
     ]
   },
   "usage": {

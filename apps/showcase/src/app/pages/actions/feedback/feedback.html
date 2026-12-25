@@ -69,7 +69,7 @@
 <div class="pr-demo-row">
   <button primalButton type="button" (click)="reloadPeople()">Reload People</button>
 </div>
-<ul class="pr-demo-list pr-demo-people" [attr.aria-busy]="loadingPeople() ? 'true' : null" aria-label="People">
+<ul class="pr-demo-list pr-demo-faces" [attr.aria-busy]="loadingPeople() ? 'true' : null" aria-label="People">
   @if (loadingPeople()) {
     @for (i of [1, 2, 3]; track i) {
       <li>
@@ -80,7 +80,7 @@
   } @else {
     @for (p of people; track p.name) {
       <li>
-        <span class="pr-demo-avatar" aria-hidden="true">{{ p.name[0] }}</span>
+        <primal-avatar [name]="p.name" aria-hidden="true" />
         <span class="pr-demo-lines"><strong>{{ p.name }}</strong><span class="pr-demo-note">{{ p.role }}</span></span>
       </li>
     }

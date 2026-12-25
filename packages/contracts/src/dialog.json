@@ -47,14 +47,6 @@
     ],
     "angular": [
       "primal-dialog"
-    ],
-    "inputs": [
-      "title (required)",
-      "description",
-      "open",
-      "dismissible",
-      "closeLabel",
-      "(dismissed)"
     ]
   },
   "usage": {

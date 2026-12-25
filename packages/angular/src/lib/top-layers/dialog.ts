@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, ElementRef, effect, input, model, output, viewChild, booleanAttribute } from '@angular/core';
+import { inject, ChangeDetectionStrategy, Component, ElementRef, effect, input, model, output, viewChild, booleanAttribute } from '@angular/core';
+import { PrimalPreferences } from '../preferences';
 import { primalLayerId } from './place';
 
 /**
@@ -29,7 +30,7 @@ import { primalLayerId } from './place';
       <div class="pr-dialog-header">
         <h2 class="pr-dialog-title" [id]="titleId">{{ title() }}</h2>
         @if (dismissible()) {
-          <button type="button" class="pr-icon-button pr-button-quiet pr-dialog-close" [attr.aria-label]="closeLabel()" [attr.title]="closeLabel()" (click)="open.set(false)">
+          <button type="button" class="pr-icon-button pr-button-quiet pr-dialog-close" [attr.aria-label]="closeLabel() ?? words().closeDialog" [attr.title]="closeLabel() ?? words().closeDialog" (click)="open.set(false)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
           </button>
         }
@@ -46,13 +47,17 @@ import { primalLayerId } from './place';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalDialog {
+  protected readonly words = inject(PrimalPreferences).words;
+  /** What it asks or shows, read when it opens. */
   readonly title = input.required<string>();
   /** One sentence under the title, read when the dialog opens. */
   readonly description = input<string>();
+  /** Whether it is open: bind it both ways. */
   readonly open = model(false);
   /** Close, Escape and the backdrop close it. Turn off only while it is working on the answer. */
   readonly dismissible = input(true, { transform: booleanAttribute });
-  readonly closeLabel = input('Close Dialog');
+  /** The name of the close button; by default, in the chosen language. */
+  readonly closeLabel = input<string>();
   /** It closed, by any way out. */
   readonly dismissed = output<void>();
 

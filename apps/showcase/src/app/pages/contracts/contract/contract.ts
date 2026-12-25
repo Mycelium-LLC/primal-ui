@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PRIMAL_ACTIONS, PRIMAL_CONTENT } from '@mycelium-llc/primal-angular';
-import { CONTRACTS, LAYERS } from '../contracts';
+import { PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_TABLES } from '@mycelium-llc/primal-angular';
+import { CONTRACTS, LAYERS, written } from '../contracts';
 
 /** One component's contract, generated from packages/contracts: nothing on this page is written by hand. */
 @Component({
   selector: 'pr-contracts-contract-page',
-  imports: [PRIMAL_ACTIONS, PRIMAL_CONTENT, RouterLink],
+  imports: [PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_TABLES, RouterLink],
   templateUrl: './contract.html',
   styles: `
     .pr-contract-layer {
@@ -22,6 +22,23 @@ import { CONTRACTS, LAYERS } from '../contracts';
     code {
       overflow-wrap: anywhere;
     }
+
+    /* A name or a value is copied whole, so it never breaks inside; the table scrolls instead. */
+    .pr-table code {
+      overflow-wrap: normal;
+    }
+
+    .pr-table td:first-child code {
+      white-space: nowrap;
+    }
+
+    .pr-contract-words {
+      min-inline-size: 14rem;
+    }
+
+    .pr-details {
+      margin-block-end: var(--pr-gap-group);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -34,6 +51,10 @@ export class ContractsContractPage {
   protected readonly previous = computed(() => (this.at() > 0 ? CONTRACTS[this.at() - 1] : undefined));
   protected readonly next = computed(() => (this.at() >= 0 && this.at() < CONTRACTS.length - 1 ? CONTRACTS[this.at() + 1] : undefined));
   protected readonly layerTitle = computed(() => LAYERS.find((l) => l.layer === this.contract()?.layer)?.title.replace(/s$/, '') ?? '');
+
+  protected readonly written = written;
+  /** How a set of options is used, when they belong to a call rather than a template. */
+  protected readonly callOf = (options: string) => this.contract()?.api.services?.find((s) => s.options[0] === options)?.call;
 
   /** The live example's page, with its query (?step=…) split off for the router. */
   protected readonly exampleLink = computed(() => this.contract()?.example.split('?')[0] ?? '/');

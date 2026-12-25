@@ -377,7 +377,8 @@ ol {
   padding-inline-start: 1.5em;
 }
 
-li + li {
+/* Items of a plain list. Primal's own lists (.pr-…) set their own gaps, so this stays out of them. */
+:where(ul, ol):where(:not([class^='pr-'], [class*=' pr-'])) > li + li {
   margin-block-start: calc(var(--pr-gap-component) / 2);
 }
 
@@ -397,10 +398,6 @@ menu {
   display: flex;
   flex-wrap: wrap;
   gap: var(--pr-gap-component);
-}
-
-menu > li + li {
-  margin-block-start: 0;
 }
 
 dl {
@@ -1445,7 +1442,7 @@ input[type='number'] {
   margin-block-start: 0.15em;
 }
 
-.pr-choice-cards .pr-choice:hover:not(:has(:disabled)) {
+.pr-choice-cards .pr-choice:hover:not(:has(:disabled, :checked, :user-invalid, [aria-invalid='true'])) {
   border-color: var(--pr-color-text-muted);
 }
 
@@ -1587,7 +1584,7 @@ input[type='number'] {
   font-variant-numeric: tabular-nums;
 }
 
-/* A form: fields a group gap apart, its actions a section gap below the last field. */
+/* A form: fields a group gap apart, its actions the same gap below the last field. */
 .pr-form-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1695,7 +1692,8 @@ a.pr-button {
  */
 /* The spinner's room comes out of the padding, so the button is exactly as wide as before. */
 :where(button, .pr-button)[aria-busy='true'] {
-  padding-inline: calc(var(--pr-control-inset) * 1.5 - (1em + var(--pr-gap-component)) / 2);
+  gap: calc(var(--pr-gap-component) / 2);
+  padding-inline: calc(var(--pr-control-inset) * 1.5 - (0.875em + var(--pr-gap-component) / 2) / 2);
   cursor: progress;
   scale: none;
 }
@@ -1703,8 +1701,8 @@ a.pr-button {
 :where(button, .pr-button)[aria-busy='true']::before {
   content: '';
   flex: none;
-  inline-size: 1em;
-  block-size: 1em;
+  inline-size: 0.875em;
+  block-size: 0.875em;
   border: 0.14em solid color-mix(in oklab, currentColor 30%, transparent);
   border-block-start-color: currentColor;
   border-radius: var(--pr-radius-round);
@@ -1802,6 +1800,25 @@ a.pr-button::after {
   flex-wrap: wrap;
   gap: var(--pr-gap-component);
   margin-inline-start: auto;
+}
+
+/* On a phone they stack, full width, as a dialog's answers do: the main one on top, a destructive one last. */
+@media (max-width: 40rem) /* allow-literal: a media query can't read a custom property */ {
+  .pr-actions {
+    flex-direction: column-reverse;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .pr-actions-group {
+    flex-direction: column-reverse;
+    margin-inline-start: 0;
+  }
+
+  .pr-actions-group > *,
+  .pr-actions > :where(button, .pr-button) {
+    inline-size: 100%;
+  }
 }
 
 /*
@@ -2035,6 +2052,7 @@ a.pr-button::after {
   grid-template-columns: 1fr auto;
   gap: var(--pr-gap-component);
   max-inline-size: var(--pr-measure);
+  margin-block-end: var(--pr-gap-group);
 }
 
 .pr-progress > progress {
@@ -2270,7 +2288,28 @@ progress:indeterminate::-moz-progress-bar {
   background-color: var(--pr-color-primary-surface);
 }
 
+/* On a phone the pages keep one line of their own, and Previous and Next sit under them, one at each end. */
+@media (max-width: 40rem) /* allow-literal: a media query can't read a custom property */ {
+  .pr-pagination ul {
+    justify-content: center;
+  }
+
+  .pr-pagination li:is(:first-child, :last-child) {
+    order: 1;
+    flex: 1 0 40%;
+  }
+
+  .pr-pagination li:last-child {
+    text-align: end;
+  }
+
+  .pr-pagination li:not(:first-child, :last-child) :where(button, a) {
+    padding-inline: 0;
+  }
+}
+
 .pr-pagination-gap {
+  display: inline-block;
   min-inline-size: var(--pr-control-height);
   color: var(--pr-color-text-muted);
   text-align: center;
@@ -2820,6 +2859,7 @@ summary {
 
 /* A code block: its language, the code, and a way to copy it. It scrolls within itself, never the page. */
 .pr-code-block {
+  display: block;
   position: relative;
   max-inline-size: 100%;
   margin-block: var(--pr-gap-group);
@@ -2917,6 +2957,14 @@ summary {
   user-select: none;
 }
 
+/* An agent, not a person: a square with an ink edge, so the shape says it before the name does. */
+.pr-avatar[data-kind='agent'] {
+  border: var(--pr-border-width) solid currentColor;
+  border-radius: var(--pr-radius-control);
+  background-color: var(--pr-color-surface);
+  color: var(--pr-color-text);
+}
+
 .pr-avatar[data-size='small'] {
   --pr-avatar-size: calc(var(--pr-control-height) * 0.6);
 }
@@ -2942,13 +2990,13 @@ summary {
 }
 
 .pr-avatar-group > .pr-avatar + .pr-avatar {
-  margin-inline-start: calc(var(--pr-avatar-size) * -0.25);
+  margin-inline-start: calc(var(--pr-avatar-size) * -0.15);
 }
 
 /*
  * A status: a mark and a word. The mark's shape says the state on its own (a full dot is fine,
- * a triangle needs attention, a square has stopped, a ring hasn't started, a half is under way),
- * the word says it in full, and the colour only adds.
+ * a triangle needs attention, a square has stopped: red when it failed, grey when someone stopped
+ * it; a ring hasn't started, a half is under way), the word says it in full, and the colour only adds.
  */
 .pr-status {
   --pr-status-tone: var(--pr-color-text-muted);
@@ -2992,6 +3040,11 @@ summary {
   border-radius: 0.1em;
 }
 
+/* Stopped on purpose: the same square, without the alarm. */
+.pr-status[data-state='stopped']::before {
+  border-radius: 0.1em;
+}
+
 .pr-status[data-state='neutral']::before {
   border: 0.12em solid var(--pr-status-tone);
   border-radius: var(--pr-radius-round);
@@ -3019,6 +3072,8 @@ summary {
 .pr-empty {
   display: grid;
   justify-items: center;
+  /* Beside something taller it keeps its own height's spacing, in the middle. */
+  align-content: center;
   gap: var(--pr-gap-component);
   padding: var(--pr-gap-section) var(--pr-gap-group);
   border: var(--pr-border-width) dashed var(--pr-color-border);
@@ -3086,8 +3141,8 @@ summary {
   margin-block: 0;
 }
 
-/* A list laid out as a stack keeps its meaning and drops its bullets. */
-:where(ul, ol).pr-stack {
+/* A list laid out as a stack, a row or a grid keeps its meaning and drops its bullets. */
+:where(ul, ol):is(.pr-stack, .pr-inline, .pr-grid) {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -3228,7 +3283,7 @@ summary {
  */
 .pr-shell {
   display: grid;
-  grid-template-columns: var(--pr-nav-width) 1fr;
+  grid-template-columns: minmax(0, var(--pr-nav-width)) minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   grid-template-areas:
     'bar bar'
@@ -3333,7 +3388,7 @@ summary {
  */
 .pr-settings {
   display: grid;
-  grid-template-columns: var(--pr-nav-width) minmax(0, 1fr);
+  grid-template-columns: minmax(0, var(--pr-nav-width)) minmax(0, 1fr);
   gap: var(--pr-gap-section);
   container-type: inline-size;
 }
@@ -3366,7 +3421,7 @@ summary {
  */
 .pr-split {
   display: grid;
-  grid-template-columns: var(--pr-list-pane-width) 1fr;
+  grid-template-columns: minmax(0, var(--pr-list-pane-width)) minmax(0, 1fr);
   gap: var(--pr-gap-section);
   container-type: inline-size;
 }
@@ -3392,6 +3447,11 @@ summary {
   .pr-split-back {
     display: inline-flex;
   }
+}
+
+/* In the list pane a row can be filled, so its words keep clear of the fill's edge. */
+.pr-split-list .pr-list-items > li {
+  padding-inline: var(--pr-gap-component);
 }
 
 /* The item the detail shows, marked in the list. */

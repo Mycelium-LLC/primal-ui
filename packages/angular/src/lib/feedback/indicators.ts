@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { inject, ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { PrimalPreferences } from '../preferences';
 
 let next = 0;
 
@@ -11,11 +12,13 @@ let next = 0;
 @Component({
   selector: 'primal-spinner',
   host: { class: 'pr-spinner', role: 'status' },
-  template: `<span class="pr-visually-hidden">{{ label() }}</span>`,
+  template: `<span class="pr-visually-hidden">{{ label() ?? words().loading }}</span>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalSpinner {
-  readonly label = input('Loading');
+  protected readonly words = inject(PrimalPreferences).words;
+  /** What is taking time, read aloud; by default, "Loading" in the chosen language. */
+  readonly label = input<string>();
 }
 
 /**
@@ -38,9 +41,11 @@ export class PrimalSpinner {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalProgress {
+  /** What is being done: "Uploading 3 files". */
   readonly label = input.required<string>();
   /** How much is done; leave it out while the length is not known. */
   readonly value = input<number | undefined>(undefined);
+  /** The value that means done. */
   readonly max = input(100);
 
   protected readonly id = `pr-progress-${++next}`;
@@ -66,5 +71,6 @@ export type PrimalSkeletonShape = 'line' | 'text' | 'circle' | 'block';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalSkeleton {
+  /** What it stands in for: a line, a paragraph, a round picture or a block. */
   readonly shape = input<PrimalSkeletonShape>('line');
 }

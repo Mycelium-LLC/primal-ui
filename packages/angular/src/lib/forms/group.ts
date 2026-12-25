@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, contentChildren, input, booleanAttribute } from '@angular/core';
+import { inject, ChangeDetectionStrategy, Component, computed, contentChildren, input, booleanAttribute } from '@angular/core';
+import { PrimalPreferences } from '../preferences';
 import { PrimalControl } from './control';
 
 /**
@@ -23,14 +24,17 @@ import { PrimalControl } from './control';
       }
       <ng-content />
       <p class="pr-field-message" [id]="messageId" aria-live="polite">
-        @if (message(); as m) {<span class="pr-visually-hidden">Error: </span>{{ m }}}
+        @if (message(); as m) {<span class="pr-visually-hidden">{{ words().error }}&ngsp;</span>{{ m }}}
       </p>
     </fieldset>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimalFieldGroup {
+  protected readonly words = inject(PrimalPreferences).words;
+  /** The question the choices answer. */
   readonly legend = input.required<string>();
+  /** One line of help under the question. */
   readonly description = input<string>();
   /**
    * Its choices as cards: each a whole target, side by side as the width allows, the chosen one in

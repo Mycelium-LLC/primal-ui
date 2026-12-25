@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PRIMAL_ACTIONS, PRIMAL_FEEDBACK, PrimalToaster, primalFocusAfterRemove } from '@mycelium-llc/primal-angular';
+import { PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PrimalToaster, primalFocusAfterRemove } from '@mycelium-llc/primal-angular';
 import { PlainHtml } from '../../../shell/plain-html/plain-html';
 
 // Sample reports and people for the examples (mock data).
@@ -14,7 +14,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 @Component({
   selector: 'pr-actions-feedback-page',
-  imports: [PRIMAL_ACTIONS, PRIMAL_FEEDBACK, PlainHtml, RouterLink],
+  imports: [PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PlainHtml, RouterLink],
   templateUrl: './feedback.html',
   styleUrl: '../actions-pages.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

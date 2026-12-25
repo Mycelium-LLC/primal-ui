@@ -14,7 +14,7 @@
   ],
   "context": "Any group of fields sent together.",
   "relationships": [
-    "Its actions sit a section gap under the last field (.pr-form-actions)."
+    "Its actions sit a group gap under the last field (.pr-form-actions)."
   ],
   "states": [
     "Untouched",
@@ -32,7 +32,8 @@
     "One primary action, worded by what it does."
   ],
   "dont": [
-    "Validating while the person is still typing their first try."
+    "Validating while the person is still typing their first try.",
+    "A stack around the fields: they already carry their gap."
   ],
   "api": {
     "css": [
@@ -42,10 +43,9 @@
     "angular": [
       "form[primalForm]"
     ],
-    "inputs": [
-      "(validSubmit)",
-      "submitted",
-      "resets"
+    "notes": [
+      "Read the answers from the event: new FormData(event.target as HTMLFormElement). Give each control a name. Angular's own forms work too: put ngModel or formControl on the control.",
+      "submitted: on PrimalForm, true once the person has tried to submit."
     ]
   },
   "usage": {

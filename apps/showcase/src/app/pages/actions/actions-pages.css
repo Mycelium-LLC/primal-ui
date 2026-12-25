@@ -123,6 +123,11 @@
   grid-template-columns: 1fr auto;
 }
 
+/* A face first, then who it is. */
+.pr-demo-faces li {
+  grid-template-columns: auto 1fr;
+}
+
 /* The strip tests: without colour, and without boxes. */
 .pr-demo-grey {
   filter: grayscale(1);

@@ -34,6 +34,9 @@ yarn-error.log
 .sass-cache/
 /connect.lock
 /coverage
+# Written by packages/contracts/build.mjs, shipped in the packages
+/packages/contracts/docs
+/packages/angular/docs
 /libpeerconnection.log
 testem.log
 /typings

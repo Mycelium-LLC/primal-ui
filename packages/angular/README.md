@@ -23,11 +23,7 @@ git clone https://github.com/Mycelium-LLC/primal-ui.git
 cd primal-ui && npm install && npm run pack
 ```
 
-Then, in your project:
-
-```bash
-npm install /path/to/primal-ui/dist/packs/*.tgz
-```
+It ends with an `npm install` line that names the four files. Run that line in your project.
 
 Or start from a working app: the [starter](https://github.com/Mycelium-LLC/primal-ui/tree/main/starter).
 
@@ -65,7 +61,7 @@ Import the group you need into a standalone component:
 | `PRIMAL_TOP_LAYERS` | `primal-dialog`, `primal-popover`, `primalTooltip` (confirmations come from `PrimalConfirm`) |
 | `PRIMAL_TABLES` | every `<table>` sorts by its columns |
 | `PRIMAL_CONTENT` | `primal-code-block`, `primal-avatar`, `primal-empty`, `primal-toolbar` |
-| `PRIMAL_CELLS` | `primal-subscribe`, `primal-search` |
+| `PRIMAL_CELLS` | `primal-search` |
 
 ```ts
 import { Component } from '@angular/core';
@@ -89,6 +85,16 @@ export class SignIn {
 When a row is removed with its own button, call `primalFocusAfterRemove(list)` just before removing it: focus goes to the next row's same button (or the list's heading when none is left), never to the top of the page.
 
 Every component's contract (what it promises, its states, keys, accessibility and markup to copy) is in the [contract catalog](https://primal.myceliumllc.dev/showcase/contracts/catalog).
+
+The same docs are in this package, for you and for a coding agent: start at `node_modules/@mycelium-llc/primal-angular/docs/README.md`. Every part has a file there with its markup, its inputs with types and defaults, and every attribute's exact values.
+
+## In Hebrew, or another language
+
+```ts
+inject(PrimalPreferences).speak(primalHebrew); // Primal's own words, the messages under fields, lang="he" and dir="rtl"
+```
+
+For another language, copy `primalEnglish`, write its words and messages, and pass it to `speak()`.
 
 ## Make it yours
 
