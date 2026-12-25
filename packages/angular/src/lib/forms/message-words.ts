@@ -28,13 +28,16 @@ const day = (el: HTMLInputElement, value: string, locale?: string): string | nul
   return el.type === 'time' || el.type === 'week' ? value : null;
 };
 
+/** A required answer made only of spaces, turned away by pattern=".*\S.*", is a missing answer, not a badly written one. */
+const blank = (el: PrimalNativeControl) => el.validity.patternMismatch && el.required && !el.value.trim();
+
 /** Primal's English messages: what happened, and what to type. */
 export const primalEnglishMessages: PrimalMessages = (el, label) => {
   const v = el.validity;
   if (v.valid) return null;
   const type = el instanceof HTMLInputElement ? el.type : el.tagName.toLowerCase();
   const input = el instanceof HTMLInputElement ? el : null;
-  if (v.valueMissing) {
+  if (v.valueMissing || blank(el)) {
     if (type === 'checkbox') return 'Check this box to continue.';
     if (type === 'radio') return 'Choose one of the options.';
     if (asks(label)) return 'Answer this question.';
@@ -70,7 +73,7 @@ export const primalHebrewMessages: PrimalMessages = (el, label) => {
   const type = el instanceof HTMLInputElement ? el.type : el.tagName.toLowerCase();
   const input = el instanceof HTMLInputElement ? el : null;
   const about = (words: string) => (asks(label) || !label ? `${words}.` : `${words}: ${label}.`);
-  if (v.valueMissing) {
+  if (v.valueMissing || blank(el)) {
     if (type === 'checkbox') return 'כדי להמשיך צריך לסמן את התיבה.';
     if (type === 'radio') return 'יש לבחור אחת מהאפשרויות.';
     if (asks(label)) return 'צריך לענות על השאלה.';
