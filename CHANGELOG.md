@@ -12,6 +12,7 @@ For products where an agent does the work and a person stays in charge.
 - Both speak English and Hebrew. If you wrote a language of your own, its words need the new entries; the build names each one.
 - In the List and detail page to copy, focus on "All reports" stays when the report arrives. In Settings, "This wasn't saved" goes away when a later press does save.
 - The Field contract says what to do about spaces in a long text box, where browsers ignore `pattern`.
+- Primal is now built with Angular 22.3, which clears the security warnings in its build tools. None of those tools are inside the packages, and apps on Angular 22.2 work as before.
 
 ## 1.3.1 — The pages to copy, tightened (2026-12-26)
 
