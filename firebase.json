@@ -156,6 +156,16 @@
         "type": 301
       },
       {
+        "source": "/showcase/content/cells.md",
+        "destination": "/showcase/content/search.md",
+        "type": 301
+      },
+      {
+        "source": "/showcase/content/cells",
+        "destination": "/showcase/content/search",
+        "type": 301
+      },
+      {
         "source": "/showcase/contracts/catalog/stack",
         "destination": "/showcase/contracts/catalog/layout",
         "type": 301

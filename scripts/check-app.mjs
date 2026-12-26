@@ -27,6 +27,8 @@ if (!app || !tarballs.length) throw new Error('usage: node scripts/check-app.mjs
 
 const work = mkdtempSync(join(tmpdir(), `primal-${app}-`));
 cpSync(join(root, app), work, { recursive: true, filter: (src) => !/node_modules|dist|\.angular/.test(src) });
+// Primal's whole-page examples are compiled with every app, so what the docs tell people to copy always builds.
+cpSync(join(root, 'packages/contracts/examples'), join(work, 'src/primal-examples'), { recursive: true });
 const pkg = JSON.parse(readFileSync(join(work, 'package.json'), 'utf8'));
 // The packages' scope, read from the tokens package, so a fork that renames them checks its own.
 const scope = JSON.parse(readFileSync(join(root, 'packages/tokens/package.json'), 'utf8')).name.split('/')[0] + '/';

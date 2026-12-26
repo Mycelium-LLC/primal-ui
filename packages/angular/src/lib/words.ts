@@ -34,6 +34,8 @@ export interface PrimalWords {
   readonly codeLanguage: string;
   /** An avatar that stands for an agent: "Desk, agent". */
   readonly agent: (name: string) => string;
+  /** Read when an autocomplete's list opens or narrows. */
+  readonly options: (count: number) => string;
   readonly nothingMatches: (query: string) => string;
   readonly tryOtherWords: string;
   readonly clearSearch: string;
@@ -94,6 +96,7 @@ export const primalEnglish: PrimalLanguage = {
     code: (language) => `${language} code`,
     codeLanguage: 'Code',
     agent: (name) => `${name}, agent`,
+    options: (count) => (count === 1 ? '1 option.' : `${count} options.`),
     nothingMatches: (query) => `Nothing matches “${query}”`,
     tryOtherWords: 'Check the spelling, or try a shorter word.',
     clearSearch: 'Clear Search',
@@ -144,6 +147,7 @@ export const primalHebrew: PrimalLanguage = {
     code: (language) => `קוד ${language}`,
     codeLanguage: 'קוד',
     agent: (name) => `${name}, סוכן AI`,
+    options: (count) => (count === 1 ? 'אפשרות אחת.' : `${count} אפשרויות.`),
     nothingMatches: (query) => `אין תוצאות עבור “${query}”`,
     tryOtherWords: 'כדאי לבדוק את האיות או לנסות מילה קצרה יותר.',
     clearSearch: 'ניקוי החיפוש',

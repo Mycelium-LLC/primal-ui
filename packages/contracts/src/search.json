@@ -63,5 +63,5 @@
     "import": "import { PRIMAL_CELLS } from '@mycelium-llc/primal-angular';",
     "markup": "<primal-search label=\"Search the docs\" [search]=\"searchDocs\" [blank]=\"popular\" />\n\n<!-- The field alone, with no Angular -->\n<label for=\"find\" class=\"pr-visually-hidden\">Search members</label>\n<span class=\"pr-search-field\"><input id=\"find\" type=\"search\" placeholder=\"Search members\" /></span>"
   },
-  "example": "/content/cells"
+  "example": "/content/search"
 }

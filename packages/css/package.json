@@ -1,6 +1,6 @@
 {
   "name": "@mycelium-llc/primal-css",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Mycelium Primal's classless CSS: a reset and base styles so plain HTML reads right with no classes, layout and component classes, and Google Sans bundled. Needs @mycelium-llc/primal-tokens.",
   "keywords": [
     "design-system",

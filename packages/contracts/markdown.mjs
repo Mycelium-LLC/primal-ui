@@ -41,6 +41,7 @@ export function contractMarkdown(c, { site = 'https://primal.myceliumllc.dev', r
   const usage = [];
   if (c.usage.import) usage.push('```ts', c.usage.import, '```', '');
   usage.push('```html', c.usage.markup, '```');
+  if (c.usage.component) usage.push('', 'The whole page in Angular, with its empty, waiting and failed states. It compiles as it stands; you supply the data:', '', '```ts', c.usage.component.trimEnd(), '```');
   return [
     `# ${c.name}`,
     '',

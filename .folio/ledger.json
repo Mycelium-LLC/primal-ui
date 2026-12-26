@@ -1960,7 +1960,7 @@
       "version": "1.1.1",
       "name": "Says how to get it today",
       "track": "Distribution",
-      "status": "In QA 2026-12-26. Corrects 1.0.0 and 1.0.1, whose README and site said the packages were on npm; npm has never had them.",
+      "status": "Shipped 2026-12-26.",
       "dependsOn": [
         "1.1.0"
       ],
@@ -1992,7 +1992,7 @@
       "version": "1.2.0",
       "name": "Right the first time",
       "track": "Distribution",
-      "status": "In QA 2026-12-26.",
+      "status": "QA passed it 2026-12-26 (B). Merged as 2f96089, waiting for its tag.",
       "dependsOn": [
         "1.1.1"
       ],
@@ -2023,6 +2023,50 @@
       ],
       "rollout": "Merged and tagged 1.2.0; the site deploys on the tag. primal-subscribe is removed: use a form.",
       "doneWhen": "The live site states 1.2.0, the old contract addresses redirect, and an app built from the packs needs only their docs.",
+      "mutations": []
+    },
+    {
+      "kind": "release",
+      "state": "approved",
+      "pending": null,
+      "plannedFor": null,
+      "makesTrue": [],
+      "globalOrIrreversible": false,
+      "businessMeasure": "A person or a coding agent starts a sign-in, a settings area or a list of things from a page that already works.",
+      "version": "1.3.0",
+      "name": "Whole pages to copy",
+      "track": "Distribution",
+      "status": "In QA 2026-12-26.",
+      "dependsOn": [
+        "1.2.0"
+      ],
+      "goal": "Where an outline left the most to guess, Primal hands over a whole working page.",
+      "usersSee": "A complete Angular page for Authentication, Settings and List and detail, with waiting, empty and failed states; a Search page in place of Cells; choice cards that answer a click on their circle.",
+      "size": "S",
+      "items": [
+        {
+          "text": "*Done 2026-12-26:* Whole-page examples for authentication, settings and list and detail, shown on their contract pages and in the packages' docs, and compiled from the packed packages in every check of an app.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-26:* The Cells page is the Search page, with search with results and a list narrowed in place; the old address redirects.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-26:* Messages already showing follow a change of language in the strict autocomplete and the file field, and the autocomplete says how many options it has in the chosen language.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-26:* A press on a choice card's circle chooses it; an alert in a form and a row of actions keep their room from what follows.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-26:* The deploy's last step gives the new version a minute to arrive before it calls the release failed.",
+          "state": "done"
+        }
+      ],
+      "rollout": "Merged and tagged 1.3.0 once 1.2.0 is tagged; the site deploys on the tag. A language object of your own needs one more entry: options(count).",
+      "doneWhen": "The live site states 1.3.0, the three contract pages show a whole page, and /showcase/content/cells leads to Search.",
       "mutations": []
     }
   ],
@@ -2273,6 +2317,22 @@
             3,
             4,
             5
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.1",
+      "name": "Says how to get it today",
+      "date": "2026-12-26",
+      "deployed": "Deploy workflow on tag 1.1.1 (run 51861362122): primal.myceliumllc.dev /version.json states 1.1.1 3e315af. The run is red because its last step read the version seconds before the new files arrived; 1.3.0 makes that step wait. Publish run 51861362139 green, every package skipped as not on npm yet.",
+      "delivered": "The site, the README and the packages' READMEs say the packages are coming to npm, with steps that work from a clone (primal-ui#15 merged 3e315af, tag 1.1.1, GitHub release).",
+      "delivers": [
+        {
+          "milestone": "1.1.1",
+          "items": [
+            1,
+            2
           ]
         }
       ]

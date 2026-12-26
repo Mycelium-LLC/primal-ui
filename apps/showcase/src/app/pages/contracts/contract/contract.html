@@ -24,6 +24,11 @@
     <primal-code-block language="TypeScript" [code]="c.usage.import" />
   }
   <primal-code-block [language]="c.usage.import ? 'Template' : 'HTML'" [code]="c.usage.markup" />
+  @if (c.usage.component; as code) {
+    <h3>The whole page</h3>
+    <p>In Angular, with its empty, waiting and failed states. It compiles as it stands; you supply the data.</p>
+    <primal-code-block language="TypeScript" [code]="code" />
+  }
 
   <h2>Behaviour</h2>
   <ul>
