@@ -3239,8 +3239,9 @@
         "Skipped"
       ],
       "accessibility": [
-        "An ordered list; each step's state is read before its words. The step happening now or waiting is marked aria-current.",
-        "The whole list isn't a live region: announce only what the person must hear."
+        "An ordered list; each step's state is read before its words, and waiting, failed and skipped are written out too. The step happening now or waiting is marked aria-current.",
+        "The whole list isn't a live region: announce only what the person must hear.",
+        "In high contrast mode the marks keep their shapes, in the system's own colour."
       ],
       "failures": [
         "Never shows a step as done before it is.",
@@ -3254,7 +3255,8 @@
       ],
       "api": {
         "css": [
-          ".pr-work"
+          ".pr-work",
+          ".pr-work-state"
         ],
         "angular": [
           "li[primalStep]"
@@ -3298,7 +3300,7 @@
           }
         ],
         "notes": [
-          "Without Angular, write data-state yourself, aria-current=\"step\" on the step that is now or waiting, and the state in a .pr-visually-hidden span before the words."
+          "Without Angular, write data-state yourself, aria-current=\"step\" on the step that is now or waiting, and the state before the words: in a .pr-work-state span for waiting, failed and skipped, in a .pr-visually-hidden one for the rest."
         ],
         "reference": [
           {
@@ -3328,13 +3330,16 @@
       "layerWhy": "It does one whole job, letting a person decide a step an agent asks about, from the question to the record of the answer.",
       "promise": "Nothing happens until you answer, and you know what will happen before you do.",
       "expectation": "An agent has stopped here and waits for a person.",
-      "evidence": "The button is busy while the answer is sent; then the edge turns solid and the answer stays, with who gave it and when. An answer that wasn't sent says so, and the step stays open.",
+      "evidence": "The button is busy while the answer is sent; then the edge turns solid and the answer stays, with who gave it and when. When nothing comes back, it says that it couldn't confirm the answer, and the step stays open.",
       "behaviour": [
         "Payload: what will happen, in a verb and an object with its size.",
         "It always says whether the step can be undone: [undo] is required, and null means it can't.",
         "Declining asks what to do instead. Writing it is optional, and going back keeps what was typed.",
         "One answer at a time: while one is being sent, the other can't be pressed.",
-        "A decision from someone else, or the agent's own withdrawal, replaces the buttons where it stands."
+        "A decision from someone else, or the agent's own withdrawal, replaces the buttons where it stands.",
+        "An answer counts only for the step as it was shown. When request, version, agent, action or undo changes, an answer on its way is dropped, a decision given here is let go, and it asks again.",
+        "When the step changes under someone, it says so, and its buttons wait a second, so a press already on its way doesn't answer what nobody has read.",
+        "A decision without a readable time still shows, with \"time unknown\"."
       ],
       "context": "An agent about to send, spend, publish, delete or change something that matters to a person.",
       "relationships": [
@@ -3346,29 +3351,34 @@
         "Open",
         "Declining",
         "Sending",
-        "Not sent",
+        "Not confirmed",
+        "Changed",
         "Approved",
         "Declined",
         "Withdrawn"
       ],
       "accessibility": [
         "A group named by the step. The approving button is described by whether it can be undone.",
-        "Focus never starts on a button. After an answer it lands on the record; a decision made elsewhere is announced.",
+        "Focus never starts on a button. After an answer it lands on the record, and when the step changes, on what it asks now; a decision made elsewhere is announced.",
         "Escape in the reason goes back to both answers."
       ],
       "failures": [
         "Never approves by itself, by a timer or by closing.",
         "Never loses the reason when sending fails.",
-        "Never hides that a step can't be undone."
+        "Never hides that a step can't be undone.",
+        "Never shows a decision on a step it wasn't given to.",
+        "Never says an answer wasn't sent when nobody knows."
       ],
       "do": [
         "Name the size: \"Send 14 reminders\", not \"Send reminders?\".",
-        "Word the approving button as the action.",
-        "Make a new approval when the step changes, so nobody approves something they didn't read."
+        "Word the approving button as the action, in your app's code. Never take it from the agent: it could say the opposite of what the button does. Empty, or worded like Decline, it says \"Approve Step\".",
+        "Give each question a request of its own, the run's id and the step's together, and change version when what you put inside changes.",
+        "Send what approve hands you (the step as it was shown) to your server, and refuse an answer to an older wording. Decide each step once: a second answer gets the first decision back."
       ],
       "dont": [
         "Asking for every step: ask for what matters, and let the rest run.",
-        "An approve button that says \"OK\"."
+        "An approve button that says \"OK\".",
+        "A countdown in undo or version: each tick is a new question. Write \"Until 18:00\"."
       ],
       "api": {
         "css": [
@@ -3409,12 +3419,32 @@
             "options": [
               "PrimalDecision"
             ]
+          },
+          {
+            "call": "What approve and decline are handed",
+            "options": [
+              "PrimalAsked"
+            ]
           }
         ],
         "reference": [
           {
             "of": "primal-approval",
             "members": [
+              {
+                "name": "request",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "Which question this is, by an id that is never used for another: the run's and the step's together (\"run-7/send\")."
+              },
+              {
+                "name": "version",
+                "kind": "input",
+                "type": "string",
+                "default": "''",
+                "about": "Changes when what you put inside changes. The other inputs are watched already."
+              },
               {
                 "name": "agent",
                 "kind": "input",
@@ -3440,8 +3470,7 @@
                 "name": "approveLabel",
                 "kind": "input",
                 "type": "string",
-                "required": true,
-                "about": "The approving button, worded as the action: \"Send Reminders\"."
+                "about": "The approving button, worded as the action: \"Send Reminders\". Your app writes it, never the agent. Left out, empty, or worded like one of the other buttons, it says \"Approve Step\"."
               },
               {
                 "name": "declineLabel",
@@ -3452,14 +3481,14 @@
               {
                 "name": "approve",
                 "kind": "input",
-                "type": "() => Promise<PrimalDecision>",
+                "type": "(asked: PrimalAsked) => Promise<PrimalDecision>",
                 "required": true,
-                "about": "Lets the step go ahead, and hands back the decision as your server recorded it. Reject, and the step stays open."
+                "about": "Lets the step go ahead, and hands back the decision as your server recorded it. Reject when you can't tell, and the step stays open."
               },
               {
                 "name": "decline",
                 "kind": "input",
-                "type": "(reason: string) => Promise<PrimalDecision>",
+                "type": "(reason: string, asked: PrimalAsked) => Promise<PrimalDecision>",
                 "required": true,
                 "about": "Stops the step, with what the person wrote (empty when they wrote nothing), and hands back the decision."
               },
@@ -3503,13 +3532,53 @@
                 "about": "What the person wrote when they declined."
               }
             ]
+          },
+          {
+            "of": "PrimalAsked",
+            "members": [
+              {
+                "name": "request",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "Which question it was."
+              },
+              {
+                "name": "version",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "The version of what stood inside it."
+              },
+              {
+                "name": "agent",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "Who asked."
+              },
+              {
+                "name": "action",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "What it said would happen."
+              },
+              {
+                "name": "undo",
+                "kind": "option",
+                "type": "string | null",
+                "required": true,
+                "about": "What it said about undoing, or null for \"Can't be undone\"."
+              }
+            ]
           }
         ]
       },
       "usage": {
-        "import": "import { PRIMAL_CELLS, PrimalDecision } from '@mycelium-llc/primal-angular';",
-        "markup": "<primal-approval agent=\"Desk\" action=\"Send 14 overdue reminders\" [undo]=\"null\" approveLabel=\"Send Reminders\"\n  [approve]=\"approve\" [decline]=\"decline\" [(decision)]=\"decision\">\n  <dl class=\"pr-details\">\n    <dt>To</dt><dd>14 customers, each more than 30 days late</dd>\n    <dt>From</dt><dd>billing@example.com</dd>\n  </dl>\n</primal-approval>",
-        "component": "// An agent's run, with the step that waits for a person. One run at its own address, so the link in a\n// message opens it, before or after it was decided:\n//   { path: 'runs/:id', component: RunPage },   // the router needs withComponentInputBinding()\n// And your own data: { provide: Runs, useClass: YourRuns }\nimport { Component, Signal, computed, inject, input } from '@angular/core';\nimport { PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PrimalDecision, PrimalStepState } from '@mycelium-llc/primal-angular';\n\nexport interface RunStep {\n  readonly id: string;\n  readonly state: PrimalStepState;\n  readonly words: string;\n  /** Only on a step that asks a person. It stays after the answer, as the record. */\n  readonly ask?: {\n    readonly action: string;\n    readonly approveLabel: string;\n    /** How it can be undone, or null when it can't. */\n    readonly undo: string | null;\n    readonly facts: readonly { readonly name: string; readonly value: string }[];\n    readonly decision: PrimalDecision | null;\n  };\n}\n\nexport interface Run {\n  readonly id: string;\n  readonly agent: string;\n  readonly goal: string;\n  readonly steps: readonly RunStep[];\n}\n\n/** What the page needs from your app. Your server checks who may decide, and lets a step be decided once. */\nexport abstract class Runs {\n  /** Undefined until the first answer arrives, null when there is no such run. Keep it current: steps move while the page is open. */\n  abstract run(id: string): Signal<Run | null | undefined>;\n  /** Each resolves with the decision your server recorded, and rejects when it wasn't recorded. */\n  abstract approve(run: string, step: string): Promise<PrimalDecision>;\n  abstract decline(run: string, step: string, reason: string): Promise<PrimalDecision>;\n}\n\n@Component({\n  selector: 'app-run',\n  imports: [PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FEEDBACK],\n  template: `\n    @if (run(); as r) {\n      <h1>{{ r.goal }}</h1>\n      <p>{{ r.agent }} is working on this.</p>\n      <ol class=\"pr-work\">\n        @for (step of r.steps; track step.id) {\n          <li primalStep [state]=\"step.state\">\n            {{ step.words }}\n            @if (step.ask; as ask) {\n              <primal-approval [agent]=\"r.agent\" [action]=\"ask.action\" [undo]=\"ask.undo\" [approveLabel]=\"ask.approveLabel\"\n                [decision]=\"ask.decision\" [approve]=\"approve(r.id, step.id)\" [decline]=\"decline(r.id, step.id)\">\n                <dl class=\"pr-details\">\n                  @for (fact of ask.facts; track fact.name) {\n                    <dt>{{ fact.name }}</dt>\n                    <dd>{{ fact.value }}</dd>\n                  }\n                </dl>\n              </primal-approval>\n            }\n          </li>\n        }\n      </ol>\n    } @else if (run() === null) {\n      <primal-empty title=\"This run isn't here\" reason=\"It may have been deleted, or the link has a typo.\" />\n    } @else {\n      <div class=\"pr-stack\" role=\"group\" aria-busy=\"true\" aria-label=\"Loading the run\">\n        <primal-skeleton shape=\"text\" />\n        <primal-skeleton shape=\"text\" />\n        <primal-skeleton shape=\"text\" />\n      </div>\n    }\n  `,\n})\nexport class RunPage {\n  private readonly runs = inject(Runs);\n  readonly id = input.required<string>();\n  private readonly source = computed(() => this.runs.run(this.id()));\n  protected readonly run = computed(() => this.source()());\n\n  protected approve(run: string, step: string) {\n    return () => this.runs.approve(run, step);\n  }\n\n  protected decline(run: string, step: string) {\n    return (reason: string) => this.runs.decline(run, step, reason);\n  }\n}\n"
+        "import": "import { PRIMAL_CELLS, PrimalAsked, PrimalDecision } from '@mycelium-llc/primal-angular';",
+        "markup": "<primal-approval request=\"run-7/send\" agent=\"Desk\" action=\"Send 14 overdue reminders\" [undo]=\"null\" approveLabel=\"Send Reminders\"\n  [approve]=\"approve\" [decline]=\"decline\" [(decision)]=\"decision\">\n  <dl class=\"pr-details\">\n    <dt>To</dt><dd>14 customers, each more than 30 days late</dd>\n    <dt>From</dt><dd>billing@example.com</dd>\n  </dl>\n</primal-approval>",
+        "component": "// An agent's run, with the step that waits for a person. One run at its own address, so the link in a\n// message opens it, before or after it was decided:\n//   { path: 'runs/:id', component: RunPage },   // the router needs withComponentInputBinding()\n// And your own data: { provide: Runs, useClass: YourRuns }\nimport { Component, Signal, computed, inject, input, linkedSignal } from '@angular/core';\nimport { PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PrimalAsked, PrimalDecision, PrimalStepState } from '@mycelium-llc/primal-angular';\n\nexport interface RunStep {\n  readonly id: string;\n  readonly state: PrimalStepState;\n  readonly words: string;\n  /** Only on a step that asks a person. It stays after the answer, as the record. */\n  readonly ask?: {\n    /** What kind of step it is. The page words the approving button by it, so the agent can't. */\n    readonly kind: string;\n    readonly action: string;\n    /** How it can be undone, or null when it can't. */\n    readonly undo: string | null;\n    readonly facts: readonly { readonly name: string; readonly value: string }[];\n    readonly decision: PrimalDecision | null;\n  };\n}\n\nexport interface Run {\n  readonly id: string;\n  readonly agent: string;\n  readonly goal: string;\n  readonly steps: readonly RunStep[];\n}\n\n/** The approving button for each kind of step your agents take. A kind that isn't here gets \"Approve Step\". */\nconst APPROVE: Readonly<Record<string, string>> = {\n  'send-reminders': 'Send Reminders',\n  'delete-customers': 'Delete Customers',\n};\n\n/**\n * What the page needs from your app. Your server checks who may decide, and lets a step be decided once:\n * asked again, it hands back the first decision. `asked` is what the person was looking at. Refuse the\n * answer when the step no longer reads that way.\n */\nexport abstract class Runs {\n  /** Undefined until the first answer arrives, null when there is no such run. Keep it current: steps move while the page is open. */\n  abstract run(id: string): Signal<Run | null | undefined>;\n  /** Each resolves with the decision your server recorded, and rejects when it wasn't recorded or you can't tell. */\n  abstract approve(run: string, step: string, asked: PrimalAsked): Promise<PrimalDecision>;\n  abstract decline(run: string, step: string, reason: string, asked: PrimalAsked): Promise<PrimalDecision>;\n}\n\n@Component({\n  selector: 'app-run',\n  imports: [PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FEEDBACK],\n  template: `\n    @if (run(); as r) {\n      <h1>{{ r.goal }}</h1>\n      <p>{{ status() }}</p>\n      <ol class=\"pr-work\">\n        @for (step of r.steps; track step.id) {\n          <li primalStep [state]=\"step.state\">\n            {{ step.words }}\n            @if (step.ask; as ask) {\n              <primal-approval [request]=\"r.id + '/' + step.id\" [version]=\"version(ask.facts)\" [agent]=\"r.agent\" [action]=\"ask.action\"\n                [undo]=\"ask.undo\" [approveLabel]=\"labels[ask.kind]\" [decision]=\"ask.decision\" (decisionChange)=\"answered.set($event)\"\n                [approve]=\"approve(r.id, step.id)\" [decline]=\"decline(r.id, step.id)\">\n                <dl class=\"pr-details\">\n                  @for (fact of ask.facts; track fact.name) {\n                    <dt>{{ fact.name }}</dt>\n                    <dd>{{ fact.value }}</dd>\n                  }\n                </dl>\n              </primal-approval>\n            }\n          </li>\n        }\n      </ol>\n    } @else if (run() === null) {\n      <primal-empty title=\"This run isn't here\" reason=\"It may have been deleted, or the link has a typo.\" />\n    } @else {\n      <div class=\"pr-stack\" role=\"group\" aria-busy=\"true\" aria-label=\"Loading the run\">\n        <primal-skeleton shape=\"text\" />\n        <primal-skeleton shape=\"text\" />\n        <primal-skeleton shape=\"text\" />\n      </div>\n    }\n  `,\n})\nexport class RunPage {\n  private readonly runs = inject(Runs);\n  readonly id = input.required<string>();\n  private readonly source = computed(() => this.runs.run(this.id()));\n  protected readonly run = computed(() => this.source()());\n\n  protected readonly labels = APPROVE;\n  /** The answer given here, until your data has it. Another run starts without one. */\n  protected readonly answered = linkedSignal<string, PrimalDecision | null>({ source: this.id, computation: () => null });\n\n  protected readonly status = computed(() => {\n    const { agent, steps } = this.run()!;\n    const open = steps.find((step) => step.state === 'waiting' && !step.ask?.decision);\n    if (open) return this.answered() ? `${agent} has the answer.` : `${agent} is waiting for an answer.`;\n    if (steps.some((step) => step.state === 'now')) return `${agent} is working on this.`;\n    if (steps.some((step) => step.state === 'failed')) return `${agent} stopped: a step failed.`;\n    return steps.every((step) => step.state === 'done' || step.state === 'skipped') ? `${agent} has finished.` : `${agent} isn't working on this right now.`;\n  });\n\n  /** Changes with the facts, so an answer given to the old ones doesn't count for the new. */\n  protected version(facts: readonly { readonly name: string; readonly value: string }[]) {\n    return JSON.stringify(facts);\n  }\n\n  protected approve(run: string, step: string) {\n    return (asked: PrimalAsked) => this.runs.approve(run, step, asked);\n  }\n\n  protected decline(run: string, step: string) {\n    return (reason: string, asked: PrimalAsked) => this.runs.decline(run, step, reason, asked);\n  }\n}\n"
       },
       "example": "/content/agent-work"
     },

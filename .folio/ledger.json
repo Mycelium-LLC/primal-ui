@@ -2143,6 +2143,10 @@
         {
           "text": "*Done 2026-12-26:* QA's three notes on 1.3.1: focus on the way back, a stale failure in Settings, spaces in a long text box.",
           "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-26:* QA's no on e1c1639: an answer counts only for the step as it was shown, tied in the part itself and tested; and QA's six smaller notes, with the states written out in the work list.",
+          "state": "done"
         }
       ],
       "rollout": "Merged and tagged 1.4.0 after 1.3.1; the site deploys on the tag. A language object of your own needs the new words.",

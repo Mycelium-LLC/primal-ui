@@ -25,8 +25,9 @@
     "Skipped"
   ],
   "accessibility": [
-    "An ordered list; each step's state is read before its words. The step happening now or waiting is marked aria-current.",
-    "The whole list isn't a live region: announce only what the person must hear."
+    "An ordered list; each step's state is read before its words, and waiting, failed and skipped are written out too. The step happening now or waiting is marked aria-current.",
+    "The whole list isn't a live region: announce only what the person must hear.",
+    "In high contrast mode the marks keep their shapes, in the system's own colour."
   ],
   "failures": [
     "Never shows a step as done before it is.",
@@ -40,7 +41,8 @@
   ],
   "api": {
     "css": [
-      ".pr-work"
+      ".pr-work",
+      ".pr-work-state"
     ],
     "angular": [
       "li[primalStep]"
@@ -84,7 +86,7 @@
       }
     ],
     "notes": [
-      "Without Angular, write data-state yourself, aria-current=\"step\" on the step that is now or waiting, and the state in a .pr-visually-hidden span before the words."
+      "Without Angular, write data-state yourself, aria-current=\"step\" on the step that is now or waiting, and the state before the words: in a .pr-work-state span for waiting, failed and skipped, in a .pr-visually-hidden one for the rest."
     ]
   },
   "usage": {

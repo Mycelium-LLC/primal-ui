@@ -6,13 +6,16 @@
   "layerWhy": "It does one whole job, letting a person decide a step an agent asks about, from the question to the record of the answer.",
   "promise": "Nothing happens until you answer, and you know what will happen before you do.",
   "expectation": "An agent has stopped here and waits for a person.",
-  "evidence": "The button is busy while the answer is sent; then the edge turns solid and the answer stays, with who gave it and when. An answer that wasn't sent says so, and the step stays open.",
+  "evidence": "The button is busy while the answer is sent; then the edge turns solid and the answer stays, with who gave it and when. When nothing comes back, it says that it couldn't confirm the answer, and the step stays open.",
   "behaviour": [
     "Payload: what will happen, in a verb and an object with its size.",
     "It always says whether the step can be undone: [undo] is required, and null means it can't.",
     "Declining asks what to do instead. Writing it is optional, and going back keeps what was typed.",
     "One answer at a time: while one is being sent, the other can't be pressed.",
-    "A decision from someone else, or the agent's own withdrawal, replaces the buttons where it stands."
+    "A decision from someone else, or the agent's own withdrawal, replaces the buttons where it stands.",
+    "An answer counts only for the step as it was shown. When request, version, agent, action or undo changes, an answer on its way is dropped, a decision given here is let go, and it asks again.",
+    "When the step changes under someone, it says so, and its buttons wait a second, so a press already on its way doesn't answer what nobody has read.",
+    "A decision without a readable time still shows, with \"time unknown\"."
   ],
   "context": "An agent about to send, spend, publish, delete or change something that matters to a person.",
   "relationships": [
@@ -24,29 +27,34 @@
     "Open",
     "Declining",
     "Sending",
-    "Not sent",
+    "Not confirmed",
+    "Changed",
     "Approved",
     "Declined",
     "Withdrawn"
   ],
   "accessibility": [
     "A group named by the step. The approving button is described by whether it can be undone.",
-    "Focus never starts on a button. After an answer it lands on the record; a decision made elsewhere is announced.",
+    "Focus never starts on a button. After an answer it lands on the record, and when the step changes, on what it asks now; a decision made elsewhere is announced.",
     "Escape in the reason goes back to both answers."
   ],
   "failures": [
     "Never approves by itself, by a timer or by closing.",
     "Never loses the reason when sending fails.",
-    "Never hides that a step can't be undone."
+    "Never hides that a step can't be undone.",
+    "Never shows a decision on a step it wasn't given to.",
+    "Never says an answer wasn't sent when nobody knows."
   ],
   "do": [
     "Name the size: \"Send 14 reminders\", not \"Send reminders?\".",
-    "Word the approving button as the action.",
-    "Make a new approval when the step changes, so nobody approves something they didn't read."
+    "Word the approving button as the action, in your app's code. Never take it from the agent: it could say the opposite of what the button does. Empty, or worded like Decline, it says \"Approve Step\".",
+    "Give each question a request of its own, the run's id and the step's together, and change version when what you put inside changes.",
+    "Send what approve hands you (the step as it was shown) to your server, and refuse an answer to an older wording. Decide each step once: a second answer gets the first decision back."
   ],
   "dont": [
     "Asking for every step: ask for what matters, and let the rest run.",
-    "An approve button that says \"OK\"."
+    "An approve button that says \"OK\".",
+    "A countdown in undo or version: each tick is a new question. Write \"Until 18:00\"."
   ],
   "api": {
     "css": [
@@ -87,12 +95,18 @@
         "options": [
           "PrimalDecision"
         ]
+      },
+      {
+        "call": "What approve and decline are handed",
+        "options": [
+          "PrimalAsked"
+        ]
       }
     ]
   },
   "usage": {
-    "import": "import { PRIMAL_CELLS, PrimalDecision } from '@mycelium-llc/primal-angular';",
-    "markup": "<primal-approval agent=\"Desk\" action=\"Send 14 overdue reminders\" [undo]=\"null\" approveLabel=\"Send Reminders\"\n  [approve]=\"approve\" [decline]=\"decline\" [(decision)]=\"decision\">\n  <dl class=\"pr-details\">\n    <dt>To</dt><dd>14 customers, each more than 30 days late</dd>\n    <dt>From</dt><dd>billing@example.com</dd>\n  </dl>\n</primal-approval>"
+    "import": "import { PRIMAL_CELLS, PrimalAsked, PrimalDecision } from '@mycelium-llc/primal-angular';",
+    "markup": "<primal-approval request=\"run-7/send\" agent=\"Desk\" action=\"Send 14 overdue reminders\" [undo]=\"null\" approveLabel=\"Send Reminders\"\n  [approve]=\"approve\" [decline]=\"decline\" [(decision)]=\"decision\">\n  <dl class=\"pr-details\">\n    <dt>To</dt><dd>14 customers, each more than 30 days late</dd>\n    <dt>From</dt><dd>billing@example.com</dd>\n  </dl>\n</primal-approval>"
   },
   "example": "/content/agent-work"
 }

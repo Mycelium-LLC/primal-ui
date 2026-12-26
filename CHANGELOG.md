@@ -7,7 +7,8 @@ Every release of Mycelium Primal, newest first. Each one's full plan is in [`.fo
 For products where an agent does the work and a person stays in charge.
 
 - **Approval** (`primal-approval`): an agent stops before a step and asks. It says what will happen, how big it is and whether it can be undone, which you have to state. The person approves, or declines and says what to do instead. The answer stays in the same place, with who gave it and when. The edge is dashed while the step waits and solid once it is settled.
-- **Work list** (`pr-work`, `primalStep`): what was done, what is happening now, what waits for a person, and what comes next. The line is solid as far as the work has come.
+- **An answer counts only for the step as it was shown.** Give each question its own `request`. When the step changes, or another takes its place, an answer on its way is dropped and the approval asks again. Your `approve` is handed what the person was looking at, so your server can refuse an answer to an older wording.
+- **Work list** (`pr-work`, `primalStep`): what was done, what is happening now, what waits for a person, and what comes next. The line is solid as far as the work has come, and waiting, failed and skipped are written out. The marks keep their shapes in high contrast mode.
 - **A whole page to copy**: one agent run at its own address, with the step that waits. It is on the Approval contract and in the packages' docs.
 - Both speak English and Hebrew. If you wrote a language of your own, its words need the new entries; the build names each one.
 - In the List and detail page to copy, focus on "All reports" stays when the report arrives. In Settings, "This wasn't saved" goes away when a later press does save.

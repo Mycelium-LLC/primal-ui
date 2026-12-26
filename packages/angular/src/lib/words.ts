@@ -54,6 +54,8 @@ export interface PrimalWords {
   readonly askedApproval: (agent: string) => string;
   readonly canUndo: (how: string) => string;
   readonly cannotUndo: string;
+  /** The approving button, when the app gives it no words of its own. */
+  readonly approve: string;
   readonly decline: string;
   /** The question a person may answer when they decline. */
   readonly declineReason: (agent: string) => string;
@@ -61,9 +63,17 @@ export interface PrimalWords {
   readonly approvedBy: (person: string, when: string) => string;
   readonly declinedBy: (person: string, when: string) => string;
   readonly withdrawn: (agent: string, when: string) => string;
+  /** In place of when, on a decision without a readable time. */
+  readonly timeUnknown: string;
+  /** The answer was sent, and nothing came back to say that it arrived. */
   readonly decisionFailed: string;
   readonly decisionFailedHelp: string;
-  /** Read before a step of work: "Done:". */
+  /** What an open step asks for has changed. */
+  readonly stepChanged: string;
+  readonly stepChangedHelp: string;
+  /** The same, when the person had already answered. */
+  readonly stepChangedAnswered: string;
+  /** Where a step of work stands: "Done". */
   readonly step: (state: PrimalStepState) => string;
 }
 
@@ -130,15 +140,20 @@ export const primalEnglish: PrimalLanguage = {
     askedApproval: (agent) => `${agent} asked for approval`,
     canUndo: (how) => `Can be undone: ${how}`,
     cannotUndo: "Can't be undone",
+    approve: 'Approve Step',
     decline: 'Decline Step',
     declineReason: (agent) => `What should ${agent} do instead?`,
     keepDeciding: 'Keep Deciding',
     approvedBy: (person, when) => `Approved by ${person}, ${when}`,
     declinedBy: (person, when) => `Declined by ${person}, ${when}`,
     withdrawn: (agent, when) => `Withdrawn by ${agent}, ${when}`,
-    decisionFailed: "Your answer wasn't sent",
-    decisionFailedHelp: 'The step is still waiting. Try again in a moment.',
-    step: (state) => ({ done: 'Done:', now: 'Now:', waiting: 'Waiting for a person:', next: 'Next:', failed: 'Failed:', skipped: 'Skipped:' })[state],
+    timeUnknown: 'time unknown',
+    decisionFailed: "We couldn't confirm your answer",
+    decisionFailedHelp: 'It may not have arrived. Try again in a moment, or reload the page to see where the step stands.',
+    stepChanged: 'This step has changed',
+    stepChangedHelp: 'Read it again before you decide.',
+    stepChangedAnswered: 'Your answer was to the step as it was before. Read it again, then decide.',
+    step: (state) => ({ done: 'Done', now: 'Now', waiting: 'Waiting for a person', next: 'Next', failed: 'Failed', skipped: 'Skipped' })[state],
   },
 };
 
@@ -194,14 +209,19 @@ export const primalHebrew: PrimalLanguage = {
     askedApproval: (agent) => `בקשת אישור מאת ${agent}`,
     canUndo: (how) => `אפשר לבטל: ${how}`,
     cannotUndo: 'אי אפשר לבטל',
+    approve: 'אישור הצעד',
     decline: 'דחיית הצעד',
     declineReason: () => 'מה כדאי לעשות במקום זה?',
     keepDeciding: 'חזרה להחלטה',
     approvedBy: (person, when) => `אושר על ידי ${person}, ${when}`,
     declinedBy: (person, when) => `נדחה על ידי ${person}, ${when}`,
     withdrawn: (agent, when) => `הבקשה נמשכה על ידי ${agent}, ${when}`,
-    decisionFailed: 'התשובה לא נשלחה',
-    decisionFailedHelp: 'הצעד עדיין ממתין. אפשר לנסות שוב בעוד רגע.',
-    step: (state) => ({ done: 'בוצע:', now: 'עכשיו:', waiting: 'ממתין לאישור:', next: 'בהמשך:', failed: 'נכשל:', skipped: 'דולג:' })[state],
+    timeUnknown: 'המועד לא ידוע',
+    decisionFailed: 'לא ברור אם התשובה התקבלה',
+    decisionFailedHelp: 'אפשר לנסות שוב בעוד רגע, או לטעון את הדף מחדש ולראות מה מצב הצעד.',
+    stepChanged: 'הצעד השתנה',
+    stepChangedHelp: 'כדאי לקרוא אותו שוב לפני שמחליטים.',
+    stepChangedAnswered: 'התשובה שלך ניתנה לצעד כפי שהיה קודם. כדאי לקרוא שוב, ואז להחליט.',
+    step: (state) => ({ done: 'בוצע', now: 'עכשיו', waiting: 'ממתין לתשובה', next: 'בהמשך', failed: 'נכשל', skipped: 'דולג' })[state],
   },
 };

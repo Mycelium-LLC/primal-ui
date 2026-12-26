@@ -15,7 +15,7 @@
   <li primalStep state="done">Wrote a reminder for each one</li>
   <li primalStep [state]="sending()">
     Send the reminders
-    <primal-approval agent="Desk" action="Send 14 reminders by email" [undo]="null" approveLabel="Send Reminders"
+    <primal-approval request="run-7/send" agent="Desk" action="Send 14 reminders by email" [undo]="null" approveLabel="Send Reminders"
       [approve]="approve" [decline]="decline" [(decision)]="decision">
       <dl class="pr-details">
         <dt>To</dt>
@@ -28,7 +28,7 @@
   <li primalStep [state]="decision()?.outcome === 'approved' ? 'now' : 'next'">Watch for payments for a week</li>
 </ol>
 <div class="pr-inline" data-gap="component">
-  <primal-field label="Make sending the answer fail"><input primalControl type="checkbox" [checked]="failing()" (change)="failing.set(!failing())" /></primal-field>
+  <primal-field label="Lose the answer on its way"><input primalControl type="checkbox" [checked]="failing()" (change)="failing.set(!failing())" /></primal-field>
   <button primalButton type="button" emphasis="quiet" [attr.aria-disabled]="decision() ? null : 'true'" (click)="decision.set(null)">Ask Again</button>
 </div>
 </div>
@@ -36,12 +36,12 @@
 <h2>What stays afterwards</h2>
 <p>The answer replaces the buttons, in the same place, with who gave it and when. An agent can also withdraw a step it no longer needs.</p>
 <div class="pr-stack">
-  <primal-approval agent="Desk" action="Publish the October report" undo="Unpublish it at any time" approveLabel="Publish Report" [approve]="approve" [decline]="decline" [decision]="declined" />
-  <primal-approval agent="Desk" action="Refund $40 to Noa Levi" [undo]="null" approveLabel="Refund $40" [approve]="approve" [decline]="decline" [decision]="withdrawn" />
+  <primal-approval request="run-5/publish" agent="Desk" action="Publish the October report" undo="Unpublish it at any time" approveLabel="Publish Report" [approve]="approve" [decline]="decline" [decision]="declined" />
+  <primal-approval request="run-6/refund" agent="Desk" action="Refund $40 to Noa Levi" [undo]="null" approveLabel="Refund $40" [approve]="approve" [decline]="decline" [decision]="withdrawn" />
 </div>
 
 <h2>Every state of a step</h2>
-<p>The line is solid as far as the work has come. The state is read before the words, so it never depends on the mark.</p>
+<p>The line is solid as far as the work has come. Waiting, failed and skipped are written out, and every state is read aloud before the words.</p>
 <ol class="pr-work" aria-label="Every state">
   <li primalStep state="done">Read 212 invoices</li>
   <li primalStep state="skipped">Leave out 3 that are disputed</li>
@@ -54,6 +54,6 @@
 <ul>
   <li><strong>Ask</strong> before sending, spending, publishing or deleting, or when the agent isn't sure.</li>
   <li><strong>Don't ask</strong> for what can be undone and costs little. People who are asked all the time stop reading.</li>
-  <li><strong>Ask again</strong> when the step changes after it was approved.</li>
+  <li><strong>Ask again</strong> when the step changes. The approval does it by itself: an answer counts only for the step as it was shown.</li>
 </ul>
 <p>The page to copy, with its data left to you, is on the <a routerLink="/contracts/catalog/approval">Approval contract</a>.</p>
