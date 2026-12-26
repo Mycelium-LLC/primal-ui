@@ -2145,7 +2145,7 @@
           "state": "done"
         },
         {
-          "text": "*Done 2026-12-26:* QA's no on e1c1639: an answer counts only for the step as it was shown, tied in the part itself and tested; and QA's six smaller notes, with the states written out in the work list.",
+          "text": "*Done 2026-12-26:* QA's no on e1c1639: and on 1598ceb: a question is decided once, in the words it was asked in, and every decision carries them; and QA's six smaller notes, with the states written out in the work list.",
           "state": "done"
         }
       ],

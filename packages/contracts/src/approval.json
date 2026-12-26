@@ -8,19 +8,21 @@
   "expectation": "An agent has stopped here and waits for a person.",
   "evidence": "The button is busy while the answer is sent; then the edge turns solid and the answer stays, with who gave it and when. When nothing comes back, it says that it couldn't confirm the answer, and the step stays open.",
   "behaviour": [
-    "Payload: what will happen, in a verb and an object with its size.",
+    "Payload: what will happen, in a verb and an object with its size, and the facts to judge it by.",
     "It always says whether the step can be undone: [undo] is required, and null means it can't.",
     "Declining asks what to do instead. Writing it is optional, and going back keeps what was typed.",
-    "One answer at a time: while one is being sent, the other can't be pressed.",
-    "A decision from someone else, or the agent's own withdrawal, replaces the buttons where it stands.",
-    "An answer counts only for the step as it was shown. When request, version, agent, action or undo changes, an answer on its way is dropped, a decision given here is let go, and it asks again.",
-    "When the step changes under someone, it says so, and its buttons wait a second, so a press already on its way doesn't answer what nobody has read.",
+    "One answer at a time: while one is being sent, the words stay as they were pressed and the other can't be pressed.",
+    "A question is decided once. Its record keeps the words it was given to, and nothing opens it again: not an undo time that ends, not new facts, not data that is behind.",
+    "Another request is another question. An answer to the last one stays with the last one, and the new question says so.",
+    "When the words change before an answer, it says so, and its buttons wait a second, so a press already on its way doesn't answer what nobody has read.",
+    "A decision counts only when it says which question it answers: its asked has this request. Any other reply is unknown, and said to be.",
+    "A decision from someone else, or the agent's own withdrawal, replaces the buttons where it stands. The app's decision goes before the one given here.",
     "A decision without a readable time still shows, with \"time unknown\"."
   ],
   "context": "An agent about to send, spend, publish, delete or change something that matters to a person.",
   "relationships": [
     "Stands in the waiting step of a work list, or alone at the top of what it is about.",
-    "Put a details list or a preview inside it: what the person needs to judge the step.",
+    "Put what the person judges in facts. Put what may move on afterwards inside it, such as how far the sending has come: it isn't part of the question.",
     "For a step the person starts themselves, use a confirmation."
   ],
   "states": [
@@ -42,19 +44,20 @@
     "Never approves by itself, by a timer or by closing.",
     "Never loses the reason when sending fails.",
     "Never hides that a step can't be undone.",
-    "Never shows a decision on a step it wasn't given to.",
+    "Never shows a decision on a question it wasn't given to, or in words it wasn't given to.",
+    "Never asks again for a question it knows is decided.",
     "Never says an answer wasn't sent when nobody knows."
   ],
   "do": [
     "Name the size: \"Send 14 reminders\", not \"Send reminders?\".",
     "Word the approving button as the action, in your app's code. Never take it from the agent: it could say the opposite of what the button does. Empty, or worded like Decline, it says \"Approve Step\".",
-    "Give each question a request of its own, the run's id and the step's together, and change version when what you put inside changes.",
-    "Send what approve hands you (the step as it was shown) to your server, and refuse an answer to an older wording. Decide each step once: a second answer gets the first decision back."
+    "Give each question a request of its own, never used for another. When the step comes to ask for something else, that is a new question.",
+    "On your server: keep each answer with its asked and hand both back; decide a question once, and hand the first decision back when asked again, with the asked it was given to; refuse an answer whose asked isn't what the question says now."
   ],
   "dont": [
     "Asking for every step: ask for what matters, and let the rest run.",
     "An approve button that says \"OK\".",
-    "A countdown in undo or version: each tick is a new question. Write \"Until 18:00\"."
+    "A countdown in undo: each tick changes the words under the person. Write \"Until 18:00\"."
   ],
   "api": {
     "css": [
@@ -91,7 +94,7 @@
     ],
     "services": [
       {
-        "call": "What approve and decline resolve with, and [(decision)]",
+        "call": "What approve and decline resolve with, and [decision]",
         "options": [
           "PrimalDecision"
         ]
@@ -101,12 +104,18 @@
         "options": [
           "PrimalAsked"
         ]
+      },
+      {
+        "call": "[facts]",
+        "options": [
+          "PrimalFact"
+        ]
       }
     ]
   },
   "usage": {
     "import": "import { PRIMAL_CELLS, PrimalAsked, PrimalDecision } from '@mycelium-llc/primal-angular';",
-    "markup": "<primal-approval request=\"run-7/send\" agent=\"Desk\" action=\"Send 14 overdue reminders\" [undo]=\"null\" approveLabel=\"Send Reminders\"\n  [approve]=\"approve\" [decline]=\"decline\" [(decision)]=\"decision\">\n  <dl class=\"pr-details\">\n    <dt>To</dt><dd>14 customers, each more than 30 days late</dd>\n    <dt>From</dt><dd>billing@example.com</dd>\n  </dl>\n</primal-approval>"
+    "markup": "<primal-approval request=\"run-7/send/1\" agent=\"Desk\" action=\"Send 14 overdue reminders\"\n  [facts]=\"[{ name: 'To', value: '14 customers' }, { name: 'From', value: 'billing@example.com' }]\"\n  [undo]=\"null\" approveLabel=\"Send Reminders\"\n  [approve]=\"approve\" [decline]=\"decline\" [(decision)]=\"decision\" />"
   },
   "example": "/content/agent-work"
 }

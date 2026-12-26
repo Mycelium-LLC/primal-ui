@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, input, linkedSignal, model, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, input, isDevMode, linkedSignal, output, signal, untracked } from '@angular/core';
 import { PrimalButton } from '../actions/button';
 import { PrimalAnnouncer } from '../behaviour/announcer';
 import { PrimalAvatar } from '../content/content';
@@ -8,7 +8,29 @@ import { PrimalField } from '../forms/field';
 import { PrimalPreferences } from '../preferences';
 import { primalEnglish } from '../words';
 
-/** How a step an agent asked about was settled, and by whom. */
+/** One thing the person needs to judge the step: "To", "14 customers". */
+export interface PrimalFact {
+  /** What it is: "To". */
+  readonly name: string;
+  /** What it says: "14 customers". */
+  readonly value: string;
+}
+
+/** The question as the person saw it when they answered. Your server keeps it with the answer. */
+export interface PrimalAsked {
+  /** Which question it was. */
+  readonly request: string;
+  /** Who asked. */
+  readonly agent: string;
+  /** What it said would happen. */
+  readonly action: string;
+  /** The facts it showed. */
+  readonly facts: readonly PrimalFact[];
+  /** What it said about undoing, or null for "Can't be undone". */
+  readonly undo: string | null;
+}
+
+/** How a step an agent asked about was settled, by whom, and what exactly they were asked. */
 export interface PrimalDecision {
   /** Withdrawn: the agent no longer needs the step, so nobody has to decide. */
   readonly outcome: 'approved' | 'declined' | 'withdrawn';
@@ -18,40 +40,35 @@ export interface PrimalDecision {
   readonly at: Date | string | number;
   /** What the person wrote when they declined. */
   readonly reason?: string;
-}
-
-/** What the person was looking at when they answered. Send it with the answer, so your server can refuse one given to an older wording. */
-export interface PrimalAsked {
-  /** Which question it was. */
-  readonly request: string;
-  /** The version of what stood inside it. */
-  readonly version: string;
-  /** Who asked. */
-  readonly agent: string;
-  /** What it said would happen. */
-  readonly action: string;
-  /** What it said about undoing, or null for "Can't be undone". */
-  readonly undo: string | null;
+  /** The question it answers, as your server kept it. The record shows these words, whatever the step says by now. */
+  readonly asked: PrimalAsked;
 }
 
 const OUTCOMES: readonly unknown[] = ['approved', 'declined', 'withdrawn'];
-/** How long the buttons wait after the step changes under someone, so a press already on its way doesn't answer it. */
+/** How long the buttons wait after the question changes under someone, so a press already on its way doesn't answer it. */
 const HOLD = 1000;
 /** A label by its letters and digits alone, so "Decline  step!" is still "Decline Step". */
 const plain = (label: string) => label.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+/** What is being decided, without who asks and how long it can be undone. */
+const matter = (asked: PrimalAsked) => JSON.stringify([asked.request, asked.action, (asked.facts ?? []).map((f) => [f.name, f.value])]);
 
 /**
  * A cell: an agent stops before a step and asks a person. It says what will happen, whether it can
  * be undone, and holds both answers; once settled, it stays as the record of who decided and when.
- * An answer counts only for the step as it was shown: change the step, and it asks again.
  * Its edge is dashed while the step is open and solid once it is settled.
  *
- *   <primal-approval request="run-7/send" agent="Desk" action="Send 14 overdue reminders" [undo]="null" approveLabel="Send Reminders"
- *     [approve]="approve" [decline]="decline" [(decision)]="decision">
- *     <dl class="pr-details"><dt>To</dt><dd>14 customers</dd></dl>
- *   </primal-approval>
+ *   <primal-approval request="run-7/send/1" agent="Desk" action="Send 14 overdue reminders"
+ *     [facts]="[{ name: 'To', value: '14 customers' }]" [undo]="null" approveLabel="Send Reminders"
+ *     [approve]="approve" [decline]="decline" [(decision)]="decision" />
  *
- * Put what the person needs to judge the step inside it.
+ * One rule holds it together: a question is decided once, in the words it was asked in.
+ *
+ *   open      The words are the inputs'. When they change, it says so, and the buttons wait a second.
+ *   sending   The words stay as they were pressed.
+ *   settled   The words are the decision's own. Nothing opens it again: not a new undo time, not new
+ *             facts, not data that is behind. The app's decision goes before the one given here.
+ *
+ * Only another request is another question. An answer to the last one stays with the last one.
  */
 @Component({
   selector: 'primal-approval',
@@ -63,8 +80,16 @@ const plain = (label: string) => label.toLowerCase().replace(/[^\p{L}\p{N}]/gu, 
     '[attr.data-outcome]': 'settled()?.outcome ?? null',
   },
   template: `
-    <p class="pr-approval-from"><span aria-hidden="true"><primal-avatar [name]="agent()" kind="agent" size="small" /></span> {{ settled() ? words().askedApproval(agent()) : words().asksApproval(agent()) }}</p>
-    <p class="pr-approval-action" tabindex="-1" [id]="actionId">{{ action() }}</p>
+    <p class="pr-approval-from"><span aria-hidden="true"><primal-avatar [name]="shown().agent" kind="agent" size="small" /></span> {{ settled() ? words().askedApproval(shown().agent) : words().asksApproval(shown().agent) }}</p>
+    <p class="pr-approval-action" tabindex="-1" [id]="actionId">{{ shown().action }}</p>
+    @if (shown().facts?.length) {
+      <dl class="pr-details">
+        @for (fact of shown().facts; track $index) {
+          <dt>{{ fact.name }}</dt>
+          <dd>{{ fact.value }}</dd>
+        }
+      </dl>
+    }
     <div class="pr-approval-details"><ng-content /></div>
 
     @if (settled(); as made) {
@@ -75,17 +100,17 @@ const plain = (label: string) => label.toLowerCase().replace(/[^\p{L}\p{N}]/gu, 
         }
       </div>
     } @else {
-      <p class="pr-status" [id]="undoId" [attr.data-state]="undo() ? 'positive' : 'warning'"><span>{{ undo() ? words().canUndo(undo()!) : words().cannotUndo }}</span></p>
+      <p class="pr-status" [id]="undoId" [attr.data-state]="shown().undo ? 'positive' : 'warning'"><span>{{ shown().undo ? words().canUndo(shown().undo!) : words().cannotUndo }}</span></p>
       @if (notice(); as said) {
-        <primal-alert tone="warning" [title]="words().stepChanged" [live]="true"><p>{{ said === 'answered' ? words().stepChangedAnswered : words().stepChangedHelp }}</p></primal-alert>
+        <primal-alert tone="warning" [title]="words().stepChanged" [live]="true"><p>{{ said }}</p></primal-alert>
       }
       @if (problem()) {
         <primal-alert tone="danger" [title]="words().decisionFailed" [live]="true"><p>{{ words().decisionFailedHelp }}</p></primal-alert>
       }
       <!-- Its own buttons for each question: one still busy with the last answer goes with it. -->
-      @for (question of [key()]; track question) {
+      @for (question of [request()]; track question) {
         @if (declining()) {
-          <primal-field [label]="words().declineReason(agent())">
+          <primal-field [label]="words().declineReason(shown().agent)">
             <textarea primalControl rows="2" [value]="reason()" (input)="reason.set($any($event.target).value)" (keydown.escape)="keepDeciding()"></textarea>
           </primal-field>
           <div class="pr-approval-actions">
@@ -110,14 +135,14 @@ export class PrimalApproval {
   private readonly injector = inject(Injector);
   private readonly announcer = inject(PrimalAnnouncer);
 
-  /** Which question this is, by an id that is never used for another: the run's and the step's together ("run-7/send"). */
+  /** This question's id, never used for another. When the step comes to ask for something else, give it a new one. */
   readonly request = input.required<string>();
-  /** Changes when what you put inside changes. The other inputs are watched already. */
-  readonly version = input('');
   /** The name of the agent that asks. */
   readonly agent = input.required<string>();
   /** What will happen, as a verb and an object with its size: "Send 14 overdue reminders". */
   readonly action = input.required<string>();
+  /** What the person needs to judge the step. They are part of the question, and the record keeps them. */
+  readonly facts = input<readonly PrimalFact[]>([]);
   /** How the step can be undone ("Until 18:00, from Sent"), or null when it can't be. It is always said. */
   readonly undo = input.required<string | null>();
   /**
@@ -127,42 +152,59 @@ export class PrimalApproval {
   readonly approveLabel = input<string>();
   /** The declining button. By default "Decline Step", in the chosen language. */
   readonly declineLabel = input<string>();
-  /** Lets the step go ahead, and hands back the decision as your server recorded it. Reject when you can't tell, and the step stays open. */
+  /** Lets the step go ahead, and hands back the decision as your server recorded it, with what was asked. Reject when you can't tell. */
   readonly approve = input.required<(asked: PrimalAsked) => Promise<PrimalDecision>>();
   /** Stops the step, with what the person wrote (empty when they wrote nothing), and hands back the decision. */
   readonly decline = input.required<(reason: string, asked: PrimalAsked) => Promise<PrimalDecision>>();
-  /** The decision, once there is one: from here, from someone else, or from an earlier visit. */
-  readonly decision = model<PrimalDecision | null>(null);
+  /** The decision your app has: from here, from someone else, or from an earlier visit. It always stands. */
+  readonly decision = input<PrimalDecision | null>(null);
+  /** A decision given here, for [(decision)]. */
+  readonly decisionChange = output<PrimalDecision>();
 
   private static next = 0;
+  /** While developing: which questions are on the page, to notice two with one id. */
+  private static readonly onPage = new Map<PrimalApproval, readonly [request: string, words: string]>();
   private readonly id = `pr-approval-${++PrimalApproval.next}`;
   protected readonly actionId = `${this.id}-action`;
   protected readonly undoId = `${this.id}-undo`;
 
-  private readonly asked = computed<PrimalAsked>(() => ({ request: this.request(), version: this.version(), agent: this.agent(), action: this.action(), undo: this.undo() }));
-  /** The question as it is shown. An answer belongs to one of these, and to no other. */
-  protected readonly key = computed(() => JSON.stringify(this.asked()));
+  /** The question as the inputs have it now. */
+  private readonly asks = computed<PrimalAsked>(() => ({ request: this.request(), agent: this.agent(), action: this.action(), facts: this.facts(), undo: this.undo() }));
 
-  // Each belongs to the question on screen, and is gone when it changes.
-  protected readonly declining = linkedSignal({ source: this.key, computation: () => false });
-  protected readonly reason = linkedSignal({ source: this.key, computation: () => '' });
-  protected readonly problem = linkedSignal({ source: this.key, computation: () => false });
-  /** The step changed while it was open here, perhaps with an answer on its way. */
-  protected readonly notice = signal<'changed' | 'answered' | null>(null);
-  protected readonly held = signal(false);
+  /** Decisions given here, and answers on their way, each kept under the question it belongs to. */
+  private readonly given = signal<Readonly<Record<string, PrimalDecision>>>({});
+  private readonly flights = signal<Readonly<Record<string, PrimalAsked | undefined>>>({});
+  protected readonly sending = computed(() => !!this.flights()[this.request()]);
 
-  /** The answer on its way, and the question it answers. */
-  private readonly flight = signal<{ readonly key: string } | null>(null);
-  /** One answer at a time: while one is on its way, the other waits. */
-  protected readonly sending = computed(() => this.flight()?.key === this.key());
-  /** The decision given here, and the question it was given to. */
-  private readonly given = signal<{ readonly key: string; readonly decision: PrimalDecision } | null>(null);
-  private readonly stale = computed(() => {
-    const given = this.given();
-    return !!given && given.decision === this.decision() && given.key !== this.key();
+  protected readonly settled = computed<PrimalDecision | null>(() => {
+    const app = this.decision();
+    // A decision to another question isn't one to this. The app may be a step behind.
+    if (app && (!app.asked || app.asked.request === this.request())) return app;
+    return this.given()[this.request()] ?? null;
   });
-  /** The decision to show: never one that was given here to another question. */
-  protected readonly settled = computed(() => (this.stale() ? null : (this.decision() ?? null)));
+  /** The words on screen: the decision's own, else those just pressed, else the inputs'. */
+  protected readonly shown = computed<PrimalAsked>(() => {
+    const settled = this.settled();
+    return settled ? (settled.asked ?? this.asks()) : (this.flights()[this.request()] ?? this.asks());
+  });
+
+  // What the person has begun belongs to the question, and stays behind with it.
+  protected readonly declining = linkedSignal({ source: this.request, computation: () => false });
+  protected readonly reason = linkedSignal({ source: this.request, computation: () => '' });
+  protected readonly problem = linkedSignal({ source: this.request, computation: () => false });
+
+  /** The question changed while it was open here; `from` is the one before, when it was another. */
+  private readonly change = signal<{ readonly from: string | null } | null>(null);
+  protected readonly notice = computed(() => {
+    const change = this.change();
+    if (!change) return null;
+    const words = this.words();
+    const given = change.from === null ? undefined : this.given()[change.from];
+    if (given) return words.earlierAnswer(given.asked.action, this.recordOf(given));
+    const sent = change.from === null ? undefined : this.flights()[change.from];
+    return sent ? words.earlierAnswer(sent.action, null) : words.stepChangedHelp;
+  });
+  protected readonly held = signal(false);
 
   protected readonly goAhead = computed(() => {
     const words = this.words();
@@ -172,16 +214,7 @@ export class PrimalApproval {
   });
 
   protected readonly mark = computed(() => ({ approved: 'positive', declined: 'stopped', withdrawn: 'neutral' })[this.settled()!.outcome]);
-  protected readonly record = computed(() => {
-    const d = this.settled()!;
-    const at = new Date(d.at ?? NaN);
-    const today = at.toDateString() === new Date().toDateString();
-    const when = Number.isNaN(at.getTime())
-      ? this.words().timeUnknown
-      : new Intl.DateTimeFormat(this.preferences.language().code, today ? { timeStyle: 'short' } : { dateStyle: 'medium', timeStyle: 'short' }).format(at);
-    if (d.outcome === 'withdrawn') return this.words().withdrawn(d.by, when);
-    return d.outcome === 'approved' ? this.words().approvedBy(d.by, when) : this.words().declinedBy(d.by, when);
-  });
+  protected readonly record = computed(() => this.recordOf(this.settled()!));
 
   private gone = false;
   private holding?: ReturnType<typeof setTimeout>;
@@ -191,75 +224,96 @@ export class PrimalApproval {
       this.gone = true;
       clearTimeout(this.holding);
     });
-    let last: { key: string; request: string; settled: PrimalDecision | null } | undefined;
+    let last: { asked: PrimalAsked; words: string; settled: boolean } | undefined;
     effect(() => {
-      const now = { key: this.key(), request: this.request(), settled: this.settled() };
+      const asked = this.shown();
+      const now = { asked, words: matter(asked) + asked.undo, settled: !!this.settled() };
       const before = last;
       last = now;
       if (!before) return;
       untracked(() => {
-        if (before.key !== now.key) this.changed(before, now);
-        else if (!before.settled && now.settled) this.arrived();
+        const another = before.asked.request !== now.asked.request;
+        if (now.settled) {
+          this.change.set(null);
+          if (!before.settled && !another) this.arrived();
+        } else if (before.words !== now.words) this.changed(another ? before.asked.request : null);
       });
     });
+    if (isDevMode()) {
+      effect((onCleanup) => {
+        const request = this.request();
+        const words = matter(this.asks());
+        const here = PrimalApproval.onPage;
+        if ([...here].some(([other, [r, w]]) => other !== this && r === request && w !== words)) console.warn(`primal-approval "${request}": two different questions here have this request. Give each its own.`);
+        here.set(this, [request, words]);
+        onCleanup(() => here.delete(this));
+      });
+      effect(() => {
+        const settled = this.settled();
+        if (settled && !settled.asked) console.warn(`primal-approval "${this.request()}": its decision has no \`asked\`, so the record can't show what was decided. Keep \`asked\` with each answer.`);
+        else if (settled && !this.decision() && matter(settled.asked) !== matter(this.asks())) console.warn(`primal-approval "${this.request()}": the step asks for something else since it was decided. Give the new question a new request.`);
+      });
+    }
   }
 
-  private changed(before: { key: string; request: string }, now: { request: string; settled: PrimalDecision | null }): void {
-    const answered = this.flight()?.key === before.key || this.given()?.key === before.key;
-    if (this.stale()) this.decision.set(null);
-    this.given.set(null);
-    this.notice.set(null);
-    if (now.settled) return;
+  private recordOf(d: PrimalDecision): string {
+    const at = new Date(d.at ?? NaN);
+    const today = at.toDateString() === new Date().toDateString();
+    const when = Number.isNaN(at.getTime())
+      ? this.words().timeUnknown
+      : new Intl.DateTimeFormat(this.preferences.language().code, today ? { timeStyle: 'short' } : { dateStyle: 'medium', timeStyle: 'short' }).format(at);
+    if (d.outcome === 'withdrawn') return this.words().withdrawn(d.by, when);
+    return d.outcome === 'approved' ? this.words().approvedBy(d.by, when) : this.words().declinedBy(d.by, when);
+  }
+
+  private changed(from: string | null): void {
+    this.change.set({ from });
     // The buttons now belong to something nobody has read yet.
     this.held.set(true);
     clearTimeout(this.holding);
     this.holding = setTimeout(() => this.held.set(false), HOLD);
-    if (before.request === now.request) this.notice.set(answered ? 'answered' : 'changed');
-    if (this.host.contains(document.activeElement)) this.focus('.pr-approval-action');
+    // Someone writing keeps their place and hears it; someone on a button is taken to the new words.
+    const active = document.activeElement;
+    if (active && this.host.contains(active) && (from !== null || active.tagName === 'BUTTON')) this.focus('.pr-approval-action');
   }
 
   private arrived(): void {
-    // Should it be asked again, it starts afresh.
-    this.declining.set(false);
-    this.reason.set('');
-    this.problem.set(false);
-    this.notice.set(null);
     // The buttons are about to go: whoever stood on one lands on the record. Anyone else hears it.
     if (this.host.contains(document.activeElement)) this.focus('.pr-approval-record');
-    else this.announcer.announce(`${this.action()}. ${this.record()}`);
+    else this.announcer.announce(`${this.shown().action}. ${this.record()}`);
   }
 
   protected readonly sendApprove = () => this.send((asked) => this.approve()(asked));
   protected readonly sendDecline = () => this.send((asked) => this.decline()(this.reason().trim(), asked));
 
   private async send(answer: (asked: PrimalAsked) => Promise<PrimalDecision>): Promise<void> {
-    const flight = { key: this.key() };
+    const asked = this.asks();
+    const { request } = asked;
+    if (this.flights()[request]) return;
     this.problem.set(false);
-    this.notice.set(null);
-    this.flight.set(flight);
-    let made: PrimalDecision | undefined;
+    this.change.set(null);
+    this.flights.update((all) => ({ ...all, [request]: asked }));
+    let made: PrimalDecision | null = null;
     try {
-      made = await answer(this.asked());
+      made = await answer(asked);
     } catch {
       // Not confirmed: said below.
     }
     if (this.gone) return;
-    if (this.flight() === flight) this.flight.set(null);
-    // The question has changed since: this answer isn't one to what is shown now.
-    if (flight.key !== this.key()) return;
-    // Someone else's decision may have arrived meanwhile: the first one stands.
-    if (this.settled()) return;
-    if (!made || !OUTCOMES.includes(made.outcome)) {
-      this.problem.set(true);
-      return;
-    }
-    this.given.set({ key: flight.key, decision: made });
-    this.decision.set(made);
+    // Only a decision that says it answers this question counts. Anything else is unknown, and said to be.
+    const counts = !!made && OUTCOMES.includes(made.outcome) && made.asked?.request === request && typeof made.asked.action === 'string';
+    if (made && !counts && isDevMode()) console.error(`primal-approval "${request}": the answer came back without an outcome, or without \`asked\` for this request, so it can't be shown as decided.`);
+    const open = this.request() === request && !this.settled();
+    if (counts) this.given.update((all) => ({ ...all, [request]: made! }));
+    this.flights.update((all) => ({ ...all, [request]: undefined }));
+    if (!open) return;
+    if (counts) this.decisionChange.emit(made!);
+    else this.problem.set(true);
   }
 
   protected startDeclining(): void {
     this.problem.set(false);
-    this.notice.set(null);
+    this.change.set(null);
     this.declining.set(true);
     this.focus('textarea');
   }

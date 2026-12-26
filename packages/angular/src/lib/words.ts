@@ -71,8 +71,8 @@ export interface PrimalWords {
   /** What an open step asks for has changed. */
   readonly stepChanged: string;
   readonly stepChangedHelp: string;
-  /** The same, when the person had already answered. */
-  readonly stepChangedAnswered: string;
+  /** In a question that took the place of one just answered: what that answer was to, and how it was recorded (null while it is on its way). */
+  readonly earlierAnswer: (action: string, record: string | null) => string;
   /** Where a step of work stands: "Done". */
   readonly step: (state: PrimalStepState) => string;
 }
@@ -150,9 +150,9 @@ export const primalEnglish: PrimalLanguage = {
     timeUnknown: 'time unknown',
     decisionFailed: "We couldn't confirm your answer",
     decisionFailedHelp: 'It may not have arrived. Try again in a moment, or reload the page to see where the step stands.',
-    stepChanged: 'This step has changed',
+    stepChanged: 'The question has changed',
     stepChangedHelp: 'Read it again before you decide.',
-    stepChangedAnswered: 'Your answer was to the step as it was before. Read it again, then decide.',
+    earlierAnswer: (action, record) => `Your last answer was to “${action}”${record ? `: ${record}` : ', and is still on its way'}. This is a new question.`,
     step: (state) => ({ done: 'Done', now: 'Now', waiting: 'Waiting for a person', next: 'Next', failed: 'Failed', skipped: 'Skipped' })[state],
   },
 };
@@ -219,9 +219,9 @@ export const primalHebrew: PrimalLanguage = {
     timeUnknown: 'המועד לא ידוע',
     decisionFailed: 'לא ברור אם התשובה התקבלה',
     decisionFailedHelp: 'אפשר לנסות שוב בעוד רגע, או לטעון את הדף מחדש ולראות מה מצב הצעד.',
-    stepChanged: 'הצעד השתנה',
-    stepChangedHelp: 'כדאי לקרוא אותו שוב לפני שמחליטים.',
-    stepChangedAnswered: 'התשובה שלך ניתנה לצעד כפי שהיה קודם. כדאי לקרוא שוב, ואז להחליט.',
+    stepChanged: 'השאלה השתנתה',
+    stepChangedHelp: 'כדאי לקרוא אותה שוב לפני שמחליטים.',
+    earlierAnswer: (action, record) => `התשובה הקודמת שלך הייתה ל„${action}”${record ? `: ${record}` : ', והיא עדיין בדרך'}. זאת שאלה חדשה.`,
     step: (state) => ({ done: 'בוצע', now: 'עכשיו', waiting: 'ממתין לתשובה', next: 'בהמשך', failed: 'נכשל', skipped: 'דולג' })[state],
   },
 };

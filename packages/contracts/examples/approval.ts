@@ -2,8 +2,8 @@
 // message opens it, before or after it was decided:
 //   { path: 'runs/:id', component: RunPage },   // the router needs withComponentInputBinding()
 // And your own data: { provide: Runs, useClass: YourRuns }
-import { Component, Signal, computed, inject, input, linkedSignal } from '@angular/core';
-import { PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PrimalAsked, PrimalDecision, PrimalStepState } from '@mycelium-llc/primal-angular';
+import { Component, Signal, computed, inject, input, signal } from '@angular/core';
+import { PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PrimalAsked, PrimalDecision, PrimalFact, PrimalStepState } from '@mycelium-llc/primal-angular';
 
 export interface RunStep {
   readonly id: string;
@@ -11,12 +11,14 @@ export interface RunStep {
   readonly words: string;
   /** Only on a step that asks a person. It stays after the answer, as the record. */
   readonly ask?: {
+    /** The question's own id. When the step comes to ask for something else, it is a new question with a new id. */
+    readonly id: string;
     /** What kind of step it is. The page words the approving button by it, so the agent can't. */
     readonly kind: string;
     readonly action: string;
+    readonly facts: readonly PrimalFact[];
     /** How it can be undone, or null when it can't. */
     readonly undo: string | null;
-    readonly facts: readonly { readonly name: string; readonly value: string }[];
     readonly decision: PrimalDecision | null;
   };
 }
@@ -35,44 +37,42 @@ const APPROVE: Readonly<Record<string, string>> = {
 };
 
 /**
- * What the page needs from your app. Your server checks who may decide, and lets a step be decided once:
- * asked again, it hands back the first decision. `asked` is what the person was looking at. Refuse the
- * answer when the step no longer reads that way.
+ * What the page needs from your app. On your server:
+ * - Check who may decide.
+ * - Keep each answer with its `asked`, and hand both back, here and in the run's data.
+ * - Decide a question once. Asked again, hand back the first decision, with the `asked` it was given to.
+ * - Refuse an answer whose `asked` isn't what the question says now.
  */
 export abstract class Runs {
   /** Undefined until the first answer arrives, null when there is no such run. Keep it current: steps move while the page is open. */
   abstract run(id: string): Signal<Run | null | undefined>;
   /** Each resolves with the decision your server recorded, and rejects when it wasn't recorded or you can't tell. */
-  abstract approve(run: string, step: string, asked: PrimalAsked): Promise<PrimalDecision>;
-  abstract decline(run: string, step: string, reason: string, asked: PrimalAsked): Promise<PrimalDecision>;
+  abstract approve(asked: PrimalAsked): Promise<PrimalDecision>;
+  abstract decline(reason: string, asked: PrimalAsked): Promise<PrimalDecision>;
 }
 
 @Component({
   selector: 'app-run',
   imports: [PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FEEDBACK],
   template: `
-    @if (run(); as r) {
-      <h1>{{ r.goal }}</h1>
-      <p>{{ status() }}</p>
-      <ol class="pr-work">
-        @for (step of r.steps; track step.id) {
-          <li primalStep [state]="step.state">
-            {{ step.words }}
-            @if (step.ask; as ask) {
-              <primal-approval [request]="r.id + '/' + step.id" [version]="version(ask.facts)" [agent]="r.agent" [action]="ask.action"
-                [undo]="ask.undo" [approveLabel]="labels[ask.kind]" [decision]="ask.decision" (decisionChange)="answered.set($event)"
-                [approve]="approve(r.id, step.id)" [decline]="decline(r.id, step.id)">
-                <dl class="pr-details">
-                  @for (fact of ask.facts; track fact.name) {
-                    <dt>{{ fact.name }}</dt>
-                    <dd>{{ fact.value }}</dd>
-                  }
-                </dl>
-              </primal-approval>
-            }
-          </li>
-        }
-      </ol>
+    @if (run(); as current) {
+      <!-- Another run is another page: nothing of the last one stays on it. -->
+      @for (r of [current]; track r.id) {
+        <h1>{{ r.goal }}</h1>
+        <p>{{ status() }}</p>
+        <ol class="pr-work">
+          @for (step of r.steps; track step.id) {
+            <li primalStep [state]="step.state">
+              {{ step.words }}
+              @if (step.ask; as ask) {
+                <primal-approval [request]="ask.id" [agent]="r.agent" [action]="ask.action" [facts]="ask.facts" [undo]="ask.undo"
+                  [approveLabel]="labels[ask.kind]" [decision]="ask.decision" (decisionChange)="answered.set($event.asked.request)"
+                  [approve]="approve" [decline]="decline" />
+              }
+            </li>
+          }
+        </ol>
+      }
     } @else if (run() === null) {
       <primal-empty title="This run isn't here" reason="It may have been deleted, or the link has a typo." />
     } @else {
@@ -91,28 +91,18 @@ export class RunPage {
   protected readonly run = computed(() => this.source()());
 
   protected readonly labels = APPROVE;
-  /** The answer given here, until your data has it. Another run starts without one. */
-  protected readonly answered = linkedSignal<string, PrimalDecision | null>({ source: this.id, computation: () => null });
+  /** The question answered here last, until your data has the answer. */
+  protected readonly answered = signal<string | null>(null);
 
   protected readonly status = computed(() => {
     const { agent, steps } = this.run()!;
     const open = steps.find((step) => step.state === 'waiting' && !step.ask?.decision);
-    if (open) return this.answered() ? `${agent} has the answer.` : `${agent} is waiting for an answer.`;
+    if (open) return open.ask && open.ask.id === this.answered() ? `${agent} has the answer.` : `${agent} is waiting for an answer.`;
     if (steps.some((step) => step.state === 'now')) return `${agent} is working on this.`;
     if (steps.some((step) => step.state === 'failed')) return `${agent} stopped: a step failed.`;
     return steps.every((step) => step.state === 'done' || step.state === 'skipped') ? `${agent} has finished.` : `${agent} isn't working on this right now.`;
   });
 
-  /** Changes with the facts, so an answer given to the old ones doesn't count for the new. */
-  protected version(facts: readonly { readonly name: string; readonly value: string }[]) {
-    return JSON.stringify(facts);
-  }
-
-  protected approve(run: string, step: string) {
-    return (asked: PrimalAsked) => this.runs.approve(run, step, asked);
-  }
-
-  protected decline(run: string, step: string) {
-    return (reason: string, asked: PrimalAsked) => this.runs.decline(run, step, reason, asked);
-  }
+  protected readonly approve = (asked: PrimalAsked) => this.runs.approve(asked);
+  protected readonly decline = (reason: string, asked: PrimalAsked) => this.runs.decline(reason, asked);
 }

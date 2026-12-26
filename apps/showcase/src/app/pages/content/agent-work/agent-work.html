@@ -15,21 +15,14 @@
   <li primalStep state="done">Wrote a reminder for each one</li>
   <li primalStep [state]="sending()">
     Send the reminders
-    <primal-approval request="run-7/send" agent="Desk" action="Send 14 reminders by email" [undo]="null" approveLabel="Send Reminders"
-      [approve]="approve" [decline]="decline" [(decision)]="decision">
-      <dl class="pr-details">
-        <dt>To</dt>
-        <dd>14 customers, each more than 30 days late</dd>
-        <dt>From</dt>
-        <dd>billing&#64;example.com</dd>
-      </dl>
-    </primal-approval>
+    <primal-approval [request]="request()" agent="Desk" action="Send 14 reminders by email" [facts]="facts" [undo]="null" approveLabel="Send Reminders"
+      [approve]="approve" [decline]="decline" [(decision)]="decision" />
   </li>
   <li primalStep [state]="decision()?.outcome === 'approved' ? 'now' : 'next'">Watch for payments for a week</li>
 </ol>
 <div class="pr-inline" data-gap="component">
   <primal-field label="Lose the answer on its way"><input primalControl type="checkbox" [checked]="failing()" (change)="failing.set(!failing())" /></primal-field>
-  <button primalButton type="button" emphasis="quiet" [attr.aria-disabled]="decision() ? null : 'true'" (click)="decision.set(null)">Ask Again</button>
+  <button primalButton type="button" emphasis="quiet" [attr.aria-disabled]="decision() ? null : 'true'" (click)="askAgain()">Ask Again</button>
 </div>
 </div>
 
@@ -54,6 +47,6 @@
 <ul>
   <li><strong>Ask</strong> before sending, spending, publishing or deleting, or when the agent isn't sure.</li>
   <li><strong>Don't ask</strong> for what can be undone and costs little. People who are asked all the time stop reading.</li>
-  <li><strong>Ask again</strong> when the step changes. The approval does it by itself: an answer counts only for the step as it was shown.</li>
+  <li><strong>Ask again</strong> when the step changes. That is a new question, with a <code>request</code> of its own. The old record keeps the words it was given to.</li>
 </ul>
 <p>The page to copy, with its data left to you, is on the <a routerLink="/contracts/catalog/approval">Approval contract</a>.</p>
