@@ -1,0 +1,97 @@
+{
+  "$schema": "../schema.json",
+  "id": "work-list",
+  "name": "Work list",
+  "layer": "primitive",
+  "layerWhy": "It shows how far a piece of work has come; it does no job itself.",
+  "promise": "What was done, what is happening, and what comes next, in order.",
+  "expectation": "Someone, or an agent, is working through this.",
+  "evidence": "The line is solid as far as the work has come and dashed from there; each mark has its own shape.",
+  "behaviour": [
+    "At most one step is happening now or waiting.",
+    "A step keeps its place when its state changes."
+  ],
+  "context": "An agent's run, an import, an order on its way.",
+  "relationships": [
+    "An approval stands inside the step that waits for it.",
+    "For a form broken into steps, use the multi-step form's steps."
+  ],
+  "states": [
+    "Done",
+    "Now",
+    "Waiting",
+    "Next",
+    "Failed",
+    "Skipped"
+  ],
+  "accessibility": [
+    "An ordered list; each step's state is read before its words, and waiting, failed and skipped are written out too. The step happening now or waiting is marked aria-current.",
+    "The whole list isn't a live region: announce only what the person must hear.",
+    "In high contrast mode the marks keep their shapes, in the system's own colour."
+  ],
+  "failures": [
+    "Never shows a step as done before it is.",
+    "Never tells the state by colour alone."
+  ],
+  "do": [
+    "Say what was found or made: \"Found 14 overdue invoices\"."
+  ],
+  "dont": [
+    "Every small action the agent took: keep what a person would want to know."
+  ],
+  "api": {
+    "css": [
+      ".pr-work",
+      ".pr-work-state"
+    ],
+    "angular": [
+      "li[primalStep]"
+    ],
+    "attributes": [
+      {
+        "name": "data-state",
+        "on": ".pr-work > li",
+        "value": "done",
+        "means": "Finished: a full mark, and the line after it is solid."
+      },
+      {
+        "name": "data-state",
+        "on": ".pr-work > li",
+        "value": "now",
+        "means": "Happening now: a half-filled mark and strong words."
+      },
+      {
+        "name": "data-state",
+        "on": ".pr-work > li",
+        "value": "waiting",
+        "means": "Waits for a person: a dashed mark. Put the approval inside it."
+      },
+      {
+        "name": "data-state",
+        "on": ".pr-work > li",
+        "value": "next",
+        "means": "Still to come: an empty mark and quiet words."
+      },
+      {
+        "name": "data-state",
+        "on": ".pr-work > li",
+        "value": "failed",
+        "means": "Didn't work: a red square."
+      },
+      {
+        "name": "data-state",
+        "on": ".pr-work > li",
+        "value": "skipped",
+        "means": "Left out on purpose: an empty square and quiet words."
+      }
+    ],
+    "notes": [
+      "Without Angular, write data-state yourself, aria-current=\"step\" on the step that is now or waiting, and the state before the words: in a .pr-work-state span for waiting, failed and skipped, in a .pr-visually-hidden one for the rest."
+    ]
+  },
+  "usage": {
+    "import": "import { PRIMAL_CONTENT } from '@mycelium-llc/primal-angular';",
+    "markup": "<ol class=\"pr-work\">\n  <li primalStep state=\"done\">Found 14 overdue invoices</li>\n  <li primalStep state=\"now\">Writing the reminders</li>\n  <li primalStep state=\"next\">Send them</li>\n</ol>"
+  },
+  "example": "/content/agent-work"
+}

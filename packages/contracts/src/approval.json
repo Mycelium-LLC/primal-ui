@@ -1,0 +1,121 @@
+{
+  "$schema": "../schema.json",
+  "id": "approval",
+  "name": "Approval",
+  "layer": "cell",
+  "layerWhy": "It does one whole job, letting a person decide a step an agent asks about, from the question to the record of the answer.",
+  "promise": "Nothing happens until you answer, and you know what will happen before you do.",
+  "expectation": "An agent has stopped here and waits for a person.",
+  "evidence": "The button is busy while the answer is sent; then the edge turns solid and the answer stays, with who gave it and when. When nothing comes back, it says that it couldn't confirm the answer, and the step stays open.",
+  "behaviour": [
+    "Payload: what will happen, in a verb and an object with its size, and the facts to judge it by.",
+    "It always says whether the step can be undone: [undo] is required, and null means it can't.",
+    "Declining asks what to do instead. Writing it is optional, and going back keeps what was typed.",
+    "One answer at a time: while one is being sent, the words stay as they were pressed and the other can't be pressed.",
+    "A question is decided once. Its record keeps the words it was given to, and nothing opens it again: not an undo time that ends, not new facts, not data that is behind.",
+    "Another request is another question. An answer to the last one stays with the last one, and the new question says so.",
+    "When the words change before an answer, it says so, and its buttons wait a second, so a press already on its way doesn't answer what nobody has read.",
+    "A decision counts only when it says which question it answers: its asked has this request. Any other reply is unknown, and said to be.",
+    "A decision from someone else, or the agent's own withdrawal, replaces the buttons where it stands. The app's decision goes before the one given here.",
+    "A decision without a readable time still shows, with \"time unknown\"."
+  ],
+  "context": "An agent about to send, spend, publish, delete or change something that matters to a person.",
+  "relationships": [
+    "Stands in the waiting step of a work list, or alone at the top of what it is about.",
+    "Put what the person judges in facts. Put what may move on afterwards inside it, such as how far the sending has come: it isn't part of the question.",
+    "For a step the person starts themselves, use a confirmation."
+  ],
+  "states": [
+    "Open",
+    "Declining",
+    "Sending",
+    "Not confirmed",
+    "Changed",
+    "Approved",
+    "Declined",
+    "Withdrawn"
+  ],
+  "accessibility": [
+    "A group named by the step. The approving button is described by whether it can be undone.",
+    "Focus never starts on a button. After an answer it lands on the record, and when the step changes, on what it asks now; a decision made elsewhere is announced.",
+    "Escape in the reason goes back to both answers."
+  ],
+  "failures": [
+    "Never approves by itself, by a timer or by closing.",
+    "Never loses the reason when sending fails.",
+    "Never hides that a step can't be undone.",
+    "Never shows a decision on a question it wasn't given to, or in words it wasn't given to.",
+    "Never asks again for a question it knows is decided.",
+    "Never says an answer wasn't sent when nobody knows."
+  ],
+  "do": [
+    "Name the size: \"Send 14 reminders\", not \"Send reminders?\".",
+    "Word the approving button as the action, in your app's code. Never take it from the agent: it could say the opposite of what the button does. Empty, or worded like Decline, it says \"Approve Step\".",
+    "Give each question a request of its own, never used for another. When the step comes to ask for something else, that is a new question.",
+    "On your server: keep each answer with its asked and hand both back; decide a question once, and hand the first decision back when asked again, with the asked it was given to; refuse an answer whose asked isn't what the question says now."
+  ],
+  "dont": [
+    "Asking for every step: ask for what matters, and let the rest run.",
+    "An approve button that says \"OK\".",
+    "A countdown in undo: each tick changes the words under the person. Write \"Until 18:00\"."
+  ],
+  "api": {
+    "css": [
+      ".pr-approval",
+      ".pr-approval-from",
+      ".pr-approval-action",
+      ".pr-approval-details",
+      ".pr-approval-actions",
+      ".pr-approval-record",
+      ".pr-approval-reason"
+    ],
+    "attributes": [
+      {
+        "name": "data-outcome",
+        "on": ".pr-approval",
+        "value": "approved",
+        "means": "Approved: the edge is solid. Without data-outcome the step is open and the edge is dashed."
+      },
+      {
+        "name": "data-outcome",
+        "on": ".pr-approval",
+        "value": "declined",
+        "means": "Declined: the edge is solid."
+      },
+      {
+        "name": "data-outcome",
+        "on": ".pr-approval",
+        "value": "withdrawn",
+        "means": "Withdrawn by the agent: the edge is solid."
+      }
+    ],
+    "angular": [
+      "primal-approval"
+    ],
+    "services": [
+      {
+        "call": "What approve and decline resolve with, and [decision]",
+        "options": [
+          "PrimalDecision"
+        ]
+      },
+      {
+        "call": "What approve and decline are handed",
+        "options": [
+          "PrimalAsked"
+        ]
+      },
+      {
+        "call": "[facts]",
+        "options": [
+          "PrimalFact"
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "import": "import { PRIMAL_CELLS, PrimalAsked, PrimalDecision } from '@mycelium-llc/primal-angular';",
+    "markup": "<primal-approval request=\"run-7/send/1\" agent=\"Desk\" action=\"Send 14 overdue reminders\"\n  [facts]=\"[{ name: 'To', value: '14 customers' }, { name: 'From', value: 'billing@example.com' }]\"\n  [undo]=\"null\" approveLabel=\"Send Reminders\"\n  [approve]=\"approve\" [decline]=\"decline\" [(decision)]=\"decision\" />"
+  },
+  "example": "/content/agent-work"
+}

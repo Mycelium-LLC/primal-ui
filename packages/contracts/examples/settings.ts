@@ -143,6 +143,7 @@ export class SettingsPage {
     this.unsaved.set(null);
     try {
       await this.store.saveNotice(notice, toggle.checked);
+      if (this.unsaved() === notice) this.unsaved.set(null);
     } catch {
       // Back to what is saved, however many times it was pressed meanwhile.
       toggle.checked = this.store.notices()[notice];

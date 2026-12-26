@@ -58,7 +58,7 @@
       "input[primalControl], select[primalControl], textarea[primalControl]"
     ],
     "notes": [
-      "An answer made only of spaces counts as an answer to the browser. Add pattern=\".*\\S.*\" to a required text field that must hold words, and Primal asks for it again as if it were empty."
+      "An answer made only of spaces counts as an answer to the browser. Add pattern=\".*\\S.*\" to a required text field that must hold words, and Primal asks for it again as if it were empty. Browsers ignore pattern on a textarea: there, check the text yourself and pass the message in [primalControl]."
     ]
   },
   "usage": {

@@ -1,3 +1,4 @@
+import type { PrimalStepState } from './content/work';
 import { primalEnglishMessages, primalHebrewMessages, PrimalMessages } from './forms/message-words';
 
 /** Every word a part says on its own, seen or read aloud. The words you give a part's input win over these. */
@@ -47,6 +48,33 @@ export interface PrimalWords {
   readonly chooseFromList: string;
   readonly sorted: (column: string, direction: 'ascending' | 'descending') => string;
   readonly originalOrder: string;
+  /** Over a step an agent asks about: "Desk asks for your approval". */
+  readonly asksApproval: (agent: string) => string;
+  /** The same, once it is settled. */
+  readonly askedApproval: (agent: string) => string;
+  readonly canUndo: (how: string) => string;
+  readonly cannotUndo: string;
+  /** The approving button, when the app gives it no words of its own. */
+  readonly approve: string;
+  readonly decline: string;
+  /** The question a person may answer when they decline. */
+  readonly declineReason: (agent: string) => string;
+  readonly keepDeciding: string;
+  readonly approvedBy: (person: string, when: string) => string;
+  readonly declinedBy: (person: string, when: string) => string;
+  readonly withdrawn: (agent: string, when: string) => string;
+  /** In place of when, on a decision without a readable time. */
+  readonly timeUnknown: string;
+  /** The answer was sent, and nothing came back to say that it arrived. */
+  readonly decisionFailed: string;
+  readonly decisionFailedHelp: string;
+  /** What an open step asks for has changed. */
+  readonly stepChanged: string;
+  readonly stepChangedHelp: string;
+  /** In a question that took the place of one just answered: what that answer was to, and how it was recorded (null while it is on its way). */
+  readonly earlierAnswer: (action: string, record: string | null) => string;
+  /** Where a step of work stands: "Done". */
+  readonly step: (state: PrimalStepState) => string;
 }
 
 /** A language Primal's parts can speak: set it with PrimalPreferences.speak(). */
@@ -108,6 +136,24 @@ export const primalEnglish: PrimalLanguage = {
     chooseFromList: 'Choose one of the options in the list.',
     sorted: (column, direction) => `Sorted by ${column}, ${direction}.`,
     originalOrder: 'Back to the original order.',
+    asksApproval: (agent) => `${agent} asks for your approval`,
+    askedApproval: (agent) => `${agent} asked for approval`,
+    canUndo: (how) => `Can be undone: ${how}`,
+    cannotUndo: "Can't be undone",
+    approve: 'Approve Step',
+    decline: 'Decline Step',
+    declineReason: (agent) => `What should ${agent} do instead?`,
+    keepDeciding: 'Keep Deciding',
+    approvedBy: (person, when) => `Approved by ${person}, ${when}`,
+    declinedBy: (person, when) => `Declined by ${person}, ${when}`,
+    withdrawn: (agent, when) => `Withdrawn by ${agent}, ${when}`,
+    timeUnknown: 'time unknown',
+    decisionFailed: "We couldn't confirm your answer",
+    decisionFailedHelp: 'It may not have arrived. Try again in a moment, or reload the page to see where the step stands.',
+    stepChanged: 'The question has changed',
+    stepChangedHelp: 'Read it again before you decide.',
+    earlierAnswer: (action, record) => `Your last answer was to “${action}”${record ? `: ${record}` : ', and is still on its way'}. This is a new question.`,
+    step: (state) => ({ done: 'Done', now: 'Now', waiting: 'Waiting for a person', next: 'Next', failed: 'Failed', skipped: 'Skipped' })[state],
   },
 };
 
@@ -159,5 +205,23 @@ export const primalHebrew: PrimalLanguage = {
     chooseFromList: 'יש לבחור אחת מהאפשרויות ברשימה.',
     sorted: (column, direction) => `ממוין לפי ${column}, ${direction === 'ascending' ? 'בסדר עולה' : 'בסדר יורד'}.`,
     originalOrder: 'חזרה לסדר המקורי.',
+    asksApproval: (agent) => `בקשת אישור מאת ${agent}`,
+    askedApproval: (agent) => `בקשת אישור מאת ${agent}`,
+    canUndo: (how) => `אפשר לבטל: ${how}`,
+    cannotUndo: 'אי אפשר לבטל',
+    approve: 'אישור הצעד',
+    decline: 'דחיית הצעד',
+    declineReason: () => 'מה כדאי לעשות במקום זה?',
+    keepDeciding: 'חזרה להחלטה',
+    approvedBy: (person, when) => `אושר על ידי ${person}, ${when}`,
+    declinedBy: (person, when) => `נדחה על ידי ${person}, ${when}`,
+    withdrawn: (agent, when) => `הבקשה נמשכה על ידי ${agent}, ${when}`,
+    timeUnknown: 'המועד לא ידוע',
+    decisionFailed: 'לא ברור אם התשובה התקבלה',
+    decisionFailedHelp: 'אפשר לנסות שוב בעוד רגע, או לטעון את הדף מחדש ולראות מה מצב הצעד.',
+    stepChanged: 'השאלה השתנתה',
+    stepChangedHelp: 'כדאי לקרוא אותה שוב לפני שמחליטים.',
+    earlierAnswer: (action, record) => `התשובה הקודמת שלך הייתה ל„${action}”${record ? `: ${record}` : ', והיא עדיין בדרך'}. זאת שאלה חדשה.`,
+    step: (state) => ({ done: 'בוצע', now: 'עכשיו', waiting: 'ממתין לתשובה', next: 'בהמשך', failed: 'נכשל', skipped: 'דולג' })[state],
   },
 };

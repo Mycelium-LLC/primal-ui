@@ -74,8 +74,11 @@ export abstract class ReportStore {
       </section>
 
       <section class="pr-split-detail">
-        @if (report(); as r) {
+        <!-- One link for every state, so focus on it stays when the report arrives. -->
+        @if (slug()) {
           <a class="pr-split-back" routerLink="/reports">← All reports</a>
+        }
+        @if (report(); as r) {
           <h2>{{ r.name }}</h2>
           <div class="pr-actions">
             <button primalButton type="button" kind="destructive" [run]="remove(r)">Delete Report</button>
@@ -89,14 +92,11 @@ export abstract class ReportStore {
             <dd>{{ r.owner }}</dd>
           </dl>
         } @else if (slug() && !store.all()) {
-          <!-- A link straight to an item, before the answer arrives: the way back works, and the shape shows. -->
-          <div class="pr-stack">
-            <a class="pr-split-back" routerLink="/reports">← All reports</a>
-            <div class="pr-stack" role="group" aria-busy="true" aria-label="Loading the report">
-              <primal-skeleton shape="text" />
-              <primal-skeleton shape="text" />
-              <primal-skeleton shape="text" />
-            </div>
+          <!-- A link straight to an item, before the answer arrives: its shape shows. -->
+          <div class="pr-stack" role="group" aria-busy="true" aria-label="Loading the report">
+            <primal-skeleton shape="text" />
+            <primal-skeleton shape="text" />
+            <primal-skeleton shape="text" />
           </div>
         } @else if (slug()) {
           <primal-empty title="This report isn't here" reason="It may have been deleted, or the link has a typo.">
