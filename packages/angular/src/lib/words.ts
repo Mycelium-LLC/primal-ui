@@ -1,3 +1,4 @@
+import type { PrimalStepState } from './content/work';
 import { primalEnglishMessages, primalHebrewMessages, PrimalMessages } from './forms/message-words';
 
 /** Every word a part says on its own, seen or read aloud. The words you give a part's input win over these. */
@@ -47,6 +48,23 @@ export interface PrimalWords {
   readonly chooseFromList: string;
   readonly sorted: (column: string, direction: 'ascending' | 'descending') => string;
   readonly originalOrder: string;
+  /** Over a step an agent asks about: "Desk asks for your approval". */
+  readonly asksApproval: (agent: string) => string;
+  /** The same, once it is settled. */
+  readonly askedApproval: (agent: string) => string;
+  readonly canUndo: (how: string) => string;
+  readonly cannotUndo: string;
+  readonly decline: string;
+  /** The question a person may answer when they decline. */
+  readonly declineReason: (agent: string) => string;
+  readonly keepDeciding: string;
+  readonly approvedBy: (person: string, when: string) => string;
+  readonly declinedBy: (person: string, when: string) => string;
+  readonly withdrawn: (agent: string, when: string) => string;
+  readonly decisionFailed: string;
+  readonly decisionFailedHelp: string;
+  /** Read before a step of work: "Done:". */
+  readonly step: (state: PrimalStepState) => string;
 }
 
 /** A language Primal's parts can speak: set it with PrimalPreferences.speak(). */
@@ -108,6 +126,19 @@ export const primalEnglish: PrimalLanguage = {
     chooseFromList: 'Choose one of the options in the list.',
     sorted: (column, direction) => `Sorted by ${column}, ${direction}.`,
     originalOrder: 'Back to the original order.',
+    asksApproval: (agent) => `${agent} asks for your approval`,
+    askedApproval: (agent) => `${agent} asked for approval`,
+    canUndo: (how) => `Can be undone: ${how}`,
+    cannotUndo: "Can't be undone",
+    decline: 'Decline Step',
+    declineReason: (agent) => `What should ${agent} do instead?`,
+    keepDeciding: 'Keep Deciding',
+    approvedBy: (person, when) => `Approved by ${person}, ${when}`,
+    declinedBy: (person, when) => `Declined by ${person}, ${when}`,
+    withdrawn: (agent, when) => `Withdrawn by ${agent}, ${when}`,
+    decisionFailed: "Your answer wasn't sent",
+    decisionFailedHelp: 'The step is still waiting. Try again in a moment.',
+    step: (state) => ({ done: 'Done:', now: 'Now:', waiting: 'Waiting for a person:', next: 'Next:', failed: 'Failed:', skipped: 'Skipped:' })[state],
   },
 };
 
@@ -159,5 +190,18 @@ export const primalHebrew: PrimalLanguage = {
     chooseFromList: 'יש לבחור אחת מהאפשרויות ברשימה.',
     sorted: (column, direction) => `ממוין לפי ${column}, ${direction === 'ascending' ? 'בסדר עולה' : 'בסדר יורד'}.`,
     originalOrder: 'חזרה לסדר המקורי.',
+    asksApproval: (agent) => `בקשת אישור מאת ${agent}`,
+    askedApproval: (agent) => `בקשת אישור מאת ${agent}`,
+    canUndo: (how) => `אפשר לבטל: ${how}`,
+    cannotUndo: 'אי אפשר לבטל',
+    decline: 'דחיית הצעד',
+    declineReason: () => 'מה כדאי לעשות במקום זה?',
+    keepDeciding: 'חזרה להחלטה',
+    approvedBy: (person, when) => `אושר על ידי ${person}, ${when}`,
+    declinedBy: (person, when) => `נדחה על ידי ${person}, ${when}`,
+    withdrawn: (agent, when) => `הבקשה נמשכה על ידי ${agent}, ${when}`,
+    decisionFailed: 'התשובה לא נשלחה',
+    decisionFailedHelp: 'הצעד עדיין ממתין. אפשר לנסות שוב בעוד רגע.',
+    step: (state) => ({ done: 'בוצע:', now: 'עכשיו:', waiting: 'ממתין לאישור:', next: 'בהמשך:', failed: 'נכשל:', skipped: 'דולג:' })[state],
   },
 };

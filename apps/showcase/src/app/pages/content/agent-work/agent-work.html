@@ -1,0 +1,59 @@
+<h1>Agent work</h1>
+<p>
+  When software acts for someone, they need two things: to see what it has done and will do, and to be asked before it does something
+  that matters. Primal has a part for each.
+</p>
+
+<h2>Ask before acting</h2>
+<p>
+  The approval says what will happen, how big it is and whether it can be undone. The edge is dashed while the step waits, and solid
+  once someone has decided. Try both answers. Nothing is sent.
+</p>
+<div class="pr-stack">
+<ol class="pr-work" aria-label="Collect overdue invoices">
+  <li primalStep state="done">Found 14 overdue invoices</li>
+  <li primalStep state="done">Wrote a reminder for each one</li>
+  <li primalStep [state]="sending()">
+    Send the reminders
+    <primal-approval agent="Desk" action="Send 14 reminders by email" [undo]="null" approveLabel="Send Reminders"
+      [approve]="approve" [decline]="decline" [(decision)]="decision">
+      <dl class="pr-details">
+        <dt>To</dt>
+        <dd>14 customers, each more than 30 days late</dd>
+        <dt>From</dt>
+        <dd>billing&#64;example.com</dd>
+      </dl>
+    </primal-approval>
+  </li>
+  <li primalStep [state]="decision()?.outcome === 'approved' ? 'now' : 'next'">Watch for payments for a week</li>
+</ol>
+<div class="pr-inline" data-gap="component">
+  <primal-field label="Make sending the answer fail"><input primalControl type="checkbox" [checked]="failing()" (change)="failing.set(!failing())" /></primal-field>
+  <button primalButton type="button" emphasis="quiet" [attr.aria-disabled]="decision() ? null : 'true'" (click)="decision.set(null)">Ask Again</button>
+</div>
+</div>
+
+<h2>What stays afterwards</h2>
+<p>The answer replaces the buttons, in the same place, with who gave it and when. An agent can also withdraw a step it no longer needs.</p>
+<div class="pr-stack">
+  <primal-approval agent="Desk" action="Publish the October report" undo="Unpublish it at any time" approveLabel="Publish Report" [approve]="approve" [decline]="decline" [decision]="declined" />
+  <primal-approval agent="Desk" action="Refund $40 to Noa Levi" [undo]="null" approveLabel="Refund $40" [approve]="approve" [decline]="decline" [decision]="withdrawn" />
+</div>
+
+<h2>Every state of a step</h2>
+<p>The line is solid as far as the work has come. The state is read before the words, so it never depends on the mark.</p>
+<ol class="pr-work" aria-label="Every state">
+  <li primalStep state="done">Read 212 invoices</li>
+  <li primalStep state="skipped">Leave out 3 that are disputed</li>
+  <li primalStep state="failed">Open the bank's statement: it asked for a new sign-in</li>
+  <li primalStep state="waiting">Sign in to the bank again</li>
+  <li primalStep state="next">Match payments to invoices</li>
+</ol>
+
+<h2>When to ask</h2>
+<ul>
+  <li><strong>Ask</strong> before sending, spending, publishing or deleting, or when the agent isn't sure.</li>
+  <li><strong>Don't ask</strong> for what can be undone and costs little. People who are asked all the time stop reading.</li>
+  <li><strong>Ask again</strong> when the step changes after it was approved.</li>
+</ul>
+<p>The page to copy, with its data left to you, is on the <a routerLink="/contracts/catalog/approval">Approval contract</a>.</p>

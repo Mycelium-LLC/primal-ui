@@ -53,6 +53,7 @@ export const routes: Routes = [
   { path: 'content/content', title: 'Content · Primal', loadComponent: () => import('./pages/content/content/content').then((m) => m.ContentContentPage) },
   { path: 'content/information', title: 'Badges, statuses, avatars and empty states · Primal', loadComponent: () => import('./pages/content/information/information').then((m) => m.ContentInformationPage) },
   { path: 'content/layout', title: 'Layout · Primal', loadComponent: () => import('./pages/content/layout/layout').then((m) => m.ContentLayoutPage) },
+  { path: 'content/agent-work', title: 'Approve an AI agent’s step, and see its work, in Angular · Primal', loadComponent: () => import('./pages/content/agent-work/agent-work').then((m) => m.ContentAgentWorkPage) },
   { path: 'content/cells', redirectTo: 'content/search' },
   { path: 'content/search', title: 'Search with results for Angular · Primal', loadComponent: () => import('./pages/content/search/search').then((m) => m.ContentSearchPage) },
   { path: 'surfaces/authentication', pathMatch: 'full', redirectTo: 'surfaces/authentication/sign-in' },

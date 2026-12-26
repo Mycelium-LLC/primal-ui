@@ -26,7 +26,7 @@ cd primal-ui && npm install && npm run pack
 Then, in your project, install the contracts file it wrote in `dist/packs`, by its full name:
 
 ```bash
-npm install --save-dev /path/to/primal-ui/dist/packs/mycelium-llc-primal-contracts-1.3.1.tgz
+npm install --save-dev /path/to/primal-ui/dist/packs/mycelium-llc-primal-contracts-1.4.0.tgz
 ```
 
 ## In 30 seconds

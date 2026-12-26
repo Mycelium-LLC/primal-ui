@@ -8,7 +8,7 @@
 
 ## Why Primal
 
-- **Every element keeps a promise.** Each of its 46 parts has a contract: what it promises, its states, keys, accessibility and the markup to copy. The contracts are plain JSON, and a checker keeps yours just as complete.
+- **Every element keeps a promise.** Each of its 48 parts has a contract: what it promises, its states, keys, accessibility and the markup to copy. The contracts are plain JSON, and a checker keeps yours just as complete.
 - **Your brand in three choices.** Pick a black, a white and a primary; every colour role derives from them in light and dark, and every pair is measured against WCAG 2.2 AA.
 - **Native first.** Real `<button>`, `<input>`, `<dialog>` and popovers, with keyboard and screen readers handled, never a `<div>` dressed as one.
 - **Right to left and dark from the start.** Every rule is a logical property and every colour has its dark value.

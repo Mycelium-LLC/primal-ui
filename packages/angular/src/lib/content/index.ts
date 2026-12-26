@@ -1,8 +1,10 @@
 export * from './content';
 export * from './toolbar';
+export * from './work';
 
 import { PrimalAvatar, PrimalCodeBlock, PrimalEmpty } from './content';
 import { PrimalToolbar } from './toolbar';
+import { PrimalStep } from './work';
 
 /**
  * Content and information that need script: imports: [PRIMAL_CONTENT]. Cards, list items,
@@ -10,4 +12,4 @@ import { PrimalToolbar } from './toolbar';
  * .pr-details, .pr-badge, .pr-status, .pr-stack, .pr-inline, .pr-grid, .pr-container, .pr-scroll,
  * .pr-search-field).
  */
-export const PRIMAL_CONTENT = [PrimalCodeBlock, PrimalAvatar, PrimalEmpty, PrimalToolbar] as const;
+export const PRIMAL_CONTENT = [PrimalCodeBlock, PrimalAvatar, PrimalEmpty, PrimalStep, PrimalToolbar] as const;

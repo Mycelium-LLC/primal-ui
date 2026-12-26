@@ -3280,6 +3280,177 @@ summary {
   font-size: var(--pr-text-small);
 }
 
+/*
+ * A step an agent asks about. The edge is dashed while it is open and solid once it is settled, so
+ * a page of them shows at a glance which still wait.
+ *
+ *   <div class="pr-approval" role="group" aria-labelledby="step-title">…</div>
+ */
+.pr-approval {
+  display: grid;
+  gap: var(--pr-gap-component);
+  max-inline-size: var(--pr-measure);
+  padding: var(--pr-gap-group);
+  border: var(--pr-border-width-choice) dashed var(--pr-color-border-control);
+  border-radius: var(--pr-radius-control);
+  background-color: var(--pr-color-surface);
+  /* Its own voice, whatever the step around it says. */
+  color: var(--pr-color-text);
+  font-weight: var(--pr-weight-regular);
+}
+
+.pr-approval:is([data-outcome='approved'], [data-outcome='declined'], [data-outcome='withdrawn']) {
+  border-style: solid;
+  border-color: var(--pr-color-border);
+}
+
+.pr-approval :is(.pr-approval-from, .pr-approval-action, .pr-status, .pr-approval-reason) {
+  margin: 0;
+}
+
+.pr-approval-from {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-gap-component);
+  color: var(--pr-color-text-muted);
+  font-size: var(--pr-text-small);
+}
+
+.pr-approval-action {
+  font-size: var(--pr-text-large);
+  font-weight: var(--pr-weight-strong);
+  overflow-wrap: anywhere;
+}
+
+.pr-approval-details:empty {
+  display: none;
+}
+
+.pr-approval-details > :first-child {
+  margin-block-start: 0;
+}
+
+.pr-approval-details > :last-child {
+  margin-block-end: 0;
+}
+
+.pr-approval-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pr-gap-component);
+  margin-block-start: var(--pr-gap-component);
+}
+
+.pr-approval > .pr-field {
+  margin-block-end: 0;
+}
+
+.pr-approval-record {
+  display: grid;
+  gap: var(--pr-gap-component);
+}
+
+.pr-approval-reason {
+  padding-inline-start: var(--pr-gap-group);
+  border-inline-start: var(--pr-border-width-choice) solid var(--pr-color-border);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Work, step by step: what was done, what happens now, what waits for a person, what comes next.
+ * The line is solid as far as the work has come and dashed from there.
+ *
+ *   <ol class="pr-work"><li data-state="done">…</li><li data-state="now">…</li></ol>
+ */
+.pr-work {
+  --pr-work-mark: 1.1em;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pr-work > li {
+  position: relative;
+  margin: 0;
+  padding-block-end: var(--pr-gap-group);
+  padding-inline-start: calc(var(--pr-work-mark) + var(--pr-gap-group));
+}
+
+.pr-work > li:last-child {
+  padding-block-end: 0;
+}
+
+.pr-work > li::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc((1lh - var(--pr-work-mark)) / 2);
+  inset-inline-start: 0;
+  inline-size: var(--pr-work-mark);
+  block-size: var(--pr-work-mark);
+  border: var(--pr-border-width-choice) solid var(--pr-color-text-muted);
+  border-radius: var(--pr-radius-round);
+}
+
+.pr-work > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-block: calc((1lh + var(--pr-work-mark)) / 2) calc((1lh - var(--pr-work-mark)) / -2);
+  inset-inline-start: calc(var(--pr-work-mark) / 2);
+  translate: -50%;
+  border-inline-start: var(--pr-border-width-choice) dashed var(--pr-color-border-control);
+}
+
+.pr-work > li:dir(rtl)::after {
+  translate: 50%;
+}
+
+.pr-work > li:is([data-state='done'], [data-state='skipped'])::after {
+  border-inline-start-style: solid;
+}
+
+.pr-work > li[data-state='done']::before {
+  border-color: var(--pr-color-success);
+  background-color: var(--pr-color-success);
+}
+
+.pr-work > li[data-state='now'] {
+  font-weight: var(--pr-weight-strong);
+}
+
+.pr-work > li[data-state='now']::before {
+  border-color: var(--pr-color-info);
+  background: linear-gradient(to right, var(--pr-color-info) 50%, transparent 50%);
+}
+
+.pr-work > li[data-state='now']:dir(rtl)::before {
+  background: linear-gradient(to left, var(--pr-color-info) 50%, transparent 50%);
+}
+
+.pr-work > li[data-state='waiting']::before {
+  border-style: dashed;
+  border-color: var(--pr-color-text);
+}
+
+.pr-work > li[data-state='failed']::before {
+  border-color: var(--pr-color-danger);
+  border-radius: var(--pr-radius-well);
+  background-color: var(--pr-color-danger);
+}
+
+.pr-work > li:is([data-state='next'], [data-state='skipped']) {
+  color: var(--pr-color-text-muted);
+}
+
+.pr-work > li[data-state='skipped']::before {
+  border-radius: var(--pr-radius-well);
+}
+
+/* An approval stands in the step that waits for it. */
+.pr-work > li > .pr-approval {
+  margin-block-start: var(--pr-gap-component);
+}
+
 /* ---------------------------------------------------------------- surfaces */
 /*
  * Reference surfaces: whole places built from cells. Each lays itself out by its own width

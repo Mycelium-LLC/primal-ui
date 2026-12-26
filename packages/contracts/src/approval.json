@@ -1,0 +1,98 @@
+{
+  "$schema": "../schema.json",
+  "id": "approval",
+  "name": "Approval",
+  "layer": "cell",
+  "layerWhy": "It does one whole job, letting a person decide a step an agent asks about, from the question to the record of the answer.",
+  "promise": "Nothing happens until you answer, and you know what will happen before you do.",
+  "expectation": "An agent has stopped here and waits for a person.",
+  "evidence": "The button is busy while the answer is sent; then the edge turns solid and the answer stays, with who gave it and when. An answer that wasn't sent says so, and the step stays open.",
+  "behaviour": [
+    "Payload: what will happen, in a verb and an object with its size.",
+    "It always says whether the step can be undone: [undo] is required, and null means it can't.",
+    "Declining asks what to do instead. Writing it is optional, and going back keeps what was typed.",
+    "One answer at a time: while one is being sent, the other can't be pressed.",
+    "A decision from someone else, or the agent's own withdrawal, replaces the buttons where it stands."
+  ],
+  "context": "An agent about to send, spend, publish, delete or change something that matters to a person.",
+  "relationships": [
+    "Stands in the waiting step of a work list, or alone at the top of what it is about.",
+    "Put a details list or a preview inside it: what the person needs to judge the step.",
+    "For a step the person starts themselves, use a confirmation."
+  ],
+  "states": [
+    "Open",
+    "Declining",
+    "Sending",
+    "Not sent",
+    "Approved",
+    "Declined",
+    "Withdrawn"
+  ],
+  "accessibility": [
+    "A group named by the step. The approving button is described by whether it can be undone.",
+    "Focus never starts on a button. After an answer it lands on the record; a decision made elsewhere is announced.",
+    "Escape in the reason goes back to both answers."
+  ],
+  "failures": [
+    "Never approves by itself, by a timer or by closing.",
+    "Never loses the reason when sending fails.",
+    "Never hides that a step can't be undone."
+  ],
+  "do": [
+    "Name the size: \"Send 14 reminders\", not \"Send reminders?\".",
+    "Word the approving button as the action.",
+    "Make a new approval when the step changes, so nobody approves something they didn't read."
+  ],
+  "dont": [
+    "Asking for every step: ask for what matters, and let the rest run.",
+    "An approve button that says \"OK\"."
+  ],
+  "api": {
+    "css": [
+      ".pr-approval",
+      ".pr-approval-from",
+      ".pr-approval-action",
+      ".pr-approval-details",
+      ".pr-approval-actions",
+      ".pr-approval-record",
+      ".pr-approval-reason"
+    ],
+    "attributes": [
+      {
+        "name": "data-outcome",
+        "on": ".pr-approval",
+        "value": "approved",
+        "means": "Approved: the edge is solid. Without data-outcome the step is open and the edge is dashed."
+      },
+      {
+        "name": "data-outcome",
+        "on": ".pr-approval",
+        "value": "declined",
+        "means": "Declined: the edge is solid."
+      },
+      {
+        "name": "data-outcome",
+        "on": ".pr-approval",
+        "value": "withdrawn",
+        "means": "Withdrawn by the agent: the edge is solid."
+      }
+    ],
+    "angular": [
+      "primal-approval"
+    ],
+    "services": [
+      {
+        "call": "What approve and decline resolve with, and [(decision)]",
+        "options": [
+          "PrimalDecision"
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "import": "import { PRIMAL_CELLS, PrimalDecision } from '@mycelium-llc/primal-angular';",
+    "markup": "<primal-approval agent=\"Desk\" action=\"Send 14 overdue reminders\" [undo]=\"null\" approveLabel=\"Send Reminders\"\n  [approve]=\"approve\" [decline]=\"decline\" [(decision)]=\"decision\">\n  <dl class=\"pr-details\">\n    <dt>To</dt><dd>14 customers, each more than 30 days late</dd>\n    <dt>From</dt><dd>billing@example.com</dd>\n  </dl>\n</primal-approval>"
+  },
+  "example": "/content/agent-work"
+}

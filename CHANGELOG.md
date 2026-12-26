@@ -2,6 +2,17 @@
 
 Every release of Mycelium Primal, newest first. Each one's full plan is in [`.folio/`](.folio/README.md), and its QA record in [`docs/qa/`](docs/qa/).
 
+## 1.4.0 — Ask before acting (2026-12-26)
+
+For products where an agent does the work and a person stays in charge.
+
+- **Approval** (`primal-approval`): an agent stops before a step and asks. It says what will happen, how big it is and whether it can be undone, which you have to state. The person approves, or declines and says what to do instead. The answer stays in the same place, with who gave it and when. The edge is dashed while the step waits and solid once it is settled.
+- **Work list** (`pr-work`, `primalStep`): what was done, what is happening now, what waits for a person, and what comes next. The line is solid as far as the work has come.
+- **A whole page to copy**: one agent run at its own address, with the step that waits. It is on the Approval contract and in the packages' docs.
+- Both speak English and Hebrew. If you wrote a language of your own, its words need the new entries; the build names each one.
+- In the List and detail page to copy, focus on "All reports" stays when the report arrives. In Settings, "This wasn't saved" goes away when a later press does save.
+- The Field contract says what to do about spaces in a long text box, where browsers ignore `pattern`.
+
 ## 1.3.1 — The pages to copy, tightened (2026-12-26)
 
 - **List and detail:** a link straight to an item shows a way back and the item's shape while it loads. On a phone the screen was blank.

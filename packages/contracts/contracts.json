@@ -1243,7 +1243,7 @@
           "input[primalControl], select[primalControl], textarea[primalControl]"
         ],
         "notes": [
-          "An answer made only of spaces counts as an answer to the browser. Add pattern=\".*\\S.*\" to a required text field that must hold words, and Primal asks for it again as if it were empty."
+          "An answer made only of spaces counts as an answer to the browser. Add pattern=\".*\\S.*\" to a required text field that must hold words, and Primal asks for it again as if it were empty. Browsers ignore pattern on a textarea: there, check the text yourself and pass the message in [primalControl]."
         ],
         "reference": [
           {
@@ -3214,6 +3214,306 @@
       "example": "/navigation/popovers"
     },
     {
+      "id": "work-list",
+      "name": "Work list",
+      "layer": "primitive",
+      "layerWhy": "It shows how far a piece of work has come; it does no job itself.",
+      "promise": "What was done, what is happening, and what comes next, in order.",
+      "expectation": "Someone, or an agent, is working through this.",
+      "evidence": "The line is solid as far as the work has come and dashed from there; each mark has its own shape.",
+      "behaviour": [
+        "At most one step is happening now or waiting.",
+        "A step keeps its place when its state changes."
+      ],
+      "context": "An agent's run, an import, an order on its way.",
+      "relationships": [
+        "An approval stands inside the step that waits for it.",
+        "For a form broken into steps, use the multi-step form's steps."
+      ],
+      "states": [
+        "Done",
+        "Now",
+        "Waiting",
+        "Next",
+        "Failed",
+        "Skipped"
+      ],
+      "accessibility": [
+        "An ordered list; each step's state is read before its words. The step happening now or waiting is marked aria-current.",
+        "The whole list isn't a live region: announce only what the person must hear."
+      ],
+      "failures": [
+        "Never shows a step as done before it is.",
+        "Never tells the state by colour alone."
+      ],
+      "do": [
+        "Say what was found or made: \"Found 14 overdue invoices\"."
+      ],
+      "dont": [
+        "Every small action the agent took: keep what a person would want to know."
+      ],
+      "api": {
+        "css": [
+          ".pr-work"
+        ],
+        "angular": [
+          "li[primalStep]"
+        ],
+        "attributes": [
+          {
+            "name": "data-state",
+            "on": ".pr-work > li",
+            "value": "done",
+            "means": "Finished: a full mark, and the line after it is solid."
+          },
+          {
+            "name": "data-state",
+            "on": ".pr-work > li",
+            "value": "now",
+            "means": "Happening now: a half-filled mark and strong words."
+          },
+          {
+            "name": "data-state",
+            "on": ".pr-work > li",
+            "value": "waiting",
+            "means": "Waits for a person: a dashed mark. Put the approval inside it."
+          },
+          {
+            "name": "data-state",
+            "on": ".pr-work > li",
+            "value": "next",
+            "means": "Still to come: an empty mark and quiet words."
+          },
+          {
+            "name": "data-state",
+            "on": ".pr-work > li",
+            "value": "failed",
+            "means": "Didn't work: a red square."
+          },
+          {
+            "name": "data-state",
+            "on": ".pr-work > li",
+            "value": "skipped",
+            "means": "Left out on purpose: an empty square and quiet words."
+          }
+        ],
+        "notes": [
+          "Without Angular, write data-state yourself, aria-current=\"step\" on the step that is now or waiting, and the state in a .pr-visually-hidden span before the words."
+        ],
+        "reference": [
+          {
+            "of": "li[primalStep]",
+            "members": [
+              {
+                "name": "state",
+                "kind": "input",
+                "type": "'done' | 'now' | 'waiting' | 'next' | 'failed' | 'skipped'",
+                "required": true,
+                "about": "Done, happening now, waiting for a person, still to come, failed, or left out on purpose."
+              }
+            ]
+          }
+        ]
+      },
+      "usage": {
+        "import": "import { PRIMAL_CONTENT } from '@mycelium-llc/primal-angular';",
+        "markup": "<ol class=\"pr-work\">\n  <li primalStep state=\"done\">Found 14 overdue invoices</li>\n  <li primalStep state=\"now\">Writing the reminders</li>\n  <li primalStep state=\"next\">Send them</li>\n</ol>"
+      },
+      "example": "/content/agent-work"
+    },
+    {
+      "id": "approval",
+      "name": "Approval",
+      "layer": "cell",
+      "layerWhy": "It does one whole job, letting a person decide a step an agent asks about, from the question to the record of the answer.",
+      "promise": "Nothing happens until you answer, and you know what will happen before you do.",
+      "expectation": "An agent has stopped here and waits for a person.",
+      "evidence": "The button is busy while the answer is sent; then the edge turns solid and the answer stays, with who gave it and when. An answer that wasn't sent says so, and the step stays open.",
+      "behaviour": [
+        "Payload: what will happen, in a verb and an object with its size.",
+        "It always says whether the step can be undone: [undo] is required, and null means it can't.",
+        "Declining asks what to do instead. Writing it is optional, and going back keeps what was typed.",
+        "One answer at a time: while one is being sent, the other can't be pressed.",
+        "A decision from someone else, or the agent's own withdrawal, replaces the buttons where it stands."
+      ],
+      "context": "An agent about to send, spend, publish, delete or change something that matters to a person.",
+      "relationships": [
+        "Stands in the waiting step of a work list, or alone at the top of what it is about.",
+        "Put a details list or a preview inside it: what the person needs to judge the step.",
+        "For a step the person starts themselves, use a confirmation."
+      ],
+      "states": [
+        "Open",
+        "Declining",
+        "Sending",
+        "Not sent",
+        "Approved",
+        "Declined",
+        "Withdrawn"
+      ],
+      "accessibility": [
+        "A group named by the step. The approving button is described by whether it can be undone.",
+        "Focus never starts on a button. After an answer it lands on the record; a decision made elsewhere is announced.",
+        "Escape in the reason goes back to both answers."
+      ],
+      "failures": [
+        "Never approves by itself, by a timer or by closing.",
+        "Never loses the reason when sending fails.",
+        "Never hides that a step can't be undone."
+      ],
+      "do": [
+        "Name the size: \"Send 14 reminders\", not \"Send reminders?\".",
+        "Word the approving button as the action.",
+        "Make a new approval when the step changes, so nobody approves something they didn't read."
+      ],
+      "dont": [
+        "Asking for every step: ask for what matters, and let the rest run.",
+        "An approve button that says \"OK\"."
+      ],
+      "api": {
+        "css": [
+          ".pr-approval",
+          ".pr-approval-from",
+          ".pr-approval-action",
+          ".pr-approval-details",
+          ".pr-approval-actions",
+          ".pr-approval-record",
+          ".pr-approval-reason"
+        ],
+        "attributes": [
+          {
+            "name": "data-outcome",
+            "on": ".pr-approval",
+            "value": "approved",
+            "means": "Approved: the edge is solid. Without data-outcome the step is open and the edge is dashed."
+          },
+          {
+            "name": "data-outcome",
+            "on": ".pr-approval",
+            "value": "declined",
+            "means": "Declined: the edge is solid."
+          },
+          {
+            "name": "data-outcome",
+            "on": ".pr-approval",
+            "value": "withdrawn",
+            "means": "Withdrawn by the agent: the edge is solid."
+          }
+        ],
+        "angular": [
+          "primal-approval"
+        ],
+        "services": [
+          {
+            "call": "What approve and decline resolve with, and [(decision)]",
+            "options": [
+              "PrimalDecision"
+            ]
+          }
+        ],
+        "reference": [
+          {
+            "of": "primal-approval",
+            "members": [
+              {
+                "name": "agent",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "The name of the agent that asks."
+              },
+              {
+                "name": "action",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "What will happen, as a verb and an object with its size: \"Send 14 overdue reminders\"."
+              },
+              {
+                "name": "undo",
+                "kind": "input",
+                "type": "string | null",
+                "required": true,
+                "about": "How the step can be undone (\"Until 18:00, from Sent\"), or null when it can't be. It is always said."
+              },
+              {
+                "name": "approveLabel",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "The approving button, worded as the action: \"Send Reminders\"."
+              },
+              {
+                "name": "declineLabel",
+                "kind": "input",
+                "type": "string",
+                "about": "The declining button. By default \"Decline Step\", in the chosen language."
+              },
+              {
+                "name": "approve",
+                "kind": "input",
+                "type": "() => Promise<PrimalDecision>",
+                "required": true,
+                "about": "Lets the step go ahead, and hands back the decision as your server recorded it. Reject, and the step stays open."
+              },
+              {
+                "name": "decline",
+                "kind": "input",
+                "type": "(reason: string) => Promise<PrimalDecision>",
+                "required": true,
+                "about": "Stops the step, with what the person wrote (empty when they wrote nothing), and hands back the decision."
+              },
+              {
+                "name": "decision",
+                "kind": "model",
+                "type": "PrimalDecision | null",
+                "default": "null",
+                "about": "The decision, once there is one: from here, from someone else, or from an earlier visit."
+              }
+            ]
+          },
+          {
+            "of": "PrimalDecision",
+            "members": [
+              {
+                "name": "outcome",
+                "kind": "option",
+                "type": "'approved' | 'declined' | 'withdrawn'",
+                "required": true,
+                "about": "Withdrawn: the agent no longer needs the step, so nobody has to decide."
+              },
+              {
+                "name": "by",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "The person who decided, by name; for withdrawn, the agent."
+              },
+              {
+                "name": "at",
+                "kind": "option",
+                "type": "Date | string | number",
+                "required": true,
+                "about": "When: a Date, or what your server sends for one (an ISO string, or milliseconds)."
+              },
+              {
+                "name": "reason",
+                "kind": "option",
+                "type": "string",
+                "about": "What the person wrote when they declined."
+              }
+            ]
+          }
+        ]
+      },
+      "usage": {
+        "import": "import { PRIMAL_CELLS, PrimalDecision } from '@mycelium-llc/primal-angular';",
+        "markup": "<primal-approval agent=\"Desk\" action=\"Send 14 overdue reminders\" [undo]=\"null\" approveLabel=\"Send Reminders\"\n  [approve]=\"approve\" [decline]=\"decline\" [(decision)]=\"decision\">\n  <dl class=\"pr-details\">\n    <dt>To</dt><dd>14 customers, each more than 30 days late</dd>\n    <dt>From</dt><dd>billing@example.com</dd>\n  </dl>\n</primal-approval>",
+        "component": "// An agent's run, with the step that waits for a person. One run at its own address, so the link in a\n// message opens it, before or after it was decided:\n//   { path: 'runs/:id', component: RunPage },   // the router needs withComponentInputBinding()\n// And your own data: { provide: Runs, useClass: YourRuns }\nimport { Component, Signal, computed, inject, input } from '@angular/core';\nimport { PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PrimalDecision, PrimalStepState } from '@mycelium-llc/primal-angular';\n\nexport interface RunStep {\n  readonly id: string;\n  readonly state: PrimalStepState;\n  readonly words: string;\n  /** Only on a step that asks a person. It stays after the answer, as the record. */\n  readonly ask?: {\n    readonly action: string;\n    readonly approveLabel: string;\n    /** How it can be undone, or null when it can't. */\n    readonly undo: string | null;\n    readonly facts: readonly { readonly name: string; readonly value: string }[];\n    readonly decision: PrimalDecision | null;\n  };\n}\n\nexport interface Run {\n  readonly id: string;\n  readonly agent: string;\n  readonly goal: string;\n  readonly steps: readonly RunStep[];\n}\n\n/** What the page needs from your app. Your server checks who may decide, and lets a step be decided once. */\nexport abstract class Runs {\n  /** Undefined until the first answer arrives, null when there is no such run. Keep it current: steps move while the page is open. */\n  abstract run(id: string): Signal<Run | null | undefined>;\n  /** Each resolves with the decision your server recorded, and rejects when it wasn't recorded. */\n  abstract approve(run: string, step: string): Promise<PrimalDecision>;\n  abstract decline(run: string, step: string, reason: string): Promise<PrimalDecision>;\n}\n\n@Component({\n  selector: 'app-run',\n  imports: [PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FEEDBACK],\n  template: `\n    @if (run(); as r) {\n      <h1>{{ r.goal }}</h1>\n      <p>{{ r.agent }} is working on this.</p>\n      <ol class=\"pr-work\">\n        @for (step of r.steps; track step.id) {\n          <li primalStep [state]=\"step.state\">\n            {{ step.words }}\n            @if (step.ask; as ask) {\n              <primal-approval [agent]=\"r.agent\" [action]=\"ask.action\" [undo]=\"ask.undo\" [approveLabel]=\"ask.approveLabel\"\n                [decision]=\"ask.decision\" [approve]=\"approve(r.id, step.id)\" [decline]=\"decline(r.id, step.id)\">\n                <dl class=\"pr-details\">\n                  @for (fact of ask.facts; track fact.name) {\n                    <dt>{{ fact.name }}</dt>\n                    <dd>{{ fact.value }}</dd>\n                  }\n                </dl>\n              </primal-approval>\n            }\n          </li>\n        }\n      </ol>\n    } @else if (run() === null) {\n      <primal-empty title=\"This run isn't here\" reason=\"It may have been deleted, or the link has a typo.\" />\n    } @else {\n      <div class=\"pr-stack\" role=\"group\" aria-busy=\"true\" aria-label=\"Loading the run\">\n        <primal-skeleton shape=\"text\" />\n        <primal-skeleton shape=\"text\" />\n        <primal-skeleton shape=\"text\" />\n      </div>\n    }\n  `,\n})\nexport class RunPage {\n  private readonly runs = inject(Runs);\n  readonly id = input.required<string>();\n  private readonly source = computed(() => this.runs.run(this.id()));\n  protected readonly run = computed(() => this.source()());\n\n  protected approve(run: string, step: string) {\n    return () => this.runs.approve(run, step);\n  }\n\n  protected decline(run: string, step: string) {\n    return (reason: string) => this.runs.decline(run, step, reason);\n  }\n}\n"
+      },
+      "example": "/content/agent-work"
+    },
+    {
       "id": "search",
       "name": "Search with results",
       "layer": "cell",
@@ -3548,7 +3848,7 @@
       },
       "usage": {
         "markup": "<div class=\"pr-split\" [attr.data-showing]=\"slug() ? 'detail' : 'list'\">\n  <section class=\"pr-split-list\"><ul class=\"pr-list-items\">…</ul></section>\n  <section class=\"pr-split-detail\"><a class=\"pr-split-back\" href=\"/reports\">← All reports</a>…</section>\n</div>",
-        "component": "// The list and the open item are one page. The item's address is a child with no component of its\n// own, so the list keeps its place and its filter while items open:\n//   { path: 'reports', component: ReportsPage, children: [{ path: ':slug', children: [] }] },\n// And your own data: { provide: ReportStore, useClass: YourReportStore }\nimport { Component, Signal, computed, inject, signal } from '@angular/core';\nimport { toSignal } from '@angular/core/rxjs-interop';\nimport { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';\nimport { PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PRIMAL_FORMS, PRIMAL_TOP_LAYERS, PrimalToaster } from '@mycelium-llc/primal-angular';\nimport { filter } from 'rxjs';\n\nexport interface Report {\n  /** Readable, and in the address: \"q3-revenue-by-plan\", never a bare id. */\n  readonly slug: string;\n  readonly name: string;\n  readonly summary: string;\n  readonly owner: string;\n  readonly published: boolean;\n}\n\n/** What the page needs from your app. Each promise throws when the change wasn't saved. */\nexport abstract class ReportStore {\n  /** Undefined until the first answer arrives. */\n  abstract readonly all: Signal<readonly Report[] | undefined>;\n  /** Hands back the new report, with the slug it was given. */\n  abstract create(name: string): Promise<Report>;\n  abstract rename(slug: string, name: string): Promise<void>;\n  /** Hands back the way to undo it. */\n  abstract remove(slug: string): Promise<() => void>;\n}\n\n@Component({\n  selector: 'app-reports',\n  imports: [PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PRIMAL_FORMS, PRIMAL_TOP_LAYERS, RouterLink],\n  template: `\n    <!-- On a phone, data-showing decides which half shows. -->\n    <div class=\"pr-split\" [attr.data-showing]=\"slug() ? 'detail' : 'list'\">\n      <section class=\"pr-split-list pr-stack\" data-gap=\"component\" aria-labelledby=\"reports-title\">\n        <div class=\"pr-inline\" data-gap=\"component\">\n          <h1 id=\"reports-title\" tabindex=\"-1\">Reports</h1>\n          <button primalButton type=\"button\" emphasis=\"primary\" kind=\"constructive\" class=\"pr-push\" (click)=\"ask('create')\">New Report</button>\n        </div>\n        <label for=\"report-filter\" class=\"pr-visually-hidden\">Find a report</label>\n        <span class=\"pr-search-field\">\n          <input #box id=\"report-filter\" type=\"search\" placeholder=\"Find a report\" [value]=\"query()\" (input)=\"query.set(box.value)\" />\n        </span>\n\n        @if (!store.all()) {\n          <ul class=\"pr-list-items\" aria-busy=\"true\" aria-label=\"Loading reports\">\n            @for (row of [1, 2, 3]; track row) {\n              <li><primal-skeleton shape=\"text\" /></li>\n            }\n          </ul>\n        } @else if (shown().length) {\n          <ul class=\"pr-list-items\">\n            @for (r of shown(); track r.slug) {\n              <li [attr.aria-current]=\"r.slug === slug() ? 'true' : null\">\n                <span class=\"pr-item-body\">\n                  <span class=\"pr-item-title\"><a [routerLink]=\"['/reports', r.slug]\">{{ r.name }}</a></span>\n                  <span class=\"pr-item-line\">{{ r.owner }}</span>\n                </span>\n                <span class=\"pr-item-end\">\n                  <span class=\"pr-status\" [attr.data-state]=\"r.published ? 'positive' : 'progress'\">{{ r.published ? 'Published' : 'Draft' }}</span>\n                </span>\n              </li>\n            }\n          </ul>\n        } @else if (query()) {\n          <primal-empty [title]=\"'No report matches “' + query() + '”'\" reason=\"Check the spelling, or try a shorter word.\">\n            <button primalButton type=\"button\" (click)=\"query.set(''); box.focus()\">Clear Search</button>\n          </primal-empty>\n        } @else {\n          <primal-empty title=\"No reports yet\" reason=\"Reports you make are listed here.\" />\n        }\n      </section>\n\n      <section class=\"pr-split-detail\">\n        @if (report(); as r) {\n          <a class=\"pr-split-back\" routerLink=\"/reports\">← All reports</a>\n          <h2>{{ r.name }}</h2>\n          <div class=\"pr-actions\">\n            <button primalButton type=\"button\" kind=\"destructive\" [run]=\"remove(r)\">Delete Report</button>\n            <div class=\"pr-actions-group\">\n              <button primalButton type=\"button\" (click)=\"ask('rename')\">Rename Report</button>\n            </div>\n          </div>\n          <p>{{ r.summary }}</p>\n          <dl class=\"pr-details\">\n            <dt>Owner</dt>\n            <dd>{{ r.owner }}</dd>\n          </dl>\n        } @else if (slug() && !store.all()) {\n          <!-- A link straight to an item, before the answer arrives: the way back works, and the shape shows. -->\n          <div class=\"pr-stack\">\n            <a class=\"pr-split-back\" routerLink=\"/reports\">← All reports</a>\n            <div class=\"pr-stack\" role=\"group\" aria-busy=\"true\" aria-label=\"Loading the report\">\n              <primal-skeleton shape=\"text\" />\n              <primal-skeleton shape=\"text\" />\n              <primal-skeleton shape=\"text\" />\n            </div>\n          </div>\n        } @else if (slug()) {\n          <primal-empty title=\"This report isn't here\" reason=\"It may have been deleted, or the link has a typo.\">\n            <a primalButton routerLink=\"/reports\" kind=\"navigational\">Show All Reports</a>\n          </primal-empty>\n        } @else {\n          <primal-empty title=\"Choose a report\" reason=\"Pick one from the list to read it here.\" />\n        }\n      </section>\n    </div>\n\n    <!-- One dialog, for the one question both moves ask: what is it called? -->\n    <primal-dialog [title]=\"asking() === 'rename' ? 'Rename report' : 'New report'\" [(open)]=\"open\">\n      <form id=\"name-form\" primalForm>\n        @if (failed()) {\n          <primal-alert tone=\"danger\" title=\"That wasn't saved\" [live]=\"true\">\n            <p>The name is still here. Try again in a moment.</p>\n          </primal-alert>\n        }\n        <primal-field label=\"Report name\">\n          <input #name primalControl name=\"name\" required pattern=\".*\\\\S.*\" [value]=\"typed()\" (input)=\"typed.set(name.value)\" />\n        </primal-field>\n      </form>\n      <div class=\"pr-dialog-actions\" dialog-actions>\n        <button primalButton type=\"button\" emphasis=\"quiet\" (click)=\"open.set(false)\">{{ asking() === 'rename' ? 'Keep Name' : 'Keep Browsing' }}</button>\n        <button primalButton type=\"submit\" form=\"name-form\" emphasis=\"primary\" [run]=\"save\">{{ asking() === 'rename' ? 'Rename Report' : 'Create Report' }}</button>\n      </div>\n    </primal-dialog>\n  `,\n})\nexport class ReportsPage {\n  protected readonly store = inject(ReportStore);\n  private readonly router = inject(Router);\n  private readonly route = inject(ActivatedRoute);\n  private readonly toaster = inject(PrimalToaster);\n\n  /** The open item, read from the address, so a link to it opens cold. */\n  private readonly moved = toSignal(this.router.events.pipe(filter((e) => e instanceof NavigationEnd)));\n  protected readonly slug = computed<string | undefined>(() => {\n    this.moved();\n    return this.route.snapshot.firstChild?.params['slug'];\n  });\n  protected readonly report = computed(() => this.store.all()?.find((r) => r.slug === this.slug()));\n\n  protected readonly query = signal('');\n  protected readonly shown = computed(() => {\n    const q = this.query().trim().toLocaleLowerCase();\n    return (this.store.all() ?? []).filter((r) => r.name.toLocaleLowerCase().includes(q));\n  });\n\n  protected readonly open = signal(false);\n  protected readonly asking = signal<'create' | 'rename'>('create');\n  protected readonly typed = signal('');\n  protected readonly failed = signal(false);\n\n  protected ask(what: 'create' | 'rename'): void {\n    this.asking.set(what);\n    this.typed.set(what === 'rename' ? (this.report()?.name ?? '') : '');\n    this.failed.set(false);\n    this.open.set(true);\n  }\n\n  protected readonly save = async () => {\n    const name = this.typed().trim();\n    const report = this.report();\n    this.failed.set(false);\n    try {\n      if (this.asking() === 'rename' && report) {\n        await this.store.rename(report.slug, name);\n        this.open.set(false);\n      } else {\n        const made = await this.store.create(name);\n        this.open.set(false);\n        // A new thing opens, so the next move is already in reach.\n        await this.router.navigate(['/reports', made.slug]);\n      }\n    } catch {\n      this.failed.set(true);\n    }\n  };\n\n  /** Deleting doesn't ask first, because it can be undone. */\n  protected remove(report: Report) {\n    return async () => {\n      let undo: () => void;\n      try {\n        undo = await this.store.remove(report.slug);\n      } catch {\n        this.toaster.show(`“${report.name}” wasn’t deleted. Try again in a moment.`);\n        return;\n      }\n      await this.router.navigate(['/reports']);\n      // The item is gone, so focus goes to the list it was in, never to the top of the page.\n      document.getElementById('reports-title')?.focus();\n      this.toaster.show(`Deleted “${report.name}”.`, {\n        action: {\n          label: 'Undo',\n          run: () => {\n            undo();\n            void this.router.navigate(['/reports', report.slug]);\n          },\n        },\n      });\n    };\n  }\n}\n"
+        "component": "// The list and the open item are one page. The item's address is a child with no component of its\n// own, so the list keeps its place and its filter while items open:\n//   { path: 'reports', component: ReportsPage, children: [{ path: ':slug', children: [] }] },\n// And your own data: { provide: ReportStore, useClass: YourReportStore }\nimport { Component, Signal, computed, inject, signal } from '@angular/core';\nimport { toSignal } from '@angular/core/rxjs-interop';\nimport { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';\nimport { PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PRIMAL_FORMS, PRIMAL_TOP_LAYERS, PrimalToaster } from '@mycelium-llc/primal-angular';\nimport { filter } from 'rxjs';\n\nexport interface Report {\n  /** Readable, and in the address: \"q3-revenue-by-plan\", never a bare id. */\n  readonly slug: string;\n  readonly name: string;\n  readonly summary: string;\n  readonly owner: string;\n  readonly published: boolean;\n}\n\n/** What the page needs from your app. Each promise throws when the change wasn't saved. */\nexport abstract class ReportStore {\n  /** Undefined until the first answer arrives. */\n  abstract readonly all: Signal<readonly Report[] | undefined>;\n  /** Hands back the new report, with the slug it was given. */\n  abstract create(name: string): Promise<Report>;\n  abstract rename(slug: string, name: string): Promise<void>;\n  /** Hands back the way to undo it. */\n  abstract remove(slug: string): Promise<() => void>;\n}\n\n@Component({\n  selector: 'app-reports',\n  imports: [PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PRIMAL_FORMS, PRIMAL_TOP_LAYERS, RouterLink],\n  template: `\n    <!-- On a phone, data-showing decides which half shows. -->\n    <div class=\"pr-split\" [attr.data-showing]=\"slug() ? 'detail' : 'list'\">\n      <section class=\"pr-split-list pr-stack\" data-gap=\"component\" aria-labelledby=\"reports-title\">\n        <div class=\"pr-inline\" data-gap=\"component\">\n          <h1 id=\"reports-title\" tabindex=\"-1\">Reports</h1>\n          <button primalButton type=\"button\" emphasis=\"primary\" kind=\"constructive\" class=\"pr-push\" (click)=\"ask('create')\">New Report</button>\n        </div>\n        <label for=\"report-filter\" class=\"pr-visually-hidden\">Find a report</label>\n        <span class=\"pr-search-field\">\n          <input #box id=\"report-filter\" type=\"search\" placeholder=\"Find a report\" [value]=\"query()\" (input)=\"query.set(box.value)\" />\n        </span>\n\n        @if (!store.all()) {\n          <ul class=\"pr-list-items\" aria-busy=\"true\" aria-label=\"Loading reports\">\n            @for (row of [1, 2, 3]; track row) {\n              <li><primal-skeleton shape=\"text\" /></li>\n            }\n          </ul>\n        } @else if (shown().length) {\n          <ul class=\"pr-list-items\">\n            @for (r of shown(); track r.slug) {\n              <li [attr.aria-current]=\"r.slug === slug() ? 'true' : null\">\n                <span class=\"pr-item-body\">\n                  <span class=\"pr-item-title\"><a [routerLink]=\"['/reports', r.slug]\">{{ r.name }}</a></span>\n                  <span class=\"pr-item-line\">{{ r.owner }}</span>\n                </span>\n                <span class=\"pr-item-end\">\n                  <span class=\"pr-status\" [attr.data-state]=\"r.published ? 'positive' : 'progress'\">{{ r.published ? 'Published' : 'Draft' }}</span>\n                </span>\n              </li>\n            }\n          </ul>\n        } @else if (query()) {\n          <primal-empty [title]=\"'No report matches “' + query() + '”'\" reason=\"Check the spelling, or try a shorter word.\">\n            <button primalButton type=\"button\" (click)=\"query.set(''); box.focus()\">Clear Search</button>\n          </primal-empty>\n        } @else {\n          <primal-empty title=\"No reports yet\" reason=\"Reports you make are listed here.\" />\n        }\n      </section>\n\n      <section class=\"pr-split-detail\">\n        <!-- One link for every state, so focus on it stays when the report arrives. -->\n        @if (slug()) {\n          <a class=\"pr-split-back\" routerLink=\"/reports\">← All reports</a>\n        }\n        @if (report(); as r) {\n          <h2>{{ r.name }}</h2>\n          <div class=\"pr-actions\">\n            <button primalButton type=\"button\" kind=\"destructive\" [run]=\"remove(r)\">Delete Report</button>\n            <div class=\"pr-actions-group\">\n              <button primalButton type=\"button\" (click)=\"ask('rename')\">Rename Report</button>\n            </div>\n          </div>\n          <p>{{ r.summary }}</p>\n          <dl class=\"pr-details\">\n            <dt>Owner</dt>\n            <dd>{{ r.owner }}</dd>\n          </dl>\n        } @else if (slug() && !store.all()) {\n          <!-- A link straight to an item, before the answer arrives: its shape shows. -->\n          <div class=\"pr-stack\" role=\"group\" aria-busy=\"true\" aria-label=\"Loading the report\">\n            <primal-skeleton shape=\"text\" />\n            <primal-skeleton shape=\"text\" />\n            <primal-skeleton shape=\"text\" />\n          </div>\n        } @else if (slug()) {\n          <primal-empty title=\"This report isn't here\" reason=\"It may have been deleted, or the link has a typo.\">\n            <a primalButton routerLink=\"/reports\" kind=\"navigational\">Show All Reports</a>\n          </primal-empty>\n        } @else {\n          <primal-empty title=\"Choose a report\" reason=\"Pick one from the list to read it here.\" />\n        }\n      </section>\n    </div>\n\n    <!-- One dialog, for the one question both moves ask: what is it called? -->\n    <primal-dialog [title]=\"asking() === 'rename' ? 'Rename report' : 'New report'\" [(open)]=\"open\">\n      <form id=\"name-form\" primalForm>\n        @if (failed()) {\n          <primal-alert tone=\"danger\" title=\"That wasn't saved\" [live]=\"true\">\n            <p>The name is still here. Try again in a moment.</p>\n          </primal-alert>\n        }\n        <primal-field label=\"Report name\">\n          <input #name primalControl name=\"name\" required pattern=\".*\\\\S.*\" [value]=\"typed()\" (input)=\"typed.set(name.value)\" />\n        </primal-field>\n      </form>\n      <div class=\"pr-dialog-actions\" dialog-actions>\n        <button primalButton type=\"button\" emphasis=\"quiet\" (click)=\"open.set(false)\">{{ asking() === 'rename' ? 'Keep Name' : 'Keep Browsing' }}</button>\n        <button primalButton type=\"submit\" form=\"name-form\" emphasis=\"primary\" [run]=\"save\">{{ asking() === 'rename' ? 'Rename Report' : 'Create Report' }}</button>\n      </div>\n    </primal-dialog>\n  `,\n})\nexport class ReportsPage {\n  protected readonly store = inject(ReportStore);\n  private readonly router = inject(Router);\n  private readonly route = inject(ActivatedRoute);\n  private readonly toaster = inject(PrimalToaster);\n\n  /** The open item, read from the address, so a link to it opens cold. */\n  private readonly moved = toSignal(this.router.events.pipe(filter((e) => e instanceof NavigationEnd)));\n  protected readonly slug = computed<string | undefined>(() => {\n    this.moved();\n    return this.route.snapshot.firstChild?.params['slug'];\n  });\n  protected readonly report = computed(() => this.store.all()?.find((r) => r.slug === this.slug()));\n\n  protected readonly query = signal('');\n  protected readonly shown = computed(() => {\n    const q = this.query().trim().toLocaleLowerCase();\n    return (this.store.all() ?? []).filter((r) => r.name.toLocaleLowerCase().includes(q));\n  });\n\n  protected readonly open = signal(false);\n  protected readonly asking = signal<'create' | 'rename'>('create');\n  protected readonly typed = signal('');\n  protected readonly failed = signal(false);\n\n  protected ask(what: 'create' | 'rename'): void {\n    this.asking.set(what);\n    this.typed.set(what === 'rename' ? (this.report()?.name ?? '') : '');\n    this.failed.set(false);\n    this.open.set(true);\n  }\n\n  protected readonly save = async () => {\n    const name = this.typed().trim();\n    const report = this.report();\n    this.failed.set(false);\n    try {\n      if (this.asking() === 'rename' && report) {\n        await this.store.rename(report.slug, name);\n        this.open.set(false);\n      } else {\n        const made = await this.store.create(name);\n        this.open.set(false);\n        // A new thing opens, so the next move is already in reach.\n        await this.router.navigate(['/reports', made.slug]);\n      }\n    } catch {\n      this.failed.set(true);\n    }\n  };\n\n  /** Deleting doesn't ask first, because it can be undone. */\n  protected remove(report: Report) {\n    return async () => {\n      let undo: () => void;\n      try {\n        undo = await this.store.remove(report.slug);\n      } catch {\n        this.toaster.show(`“${report.name}” wasn’t deleted. Try again in a moment.`);\n        return;\n      }\n      await this.router.navigate(['/reports']);\n      // The item is gone, so focus goes to the list it was in, never to the top of the page.\n      document.getElementById('reports-title')?.focus();\n      this.toaster.show(`Deleted “${report.name}”.`, {\n        action: {\n          label: 'Undo',\n          run: () => {\n            undo();\n            void this.router.navigate(['/reports', report.slug]);\n          },\n        },\n      });\n    };\n  }\n}\n"
       },
       "example": "/surfaces/list-detail"
     },
@@ -3655,7 +3955,7 @@
       },
       "usage": {
         "markup": "<div class=\"pr-settings\">\n  <nav aria-label=\"Settings\"><ul class=\"pr-nav-list\">…sections, the current one aria-current=\"page\"…</ul></nav>\n  <section aria-labelledby=\"profile-title\">\n    <h2 id=\"profile-title\">Profile</h2>\n    …the section's settings…\n  </section>\n</div>",
-        "component": "// Each section at its own address, so \"Notifications\" can be linked to. The section comes from the\n// address, so the router needs withComponentInputBinding():\n//   { path: 'settings', pathMatch: 'full', redirectTo: 'settings/profile' },\n//   { path: 'settings/:section', component: SettingsPage },\n// And your own data: { provide: SettingsStore, useClass: YourSettingsStore }\nimport { Component, Signal, computed, inject, input, signal } from '@angular/core';\nimport { Router, RouterLink } from '@angular/router';\nimport {\n  PRIMAL_ACTIONS,\n  PRIMAL_FEEDBACK,\n  PRIMAL_FORMS,\n  PrimalConfirm,\n  PrimalPreferences,\n  PrimalTheme,\n} from '@mycelium-llc/primal-angular';\n\nexport type Notice = 'reports' | 'comments' | 'summary';\n\n/** What the page needs from your app. Each promise throws when the change wasn't saved. */\nexport abstract class SettingsStore {\n  abstract readonly profile: Signal<{ name: string; email: string }>;\n  abstract readonly notices: Signal<Record<Notice, boolean>>;\n  abstract saveProfile(profile: { name: string; email: string }): Promise<void>;\n  abstract saveNotice(notice: Notice, on: boolean): Promise<void>;\n  /** Primal shows the theme; your app keeps it, and sets PrimalPreferences.theme from it when it starts. */\n  abstract saveTheme(theme: PrimalTheme): void;\n  abstract deleteAccount(): Promise<void>;\n}\n\nconst SECTIONS = [\n  { slug: 'profile', title: 'Profile' },\n  { slug: 'notifications', title: 'Notifications' },\n  { slug: 'appearance', title: 'Appearance' },\n  { slug: 'account', title: 'Account' },\n];\n\n@Component({\n  selector: 'app-settings',\n  imports: [PRIMAL_FORMS, PRIMAL_ACTIONS, PRIMAL_FEEDBACK, RouterLink],\n  template: `\n    <h1>Settings</h1>\n    <div class=\"pr-settings\">\n      <nav aria-label=\"Settings\">\n        <ul class=\"pr-nav-list\">\n          @for (s of sections; track s.slug) {\n            <li><a [routerLink]=\"['/settings', s.slug]\" [attr.aria-current]=\"s === current() ? 'page' : null\">{{ s.title }}</a></li>\n          }\n        </ul>\n      </nav>\n\n      <section aria-labelledby=\"section-title\">\n        <h2 id=\"section-title\">{{ current().title }}</h2>\n        @switch (current().slug) {\n          @case ('profile') {\n            <!-- Several fields: one form, saved with its button, which says \"Saved\". -->\n            <form #form primalForm>\n              @if (profileFailed()) {\n                <primal-alert tone=\"danger\" title=\"Your changes weren't saved\" [live]=\"true\">\n                  <p>What you typed is still here. Try again in a moment.</p>\n                </primal-alert>\n              }\n              <primal-field label=\"Your name\">\n                <input primalControl name=\"name\" autocomplete=\"name\" required pattern=\".*\\\\S.*\" [value]=\"store.profile().name\" />\n              </primal-field>\n              <primal-field label=\"Email\" description=\"Where receipts and sign-in links go.\">\n                <input primalControl type=\"email\" name=\"email\" autocomplete=\"email\" required [value]=\"store.profile().email\" />\n              </primal-field>\n              <div class=\"pr-form-actions\">\n                <button primalButton type=\"submit\" emphasis=\"primary\" [run]=\"saveProfile(form)\">Save Changes</button>\n              </div>\n            </form>\n          }\n          @case ('notifications') {\n            <!-- A switch saves at once: its move is the answer. Only a failure speaks, and moves it back. -->\n            <div class=\"pr-stack\">\n              @for (n of notices; track n.key) {\n                <primal-field [label]=\"n.label\" [description]=\"n.description\">\n                  <input #toggle type=\"checkbox\" role=\"switch\" [checked]=\"store.notices()[n.key]\" (change)=\"saveNotice(n.key, toggle)\"\n                    [primalControl]=\"unsaved() === n.key ? 'This wasn’t saved. Try again in a moment.' : null\" />\n                </primal-field>\n              }\n            </div>\n          }\n          @case ('appearance') {\n            <primal-field-group legend=\"Theme\" [cards]=\"true\">\n              @for (t of themes; track t.value) {\n                <primal-field [label]=\"t.label\" [description]=\"t.description\">\n                  <input primalControl type=\"radio\" name=\"theme\" [value]=\"t.value\" [checked]=\"preferences.theme() === t.value\"\n                    (change)=\"chooseTheme(t.value)\" />\n                </primal-field>\n              }\n            </primal-field-group>\n          }\n          @case ('account') {\n            <!-- What can't be undone sits last, apart, and is asked once. -->\n            <h3>Delete your account</h3>\n            <p>Your reports and settings go with it, for good.</p>\n            @if (deleteFailed()) {\n              <primal-alert tone=\"danger\" title=\"Your account wasn't deleted\" [live]=\"true\">\n                <p>Everything is still here. Try again in a moment.</p>\n              </primal-alert>\n            }\n            <button primalButton type=\"button\" kind=\"destructive\" (click)=\"deleteAccount()\">Delete Account</button>\n          }\n        }\n      </section>\n    </div>\n  `,\n})\nexport class SettingsPage {\n  protected readonly store = inject(SettingsStore);\n  protected readonly preferences = inject(PrimalPreferences);\n  private readonly confirm = inject(PrimalConfirm);\n  private readonly router = inject(Router);\n\n  /** From the address. One that doesn't exist shows the first. */\n  readonly section = input<string>();\n  protected readonly sections = SECTIONS;\n  protected readonly current = computed(() => SECTIONS.find((s) => s.slug === this.section()) ?? SECTIONS[0]);\n\n  protected readonly profileFailed = signal(false);\n  protected saveProfile(form: HTMLFormElement) {\n    return async () => {\n      this.profileFailed.set(false);\n      const answers = new FormData(form);\n      try {\n        await this.store.saveProfile({ name: String(answers.get('name')).trim(), email: String(answers.get('email')).trim() });\n        return 'Saved';\n      } catch {\n        this.profileFailed.set(true);\n        return;\n      }\n    };\n  }\n\n  protected readonly notices: { key: Notice; label: string; description: string }[] = [\n    { key: 'reports', label: 'When a report is ready', description: 'Reports you made or follow.' },\n    { key: 'comments', label: 'When someone comments', description: 'Only on reports you own.' },\n    { key: 'summary', label: 'A weekly summary', description: 'Mondays at 09:00.' },\n  ];\n  protected readonly unsaved = signal<Notice | null>(null);\n  protected async saveNotice(notice: Notice, toggle: HTMLInputElement): Promise<void> {\n    this.unsaved.set(null);\n    try {\n      await this.store.saveNotice(notice, toggle.checked);\n    } catch {\n      // Back to what is saved, however many times it was pressed meanwhile.\n      toggle.checked = this.store.notices()[notice];\n      this.unsaved.set(notice);\n    }\n  }\n\n  protected readonly themes: { value: PrimalTheme; label: string; description: string }[] = [\n    { value: 'system', label: 'Follow the system', description: 'Light or dark, as your device says.' },\n    { value: 'light', label: 'Light', description: 'Ink on white, always.' },\n    { value: 'dark', label: 'Dark', description: 'White on ink, always.' },\n  ];\n\n  protected chooseTheme(theme: PrimalTheme): void {\n    this.preferences.theme.set(theme);\n    this.store.saveTheme(theme);\n  }\n\n  protected readonly deleteFailed = signal(false);\n  protected async deleteAccount(): Promise<void> {\n    this.deleteFailed.set(false);\n    const yes = await this.confirm.ask({\n      title: 'Delete your account for good?',\n      body: 'Your reports and settings go with it. This can’t be undone.',\n      confirm: 'Delete Account',\n      cancel: 'Keep Account',\n      kind: 'destructive',\n    });\n    if (!yes) return;\n    try {\n      await this.store.deleteAccount();\n      await this.router.navigateByUrl('/');\n    } catch {\n      this.deleteFailed.set(true);\n    }\n  }\n}\n"
+        "component": "// Each section at its own address, so \"Notifications\" can be linked to. The section comes from the\n// address, so the router needs withComponentInputBinding():\n//   { path: 'settings', pathMatch: 'full', redirectTo: 'settings/profile' },\n//   { path: 'settings/:section', component: SettingsPage },\n// And your own data: { provide: SettingsStore, useClass: YourSettingsStore }\nimport { Component, Signal, computed, inject, input, signal } from '@angular/core';\nimport { Router, RouterLink } from '@angular/router';\nimport {\n  PRIMAL_ACTIONS,\n  PRIMAL_FEEDBACK,\n  PRIMAL_FORMS,\n  PrimalConfirm,\n  PrimalPreferences,\n  PrimalTheme,\n} from '@mycelium-llc/primal-angular';\n\nexport type Notice = 'reports' | 'comments' | 'summary';\n\n/** What the page needs from your app. Each promise throws when the change wasn't saved. */\nexport abstract class SettingsStore {\n  abstract readonly profile: Signal<{ name: string; email: string }>;\n  abstract readonly notices: Signal<Record<Notice, boolean>>;\n  abstract saveProfile(profile: { name: string; email: string }): Promise<void>;\n  abstract saveNotice(notice: Notice, on: boolean): Promise<void>;\n  /** Primal shows the theme; your app keeps it, and sets PrimalPreferences.theme from it when it starts. */\n  abstract saveTheme(theme: PrimalTheme): void;\n  abstract deleteAccount(): Promise<void>;\n}\n\nconst SECTIONS = [\n  { slug: 'profile', title: 'Profile' },\n  { slug: 'notifications', title: 'Notifications' },\n  { slug: 'appearance', title: 'Appearance' },\n  { slug: 'account', title: 'Account' },\n];\n\n@Component({\n  selector: 'app-settings',\n  imports: [PRIMAL_FORMS, PRIMAL_ACTIONS, PRIMAL_FEEDBACK, RouterLink],\n  template: `\n    <h1>Settings</h1>\n    <div class=\"pr-settings\">\n      <nav aria-label=\"Settings\">\n        <ul class=\"pr-nav-list\">\n          @for (s of sections; track s.slug) {\n            <li><a [routerLink]=\"['/settings', s.slug]\" [attr.aria-current]=\"s === current() ? 'page' : null\">{{ s.title }}</a></li>\n          }\n        </ul>\n      </nav>\n\n      <section aria-labelledby=\"section-title\">\n        <h2 id=\"section-title\">{{ current().title }}</h2>\n        @switch (current().slug) {\n          @case ('profile') {\n            <!-- Several fields: one form, saved with its button, which says \"Saved\". -->\n            <form #form primalForm>\n              @if (profileFailed()) {\n                <primal-alert tone=\"danger\" title=\"Your changes weren't saved\" [live]=\"true\">\n                  <p>What you typed is still here. Try again in a moment.</p>\n                </primal-alert>\n              }\n              <primal-field label=\"Your name\">\n                <input primalControl name=\"name\" autocomplete=\"name\" required pattern=\".*\\\\S.*\" [value]=\"store.profile().name\" />\n              </primal-field>\n              <primal-field label=\"Email\" description=\"Where receipts and sign-in links go.\">\n                <input primalControl type=\"email\" name=\"email\" autocomplete=\"email\" required [value]=\"store.profile().email\" />\n              </primal-field>\n              <div class=\"pr-form-actions\">\n                <button primalButton type=\"submit\" emphasis=\"primary\" [run]=\"saveProfile(form)\">Save Changes</button>\n              </div>\n            </form>\n          }\n          @case ('notifications') {\n            <!-- A switch saves at once: its move is the answer. Only a failure speaks, and moves it back. -->\n            <div class=\"pr-stack\">\n              @for (n of notices; track n.key) {\n                <primal-field [label]=\"n.label\" [description]=\"n.description\">\n                  <input #toggle type=\"checkbox\" role=\"switch\" [checked]=\"store.notices()[n.key]\" (change)=\"saveNotice(n.key, toggle)\"\n                    [primalControl]=\"unsaved() === n.key ? 'This wasn’t saved. Try again in a moment.' : null\" />\n                </primal-field>\n              }\n            </div>\n          }\n          @case ('appearance') {\n            <primal-field-group legend=\"Theme\" [cards]=\"true\">\n              @for (t of themes; track t.value) {\n                <primal-field [label]=\"t.label\" [description]=\"t.description\">\n                  <input primalControl type=\"radio\" name=\"theme\" [value]=\"t.value\" [checked]=\"preferences.theme() === t.value\"\n                    (change)=\"chooseTheme(t.value)\" />\n                </primal-field>\n              }\n            </primal-field-group>\n          }\n          @case ('account') {\n            <!-- What can't be undone sits last, apart, and is asked once. -->\n            <h3>Delete your account</h3>\n            <p>Your reports and settings go with it, for good.</p>\n            @if (deleteFailed()) {\n              <primal-alert tone=\"danger\" title=\"Your account wasn't deleted\" [live]=\"true\">\n                <p>Everything is still here. Try again in a moment.</p>\n              </primal-alert>\n            }\n            <button primalButton type=\"button\" kind=\"destructive\" (click)=\"deleteAccount()\">Delete Account</button>\n          }\n        }\n      </section>\n    </div>\n  `,\n})\nexport class SettingsPage {\n  protected readonly store = inject(SettingsStore);\n  protected readonly preferences = inject(PrimalPreferences);\n  private readonly confirm = inject(PrimalConfirm);\n  private readonly router = inject(Router);\n\n  /** From the address. One that doesn't exist shows the first. */\n  readonly section = input<string>();\n  protected readonly sections = SECTIONS;\n  protected readonly current = computed(() => SECTIONS.find((s) => s.slug === this.section()) ?? SECTIONS[0]);\n\n  protected readonly profileFailed = signal(false);\n  protected saveProfile(form: HTMLFormElement) {\n    return async () => {\n      this.profileFailed.set(false);\n      const answers = new FormData(form);\n      try {\n        await this.store.saveProfile({ name: String(answers.get('name')).trim(), email: String(answers.get('email')).trim() });\n        return 'Saved';\n      } catch {\n        this.profileFailed.set(true);\n        return;\n      }\n    };\n  }\n\n  protected readonly notices: { key: Notice; label: string; description: string }[] = [\n    { key: 'reports', label: 'When a report is ready', description: 'Reports you made or follow.' },\n    { key: 'comments', label: 'When someone comments', description: 'Only on reports you own.' },\n    { key: 'summary', label: 'A weekly summary', description: 'Mondays at 09:00.' },\n  ];\n  protected readonly unsaved = signal<Notice | null>(null);\n  protected async saveNotice(notice: Notice, toggle: HTMLInputElement): Promise<void> {\n    this.unsaved.set(null);\n    try {\n      await this.store.saveNotice(notice, toggle.checked);\n      if (this.unsaved() === notice) this.unsaved.set(null);\n    } catch {\n      // Back to what is saved, however many times it was pressed meanwhile.\n      toggle.checked = this.store.notices()[notice];\n      this.unsaved.set(notice);\n    }\n  }\n\n  protected readonly themes: { value: PrimalTheme; label: string; description: string }[] = [\n    { value: 'system', label: 'Follow the system', description: 'Light or dark, as your device says.' },\n    { value: 'light', label: 'Light', description: 'Ink on white, always.' },\n    { value: 'dark', label: 'Dark', description: 'White on ink, always.' },\n  ];\n\n  protected chooseTheme(theme: PrimalTheme): void {\n    this.preferences.theme.set(theme);\n    this.store.saveTheme(theme);\n  }\n\n  protected readonly deleteFailed = signal(false);\n  protected async deleteAccount(): Promise<void> {\n    this.deleteFailed.set(false);\n    const yes = await this.confirm.ask({\n      title: 'Delete your account for good?',\n      body: 'Your reports and settings go with it. This can’t be undone.',\n      confirm: 'Delete Account',\n      cancel: 'Keep Account',\n      kind: 'destructive',\n    });\n    if (!yes) return;\n    try {\n      await this.store.deleteAccount();\n      await this.router.navigateByUrl('/');\n    } catch {\n      this.deleteFailed.set(true);\n    }\n  }\n}\n"
       },
       "example": "/surfaces/settings"
     }

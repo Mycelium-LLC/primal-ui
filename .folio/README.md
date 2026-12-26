@@ -30,7 +30,8 @@ Addresses are `primal/<feature>/<requirement>`. Statements never name a screen, 
 | 1.1.1 | Says how to get it today (npm is coming; build from a clone until then) | shipped 2026-12-26 (#15 → 3e315af, tag 1.1.1), live at primal.myceliumllc.dev |
 | 1.2.0 | Right the first time (every part to a written standard, exact values and docs in the packages, Hebrew words) | shipped 2026-12-26 (#16 → 2f96089, tag 1.2.0), live at primal.myceliumllc.dev |
 | 1.3.0 | Whole pages to copy (sign-in, settings, list and detail, working as they stand) | shipped 2026-12-26 (#17 → 4d429b6, tag 1.3.0), live at primal.myceliumllc.dev |
-| 1.3.1 | The pages to copy, tightened (QA's notes on 1.3.0) | in QA 2026-12-26 |
+| 1.3.1 | The pages to copy, tightened (QA's notes on 1.3.0) | QA passed; merged 2026-12-26 (#18 → ee1c3ca), waiting for its tag |
+| 1.4.0 | Ask before acting (an agent's step approved by a person, and a work list) | in QA 2026-12-26 |
 
 ## Checking
 
