@@ -22,6 +22,8 @@ export abstract class SettingsStore {
   abstract readonly notices: Signal<Record<Notice, boolean>>;
   abstract saveProfile(profile: { name: string; email: string }): Promise<void>;
   abstract saveNotice(notice: Notice, on: boolean): Promise<void>;
+  /** Primal shows the theme; your app keeps it, and sets PrimalPreferences.theme from it when it starts. */
+  abstract saveTheme(theme: PrimalTheme): void;
   abstract deleteAccount(): Promise<void>;
 }
 
@@ -58,7 +60,7 @@ const SECTIONS = [
                 </primal-alert>
               }
               <primal-field label="Your name">
-                <input primalControl name="name" autocomplete="name" required [value]="store.profile().name" />
+                <input primalControl name="name" autocomplete="name" required pattern=".*\\S.*" [value]="store.profile().name" />
               </primal-field>
               <primal-field label="Email" description="Where receipts and sign-in links go.">
                 <input primalControl type="email" name="email" autocomplete="email" required [value]="store.profile().email" />
@@ -84,7 +86,7 @@ const SECTIONS = [
               @for (t of themes; track t.value) {
                 <primal-field [label]="t.label" [description]="t.description">
                   <input primalControl type="radio" name="theme" [value]="t.value" [checked]="preferences.theme() === t.value"
-                    (change)="preferences.theme.set(t.value)" />
+                    (change)="chooseTheme(t.value)" />
                 </primal-field>
               }
             </primal-field-group>
@@ -138,12 +140,12 @@ export class SettingsPage {
   ];
   protected readonly unsaved = signal<Notice | null>(null);
   protected async saveNotice(notice: Notice, toggle: HTMLInputElement): Promise<void> {
-    const on = toggle.checked;
     this.unsaved.set(null);
     try {
-      await this.store.saveNotice(notice, on);
+      await this.store.saveNotice(notice, toggle.checked);
     } catch {
-      toggle.checked = !on;
+      // Back to what is saved, however many times it was pressed meanwhile.
+      toggle.checked = this.store.notices()[notice];
       this.unsaved.set(notice);
     }
   }
@@ -153,6 +155,11 @@ export class SettingsPage {
     { value: 'light', label: 'Light', description: 'Ink on white, always.' },
     { value: 'dark', label: 'Dark', description: 'White on ink, always.' },
   ];
+
+  protected chooseTheme(theme: PrimalTheme): void {
+    this.preferences.theme.set(theme);
+    this.store.saveTheme(theme);
+  }
 
   protected readonly deleteFailed = signal(false);
   protected async deleteAccount(): Promise<void> {

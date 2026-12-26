@@ -28,8 +28,9 @@ Addresses are `primal/<feature>/<requirement>`. Statements never name a screen, 
 | 1.0.1 | On npm (full metadata, a README with the mark per package, Trusted Publishing) | shipped 2026-11-15 (#11 → c955b35, tag 1.0.1); npm after the first manual publish |
 | 1.1.0 | Readable without a browser (prerendered pages, a head and a markdown twin each, llms.txt, sitemap, a real 404) | shipped 2026-12-13 (#13 → f36873b, tag 1.1.0), live at primal.myceliumllc.dev |
 | 1.1.1 | Says how to get it today (npm is coming; build from a clone until then) | shipped 2026-12-26 (#15 → 3e315af, tag 1.1.1), live at primal.myceliumllc.dev |
-| 1.2.0 | Right the first time (every part to a written standard, exact values and docs in the packages, Hebrew words) | QA passed; merged 2026-12-26 (#16 → 2f96089), waiting for its tag |
-| 1.3.0 | Whole pages to copy (sign-in, settings, list and detail, working as they stand) | in QA 2026-12-26 |
+| 1.2.0 | Right the first time (every part to a written standard, exact values and docs in the packages, Hebrew words) | shipped 2026-12-26 (#16 → 2f96089, tag 1.2.0), live at primal.myceliumllc.dev |
+| 1.3.0 | Whole pages to copy (sign-in, settings, list and detail, working as they stand) | shipped 2026-12-26 (#17 → 4d429b6, tag 1.3.0), live at primal.myceliumllc.dev |
+| 1.3.1 | The pages to copy, tightened (QA's notes on 1.3.0) | in QA 2026-12-26 |
 
 ## Checking
 

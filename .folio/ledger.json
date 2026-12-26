@@ -1992,7 +1992,7 @@
       "version": "1.2.0",
       "name": "Right the first time",
       "track": "Distribution",
-      "status": "QA passed it 2026-12-26 (B). Merged as 2f96089, waiting for its tag.",
+      "status": "Shipped 2026-12-26.",
       "dependsOn": [
         "1.1.1"
       ],
@@ -2036,7 +2036,7 @@
       "version": "1.3.0",
       "name": "Whole pages to copy",
       "track": "Distribution",
-      "status": "In QA 2026-12-26.",
+      "status": "Shipped 2026-12-26.",
       "dependsOn": [
         "1.2.0"
       ],
@@ -2067,6 +2067,42 @@
       ],
       "rollout": "Merged and tagged 1.3.0 once 1.2.0 is tagged; the site deploys on the tag. A language object of your own needs one more entry: options(count).",
       "doneWhen": "The live site states 1.3.0, the three contract pages show a whole page, and /showcase/content/cells leads to Search.",
+      "mutations": []
+    },
+    {
+      "kind": "release",
+      "state": "approved",
+      "pending": null,
+      "plannedFor": null,
+      "makesTrue": [],
+      "globalOrIrreversible": false,
+      "businessMeasure": "A person or a coding agent starts a sign-in, a settings area or a list of things from a page that already works.",
+      "version": "1.3.1",
+      "name": "The pages to copy, tightened",
+      "track": "Distribution",
+      "status": "In QA 2026-12-26.",
+      "dependsOn": [
+        "1.3.0"
+      ],
+      "goal": "The three pages people copy hold up in the cases QA found.",
+      "usersSee": "No blank screen on a phone while an item loads, no names made of spaces, and focus that stays with the person.",
+      "size": "XS",
+      "items": [
+        {
+          "text": "*Done 2026-12-26:* List and detail shows a way back and the item's shape while a direct link waits.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-26:* A required answer of only spaces is asked for again, in English and Hebrew; the three pages and the field contract use it.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-26:* Focus follows what replaced a sent form or a cleared search; a switch pressed twice while saving fails ends on what is saved; the theme is handed to the app to keep; the gate keeps its room at a phone's edges.",
+          "state": "done"
+        }
+      ],
+      "rollout": "Merged and tagged 1.3.1 after 1.3.0; the site deploys on the tag. No API removed.",
+      "doneWhen": "The live site states 1.3.1 and QA's six notes on 1.3.0 no longer happen.",
       "mutations": []
     }
   ],
@@ -2333,6 +2369,44 @@
           "items": [
             1,
             2
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.0",
+      "name": "Right the first time",
+      "date": "2026-12-26",
+      "deployed": "Deploy workflow on tag 1.2.0 (run 51871709649) green: primal.myceliumllc.dev /version.json states 1.2.0 2f96089, and an old contract address redirects. Publish run 51871709648 green, every package skipped as not on npm yet.",
+      "delivered": "Every part to a written standard, exact values and docs in the packages, Hebrew words, agents told apart (primal-ui#16 merged 2f96089, tag 1.2.0, GitHub release).",
+      "delivers": [
+        {
+          "milestone": "1.2.0",
+          "items": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.3.0",
+      "name": "Whole pages to copy",
+      "date": "2026-12-26",
+      "deployed": "Deploy workflow on tag 1.3.0 (run 51872029696) green: primal.myceliumllc.dev /version.json states 1.3.0 4d429b6, and /showcase/content/cells redirects to Search. Publish run 51872029657 green, every package skipped as not on npm yet.",
+      "delivered": "Whole pages for Authentication, Settings and List and detail; the Search page; language, choice card and spacing fixes; a deploy check that waits (primal-ui#17 merged 4d429b6, tag 1.3.0, GitHub release).",
+      "delivers": [
+        {
+          "milestone": "1.3.0",
+          "items": [
+            1,
+            2,
+            3,
+            4,
+            5
           ]
         }
       ]

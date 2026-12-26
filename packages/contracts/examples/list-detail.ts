@@ -66,7 +66,7 @@ export abstract class ReportStore {
           </ul>
         } @else if (query()) {
           <primal-empty [title]="'No report matches “' + query() + '”'" reason="Check the spelling, or try a shorter word.">
-            <button primalButton type="button" (click)="query.set('')">Clear Search</button>
+            <button primalButton type="button" (click)="query.set(''); box.focus()">Clear Search</button>
           </primal-empty>
         } @else {
           <primal-empty title="No reports yet" reason="Reports you make are listed here." />
@@ -88,11 +88,21 @@ export abstract class ReportStore {
             <dt>Owner</dt>
             <dd>{{ r.owner }}</dd>
           </dl>
-        } @else if (slug() && store.all()) {
+        } @else if (slug() && !store.all()) {
+          <!-- A link straight to an item, before the answer arrives: the way back works, and the shape shows. -->
+          <div class="pr-stack">
+            <a class="pr-split-back" routerLink="/reports">← All reports</a>
+            <div class="pr-stack" role="group" aria-busy="true" aria-label="Loading the report">
+              <primal-skeleton shape="text" />
+              <primal-skeleton shape="text" />
+              <primal-skeleton shape="text" />
+            </div>
+          </div>
+        } @else if (slug()) {
           <primal-empty title="This report isn't here" reason="It may have been deleted, or the link has a typo.">
             <a primalButton routerLink="/reports" kind="navigational">Show All Reports</a>
           </primal-empty>
-        } @else if (!slug()) {
+        } @else {
           <primal-empty title="Choose a report" reason="Pick one from the list to read it here." />
         }
       </section>
@@ -107,7 +117,7 @@ export abstract class ReportStore {
           </primal-alert>
         }
         <primal-field label="Report name">
-          <input #name primalControl name="name" required [value]="typed()" (input)="typed.set(name.value)" />
+          <input #name primalControl name="name" required pattern=".*\\S.*" [value]="typed()" (input)="typed.set(name.value)" />
         </primal-field>
       </form>
       <div class="pr-dialog-actions" dialog-actions>

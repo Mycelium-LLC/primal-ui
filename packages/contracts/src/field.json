@@ -56,6 +56,9 @@
     "angular": [
       "primal-field",
       "input[primalControl], select[primalControl], textarea[primalControl]"
+    ],
+    "notes": [
+      "An answer made only of spaces counts as an answer to the browser. Add pattern=\".*\\S.*\" to a required text field that must hold words, and Primal asks for it again as if it were empty."
     ]
   },
   "usage": {

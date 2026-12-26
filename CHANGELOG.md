@@ -2,6 +2,14 @@
 
 Every release of Mycelium Primal, newest first. Each one's full plan is in [`.folio/`](.folio/README.md), and its QA record in [`docs/qa/`](docs/qa/).
 
+## 1.3.1 — The pages to copy, tightened (2026-12-26)
+
+- **List and detail:** a link straight to an item shows a way back and the item's shape while it loads. On a phone the screen was blank.
+- **An answer made only of spaces is asked for again** where the field has `required` and `pattern=".*\S.*"`. The three pages have it on their name fields.
+- **Focus stays with the person** after Clear Search, and after a reset or sign-up is sent.
+- **Settings:** a switch pressed twice while saving fails ends on what is saved, and the theme is handed to your app to keep.
+- Sign in, sign up and reset keep their distance from a phone's edges.
+
 ## 1.3.0 — Whole pages to copy (2026-12-26)
 
 - **Three whole pages, ready to copy.** Authentication (sign in, sign up, reset), Settings, and List and detail each come as a complete Angular page, with what shows while it waits, when there is nothing and when saving fails. You supply the data. They are on each part's page and in the packages' docs, and they are compiled from the packed packages before every release.
