@@ -22,6 +22,28 @@ npm install --save-dev @myceliumllc/primal-contracts
 
 ## In 30 seconds
 
+Test your Angular app's templates against the UX rules Primal's parts carry, before every build:
+
+```json
+"scripts": {
+  "prebuild": "primal-ux-check src",
+  "build": "ng build"
+}
+```
+
+```
+src/app/post.html:12:3  This button can be disabled, and nothing says why. Give a Primal button the reason instead: [unavailable]="photo() ? null : 'Add a photo first.'".  [disabled-says-why]
+```
+
+A broken rule stops the build. It uses your app's own `@angular/compiler` and `typescript`, and reads `.html` templates and the ones inside components. Where a rule doesn't fit, allow that one place in the line above, with the reason:
+
+```html
+<!-- primal-ok disabled-says-why: the first page has nothing before it -->
+<button type="button" [disabled]="page() === 1">Previous</button>
+```
+
+The rules so far are about buttons and tabs that can be disabled. Each is in its part's contract, under `checks`. For missing labels and picture descriptions, use [angular-eslint's template rules](https://www.npmjs.com/package/@angular-eslint/eslint-plugin-template).
+
 Check a folder of your own contracts against Primal's schema:
 
 ```bash
@@ -55,7 +77,7 @@ Each contract carries what you need to write the part without opening its source
 | [`@myceliumllc/primal-tokens`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/tokens) | The design tokens: CSS custom properties and JSON, light and dark |
 | [`@myceliumllc/primal-css`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/css) | Classless CSS: plain HTML reads right, plus layout and component classes |
 | [`@myceliumllc/primal-angular`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/angular) | The Angular 22+ adapter |
-| [`@myceliumllc/primal-contracts`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/contracts) | Every component's contract as JSON, and a checker for your own |
+| [`@myceliumllc/primal-contracts`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/contracts) | Every component's contract as JSON, a UX check for your app, and a checker for your own contracts |
 
 All four share one version. Mycelium Primal is an open-source design system by [Mycelium](https://myceliumllc.dev), built from first principles: use it as it is, or [fork it](https://github.com/Mycelium-LLC/primal-ui/blob/main/docs/fork.md) into your own.
 

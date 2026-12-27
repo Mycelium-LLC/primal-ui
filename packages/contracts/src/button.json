@@ -52,11 +52,19 @@
     "In a block that hydrates on interaction or on hover, or never, use disabled and write the reason beside it. [unavailable] does no harm there, but it can't promise to say why: a press on it doesn't wake the block."
   ],
   "dont": [
+    "aria-disabled without [unavailable] on a page made on the server: a press before the scripts are ready still does the work.",
     "Two primary buttons in one place.",
     "A Delete beside Save at the same weight.",
     "A button that only navigates.",
     "[disabled], or aria-disabled alone, on a button people will want to press: nothing says why.",
     "A submit button held back until a form is complete. Let people send it, and each field says what is missing."
+  ],
+  "checks": [
+    {
+      "id": "disabled-says-why",
+      "says": "This button can be disabled, and nothing says why.",
+      "fix": "Give a Primal button the reason instead: [unavailable]=\"photo() ? null : 'Add a photo first.'\"."
+    }
   ],
   "api": {
     "css": [

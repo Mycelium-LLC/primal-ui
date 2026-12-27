@@ -93,6 +93,35 @@
     "dont": {
       "$ref": "#/$defs/lines"
     },
+    "checks": {
+      "type": "array",
+      "description": "The UX rules a build can test an app's templates against, with primal-ux-check. Each is tested in ux-check.mjs.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "says",
+          "fix"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z-]+$"
+          },
+          "says": {
+            "type": "string",
+            "minLength": 10,
+            "description": "What is wrong for the person using it."
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 10,
+            "description": "What to write instead."
+          }
+        }
+      }
+    },
     "api": {
       "type": "object",
       "additionalProperties": false,

@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { PrimalMenu, PrimalMenuItem, PrimalMenuTrigger } from '../navigation/menu';
+import { PrimalTooltip } from '../top-layers/tooltip';
 import { PRIMAL_ACTIONS } from './index';
 
 @Component({
@@ -126,6 +127,63 @@ describe('unavailable', () => {
     fixture.detectChanges();
     press('ArrowDown');
     expect(open.has(menu)).toBe(true);
+    fixture.destroy();
+  });
+
+  it('puts your own aria-disabled back, and the button stays stopped', () => {
+    @Component({ imports: [PRIMAL_ACTIONS], template: `<button primalButton type="button" aria-disabled="true" aria-describedby="x" [unavailable]="reason()" (click)="presses = presses + 1">Send Post</button>` })
+    class Own {
+      readonly reason = signal<string | null>('Add a photo first.');
+      presses = 0;
+    }
+    const fixture = TestBed.createComponent(Own);
+    fixture.detectChanges();
+    fixture.componentInstance.reason.set(null);
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    button.click();
+    expect(fixture.componentInstance.presses).toBe(0);
+  });
+
+  it('warns about a reason without words', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    @Component({ imports: [PRIMAL_ACTIONS], template: `<button primalButton type="button" unavailable>Send Post</button>` })
+    class Bare {}
+    TestBed.createComponent(Bare).detectChanges();
+    expect(warn.mock.calls.flat().join()).toContain('"Send Post" has [unavailable] with no words');
+    warn.mockRestore();
+  });
+
+  it('stops a middle click on a link, and says why', () => {
+    @Component({ imports: [PRIMAL_ACTIONS], template: `<a primalButton href="#post" unavailable="Save the post first.">Open Post</a>` })
+    class Linked {}
+    const fixture = TestBed.createComponent(Linked);
+    document.body.append(fixture.nativeElement);
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('a') as HTMLElement;
+    const middle = new MouseEvent('auxclick', { button: 1, bubbles: true, cancelable: true });
+    link.dispatchEvent(middle);
+    expect(middle.defaultPrevented).toBe(true);
+    expect(open.has(link.nextElementSibling!)).toBe(true);
+    const right = new MouseEvent('auxclick', { button: 2, bubbles: true, cancelable: true });
+    link.dispatchEvent(right);
+    expect(right.defaultPrevented).toBe(false);
+    fixture.destroy();
+  });
+
+  it('shows the reason instead of its tooltip, never both', () => {
+    @Component({ imports: [PRIMAL_ACTIONS, PrimalTooltip], template: `<button primalIconButton type="button" label="Copy Link" primalTooltip="Copies it, ⌘C" unavailable="Publish the post first.">+</button>` })
+    class Both {}
+    const fixture = TestBed.createComponent(Both);
+    document.body.append(fixture.nativeElement);
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    const tooltip = fixture.nativeElement.querySelector('.pr-tooltip') as HTMLElement;
+    tooltip.showPopover();
+    button.click();
+    expect(open.has(tooltip)).toBe(false);
+    expect([...open].map((el) => el.textContent)).toEqual(['Publish the post first.']);
     fixture.destroy();
   });
 });

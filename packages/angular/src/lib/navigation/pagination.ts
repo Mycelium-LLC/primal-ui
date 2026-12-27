@@ -15,6 +15,7 @@ import { PrimalPreferences } from '../preferences';
     <nav [attr.aria-label]="label() ?? words().pages">
       <ul>
         <li>
+          <!-- primal-ok disabled-says-why: the first page has nothing before it -->
           <button type="button" [disabled]="page() <= 1" (click)="page.set(page() - 1)">{{ previous() ?? words().previousPage }}</button>
         </li>
         @for (p of shown(); track $index) {
@@ -27,6 +28,7 @@ import { PrimalPreferences } from '../preferences';
           </li>
         }
         <li>
+          <!-- primal-ok disabled-says-why: the last page has nothing after it -->
           <button type="button" [disabled]="page() >= pages()" (click)="page.set(page() + 1)">{{ next() ?? words().nextPage }}</button>
         </li>
       </ul>

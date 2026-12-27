@@ -61,7 +61,15 @@
   you override a token: a token keeps its meaning in every theme.
 </p>
 
-<h2>4. Tell your coding agent</h2>
+<h2>4. Let the build check it</h2>
+<p>
+  Primal's parts carry UX rules a build can test. Install <code>&#64;myceliumllc/primal-contracts</code> as a dev dependency and run
+  <code>primal-ux-check</code> before each build. It stops on a button or a tab that can be disabled and doesn't say why, and names the file,
+  the line and what to write instead.
+</p>
+<pre><code>{{ check }}</code></pre>
+
+<h2>5. Tell your coding agent</h2>
 <p>
   Primal's docs ship inside its packages, so an agent reads them in your own project, for the version you installed: each part's
   markup, its inputs with their types and defaults, and the exact value of every attribute. Say so once, in <code>AGENTS.md</code>

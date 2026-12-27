@@ -17,6 +17,8 @@ export interface Contract {
   failures: string[];
   do: string[];
   dont: string[];
+  /** The rules a build can test with primal-ux-check. */
+  checks?: { id: string; says: string; fix: string }[];
   api: {
     css: string[];
     angular?: string[];

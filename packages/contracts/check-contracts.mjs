@@ -13,6 +13,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readAdapter } from './adapter-api.mjs';
+import { tests } from './ux-check.mjs';
 import { validateFolder } from './validate.mjs';
 
 function* walkText(dir) {
@@ -29,12 +30,14 @@ const here = join(root, 'packages/contracts');
 const { contracts, problems } = validateFolder(join(here, 'src'));
 
 // Every Angular part the adapter declares is named by a contract.
+/** Parts of a part, never written by an app. */
+const INTERNAL = new Set(['button[primalTabButton]']);
 const selectors = new Set();
 const walk = (dir) => {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) walk(path);
-    else if (entry.name.endsWith('.ts')) for (const m of readFileSync(path, 'utf8').matchAll(/selector:\s*'([^']+)'/g)) selectors.add(m[1]);
+    else if (entry.name.endsWith('.ts')) for (const m of readFileSync(path, 'utf8').matchAll(/selector:\s*'([^']+)'/g)) if (!INTERNAL.has(m[1])) selectors.add(m[1]);
   }
 };
 walk(join(root, 'packages/angular/src/lib'));
@@ -66,6 +69,11 @@ for (const { file, c } of contracts)
 // Primal's own, or a site's: nobody writes them on a part.
 const SITE_ONLY = new Set(['data-theme', 'data-above', 'data-early']);
 for (const key of drawn) if (!written.has(key) && !SITE_ONLY.has(key)) problems.push(`primal.css draws ${key}, which no contract writes down`);
+
+// Every UX rule a contract carries is one the checker tests, and the other way round.
+const carried = contracts.flatMap(({ file, c }) => (c.checks ?? []).map(({ id }) => ({ file, id })));
+for (const { file, id } of carried) if (!tests[id]) problems.push(`${file}: the check "${id}" is not tested in ux-check.mjs`);
+for (const id of Object.keys(tests)) if (carried.filter((r) => r.id === id).length !== 1) problems.push(`ux-check.mjs tests "${id}", which must be in exactly one contract`);
 
 // Every example is a page the showcase has.
 const routes = readFileSync(join(root, 'apps/showcase/src/app/app.routes.ts'), 'utf8');

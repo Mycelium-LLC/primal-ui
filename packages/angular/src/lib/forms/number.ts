@@ -22,6 +22,7 @@ const REPEAT = 80;
   selector: 'primal-number',
   host: { class: 'pr-number', '[class.pr-number-disabled]': 'disabled()' },
   template: `
+    <!-- primal-ok disabled-says-why: the number beside it is at its lowest -->
     <button type="button" class="pr-number-step" tabindex="-1" [attr.aria-label]="words().decrease(label())" [disabled]="disabled() || atMin()"
       (pointerdown)="hold($event, -1)" (click)="$event.detail === 0 && stepBy(-1)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12" /></svg>
@@ -32,6 +33,7 @@ const REPEAT = 80;
         <span class="pr-number-unit" aria-hidden="true">{{ unit() }}</span>
       }
     </span>
+    <!-- primal-ok disabled-says-why: the number beside it is at its highest -->
     <button type="button" class="pr-number-step" tabindex="-1" [attr.aria-label]="words().increase(label())" [disabled]="disabled() || atMax()"
       (pointerdown)="hold($event, 1)" (click)="$event.detail === 0 && stepBy(1)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>

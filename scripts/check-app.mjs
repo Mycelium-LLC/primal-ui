@@ -32,12 +32,12 @@ cpSync(join(root, 'packages/contracts/examples'), join(work, 'src/primal-example
 const pkg = JSON.parse(readFileSync(join(work, 'package.json'), 'utf8'));
 // The packages' scope, read from the tokens package, so a fork that renames them checks its own.
 const scope = JSON.parse(readFileSync(join(root, 'packages/tokens/package.json'), 'utf8')).name.split('/')[0] + '/';
-for (const name of Object.keys(pkg.dependencies)) if (name.startsWith(scope)) delete pkg.dependencies[name];
+for (const list of [pkg.dependencies, pkg.devDependencies]) for (const name of Object.keys(list)) if (name.startsWith(scope)) delete list[name];
 writeFileSync(join(work, 'package.json'), JSON.stringify(pkg, null, 2));
 const run = (cmd) => execSync(cmd, { cwd: work, stdio: 'inherit' });
 run('npm install --no-audit --no-fund');
 run(`npm install --no-audit --no-fund ${tarballs.map((t) => JSON.stringify(t)).join(' ')}`);
-run(`npx ng build --output-path dist/app ${buildArgs.join(' ')}`);
+run(`npm run build -- --output-path dist/app ${buildArgs.join(' ')}`);
 if (out) cpSync(join(work, 'dist/app/browser'), out, { recursive: true });
 console.log(`✔ ${app} builds from the packed packages${out ? `, copied to ${out}` : ''}`);
 rmSync(work, { recursive: true, force: true });

@@ -60,13 +60,14 @@ const page = (block) => {
       const body = around === 'around' ? `<div><span data-wake>Post</span>${html}</div>` : html;
       const target = /popover|command/.test(kind) ? `<div popover="manual" [id]="'target:' + id">A post</div>` : '';
       const inside = places[place](block, body).replace(TO, place === 'linked' ? `[attr.form]="'form:' + id"` : '');
+      if (/loading/.test(kind)) cells.push('    <!-- primal-ok disabled-says-why: it is disabled only while the server loads, to test just that -->');
       // A @let is known in its own view only, so each cell has one.
       cells.push(`    @if (true) { @let id = '${block}/${around}/${place}/${kind}/' + reason; <section [attr.data-at]="id" (click)="row(id)">${inside}${target}</section> }`);
     };
     for (const [kind, html] of Object.entries(buttons)) for (const place of ['none', 'two']) cell(kind, html, place);
     for (const [kind, html] of Object.entries(senders)) for (const place of ['two', 'one', 'empty', 'other', 'linked', 'whole']) cell(kind, html, place);
   }
-  count += cells.length * REASONS.length;
+  count += cells.filter((cell) => cell.includes('@let')).length * REASONS.length;
   return `  @case ('${block}') {\n${cells.join('\n')}\n  }`;
 };
 writeFileSync(

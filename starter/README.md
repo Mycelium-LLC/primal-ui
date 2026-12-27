@@ -16,6 +16,7 @@ npm start          # http://localhost:4200
 
 - `angular.json` loads Primal's tokens, then its CSS, then `src/styles.css`, your theme.
 - `src/app/app.config.ts` turns on Primal's page transitions and route scrolling.
+- `npm run build` first runs `primal-ux-check`, which stops when a button can be disabled and doesn't say why.
 - `src/app/projects/` is the first screen. Every behaviour in it (busy buttons, focus kept after a delete, the toast's Undo) comes from Primal; the projects live in memory until you bring your data.
 
 ## Make it yours

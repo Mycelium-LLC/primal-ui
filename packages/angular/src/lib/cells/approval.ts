@@ -114,12 +114,16 @@ const matter = (asked: PrimalAsked) => JSON.stringify([asked.request, asked.acti
             <textarea primalControl rows="2" [value]="reason()" (input)="reason.set($any($event.target).value)" (keydown.escape)="keepDeciding()"></textarea>
           </primal-field>
           <div class="pr-approval-actions">
+            <!-- primal-ok disabled-says-why: held for a moment, so a double press on the last button does nothing here -->
             <button primalButton type="button" emphasis="primary" [busy]="sending()" [attr.aria-disabled]="held() ? 'true' : null" [run]="sendDecline">{{ declineLabel() ?? words().decline }}</button>
+            <!-- primal-ok disabled-says-why: the button beside it is working -->
             <button primalButton type="button" emphasis="quiet" [attr.aria-disabled]="sending() ? 'true' : null" (click)="keepDeciding()">{{ words().keepDeciding }}</button>
           </div>
         } @else {
           <div class="pr-approval-actions">
+            <!-- primal-ok disabled-says-why: held for a moment, so a double press on the last button does nothing here -->
             <button primalButton type="button" emphasis="primary" [attr.aria-describedby]="undoId" [busy]="sending()" [attr.aria-disabled]="held() ? 'true' : null" [run]="sendApprove">{{ goAhead() }}</button>
+            <!-- primal-ok disabled-says-why: held for a moment, so a double press on the last button does nothing here -->
             <button primalButton type="button" class="pr-approval-decline" [attr.aria-disabled]="sending() || held() ? 'true' : null" (click)="startDeclining()">{{ declineLabel() ?? words().decline }}</button>
           </div>
         }

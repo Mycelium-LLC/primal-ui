@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
-import { PRIMAL_TABLES } from '@myceliumllc/primal-angular';
+import { PRIMAL_ACTIONS, PRIMAL_TABLES } from '@myceliumllc/primal-angular';
 import {
   BLACK_MAX,
   WHITE_MIN,
@@ -30,7 +30,7 @@ const isOklch = (v: unknown): v is Oklch => Array.isArray(v) && v.length === 3 &
 /** The colour page: a project's three choices and a harmony, with every role derived live. */
 @Component({
   selector: 'pr-foundation-colour-page',
-  imports: [PRIMAL_TABLES],
+  imports: [PRIMAL_ACTIONS, PRIMAL_TABLES],
   templateUrl: './colour.html',
   styleUrl: './colour.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

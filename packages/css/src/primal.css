@@ -2227,7 +2227,7 @@ progress:indeterminate::-moz-progress-bar {
   color: var(--pr-color-text-muted);
 }
 
-.pr-tablist > [role='tab']:hover:not(:disabled) {
+.pr-tablist > [role='tab']:hover:not(:disabled, [aria-disabled='true']) {
   background: none;
   color: var(--pr-color-text);
 }
@@ -2241,7 +2241,8 @@ progress:indeterminate::-moz-progress-bar {
   outline-offset: calc(var(--pr-focus-offset) * -1);
 }
 
-.pr-tablist > [role='tab']:disabled {
+.pr-tablist > [role='tab']:is(:disabled, [aria-disabled='true']) {
+  background: none;
   color: color-mix(in oklab, var(--pr-color-text) 35%, var(--pr-color-surface));
 }
 
@@ -2499,6 +2500,7 @@ progress:indeterminate::-moz-progress-bar {
   line-height: var(--pr-leading-tight);
   text-align: start;
   white-space: normal;
+  overflow-wrap: anywhere;
   opacity: 1;
   transition:
     opacity var(--pr-duration-fast) var(--pr-ease-standard),
