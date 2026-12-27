@@ -25,7 +25,8 @@ const server = createServer((req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
   try {
     const file = join(site, path === '/' ? 'index.html' : path);
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file));
+    const body = readFileSync(file);
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);
   } catch {
     res.writeHead(404).end();
   }
@@ -159,6 +160,7 @@ try {
   for (const engine of process.argv.length > 2 ? process.argv.slice(2) : ['chromium']) {
     const options = engine !== 'chromium' ? {} : process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' };
     const browser = await engines[engine].launch(options);
+    console.log(`${engine} ${browser.version()}`);
     const run = (how, press, early) => check(engine, browser, how, press, early);
     await Promise.all([
       run('clicked', click, true),
