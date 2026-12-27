@@ -5,11 +5,8 @@ import { primalLayerId, primalPlace } from '../top-layers/place';
 
 const NAME = 'aria-disabled';
 const ABOUT = 'aria-describedby';
-/** On a button the server gave a reason, until this code runs. Its value is what the server took off, to put back. */
+/** On what the server held back, until this code runs. 'own' when the app had already disabled it. */
 const EARLY = 'data-early';
-/** Fields that send a form on Enter; with two or more, only a submit button does. */
-const SENDS = 'input:not([type=checkbox], [type=radio], [type=file], [type=range], [type=color], [type=hidden], [type=button], [type=submit], [type=reset], [type=image])';
-const SUBMIT = 'button:not([type=button], [type=reset]), input[type=submit], input[type=image]';
 
 /**
  * What a button does when it can't be pressed yet: it looks disabled, stays reachable, never does
@@ -19,10 +16,10 @@ const SUBMIT = 'button:not([type=button], [type=reset]), input[type=submit], inp
  * Call it once, in a constructor, before the button's own guard: it stops the press first.
  * A button that is working is left alone; it already shows why.
  *
- * A server's page can be pressed before any of this runs. What the browser would do on its own, the
- * server takes off (hold), and this code puts back (release). What Angular saves and hands
- * straight to (click), past every guard, gets the reason instead (answerSaved). Every state of
- * that handover is pressed in a browser by scripts/check-early-press.mjs.
+ * A server's page can be pressed before any of this runs, where no guard is listening. So there the
+ * browser itself holds it back: disabled, or inert on a link, which has no disabled. Nothing can be
+ * pressed, sent, reset or opened, and there is no press for Angular to save. This code lets go as it
+ * starts, with its guard in place. scripts/check-early-press.mjs presses every state of that.
  */
 export function primalUnavailable(reason: Signal<string | null | undefined>, working: () => boolean = () => false): void {
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -32,13 +29,13 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
   let tip: HTMLElement | undefined;
   let stop: AbortController | undefined;
   /** Whether this wrote aria-disabled: here, or on the server's page. */
-  let mine = release(host);
+  let mine = false;
   /** Pressed before the reason could be shown. */
   let asked = false;
   /** In the browser, with the page in place. Before that, an added element would not match the server's page. */
   const placed = signal(false);
   const server = isPlatformServer(inject(PLATFORM_ID));
-  /** The server runs this once more after the page's own bindings, such as a link's address. */
+  /** The server runs this once more after the page's own bindings, such as [disabled]. */
   const again = signal(false);
 
   const why = () => reason()?.trim() || null;
@@ -95,7 +92,6 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
     if (tip?.isConnected) answer();
     else asked = true;
   };
-  if (!server) answerSaved(host, () => !!why() && !working(), refuse);
 
   effect(() => {
     const words = why();
@@ -142,6 +138,7 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
     }
   };
   host.addEventListener('click', press, { capture: true });
+  mine = release(host);
   destroy.onDestroy(() => {
     host.removeEventListener('click', press, { capture: true });
     hide();
@@ -149,57 +146,22 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
   });
 }
 
-/** Takes off what the browser would do with a press on its own, on the server's page. */
+const HELD = (host: HTMLElement) => (host.tagName === 'A' ? 'inert' : 'disabled');
+
+/** Holds it back on the server's page. */
 function hold(host: HTMLElement): void {
-  const now: Record<string, string | null> = {};
-  const form = host.closest('form');
-  if (host.tagName === 'A') {
-    // Without its address it goes nowhere, and would leave the tab order.
-    now['href'] = null;
-    if (!host.hasAttribute('tabindex')) now['tabindex'] = '0';
-  } else if (form && host.matches(SUBMIT)) {
-    // As a plain button it can still be pressed, and wakes a block that waits for that. But when Enter
-    // in a field would then send the form without it, only disabled holds the form back.
-    const needed = form.querySelectorAll(SUBMIT).length === 1 && form.querySelectorAll(SENDS).length > 1;
-    if (needed) now['type'] = 'button';
-    else if (!host.hasAttribute('disabled')) now['disabled'] = '';
-  }
-  const had = Object.keys(now).map((name) => [name, host.getAttribute(name)]);
-  host.setAttribute(EARLY, had.length ? JSON.stringify(had) : '');
-  for (const [name, value] of Object.entries(now)) write(host, name, value);
+  const own = host.hasAttribute(HELD(host));
+  host.setAttribute(EARLY, own ? 'own' : '');
+  if (!own) host.setAttribute(HELD(host), '');
 }
 
-/** Puts back what the server took off. True when there was a server's reason on it. */
+/** Lets go of it. True when the server had held it. */
 function release(host: HTMLElement): boolean {
-  const had = host.getAttribute(EARLY);
-  if (had === null) return false;
+  const held = host.getAttribute(EARLY);
+  if (held === null) return false;
   host.removeAttribute(EARLY);
-  for (const [name, value] of had ? JSON.parse(had) : []) write(host, name, value);
+  if (held !== 'own') host.removeAttribute(HELD(host));
   return true;
-}
-
-function write(host: HTMLElement, name: string, value: string | null): void {
-  if (value === null) host.removeAttribute(name);
-  else host.setAttribute(name, value);
-}
-
-/**
- * Angular keeps the (click) handlers of a server's page on the element, and calls them with the
- * presses it saved. While there is a reason, it finds this answer there instead. Angular has no
- * public way to stop such a press; if the name it uses changes, check:early fails.
- */
-function answerSaved(host: HTMLElement, refused: () => boolean, answer: () => void): void {
-  if (!host.hasAttribute('jsaction')) return;
-  const saved = (event: Event) => {
-    event.stopPropagation();
-    answer();
-  };
-  class Handlers extends Map<string, ((event: Event) => void)[]> {
-    override get(type: string) {
-      return type === 'click' && refused() ? [saved] : super.get(type);
-    }
-  }
-  (host as unknown as { __jsaction_fns?: Handlers }).__jsaction_fns = new Handlers();
 }
 
 function silent(host: HTMLElement, how: string): void {

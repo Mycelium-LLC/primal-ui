@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 /**
- * Presses buttons on a server-made page while the browser takes it over, in a real browser. The page
- * (apps/early-press) holds every state of that handover: a reason that stays, goes away or comes;
- * on the page and in a block of every kind; alone there or not; every kind of button.
+ * Presses every kind of button on a server-made page while the browser takes it over, in a real
+ * browser (the page is written by apps/early-press/cells.mjs). A button with a reason must never do
+ * anything: not its (click) or [run], and nothing the browser does by itself either, so not send or
+ * clear its form, open a popover or follow its link.
  *
- *   - Pressed before the page's scripts are ready, or as what wakes its block: one with a reason
- *     never does its work, and the page goes nowhere.
- *   - Pressed again: it gives its reason, or does its work if the reason is gone.
+ *   - Pressed before the page's scripts are ready, and after, in every kind of block.
+ *   - Pressed again once it is awake: it gives its reason, or works if the reason is gone.
+ *   - In a block that hydrates on interaction or hover, a press on it does nothing, like on a
+ *     disabled button, and may not wake the block. The docs say not to use it there.
  *   - A button that is ready is pressed early too, and does its work, so the presses do arrive.
  *
- *   npx ng build early-press && node scripts/check-early-press.mjs [chromium|firefox|webkit …]
+ *   node apps/early-press/cells.mjs && npx ng build early-press && node scripts/check-early-press.mjs [chromium|firefox|webkit …]
  *
  * Chromium is the Chrome on this machine, or CHROMIUM_PATH; the others are Playwright's own.
  */
@@ -18,13 +20,14 @@ import { readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as engines from 'playwright-core';
+import { PAGES } from '../apps/early-press/src/pages.mjs';
 
 const site = fileURLToPath(new URL('../dist/early-press/browser', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const server = createServer((req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
   try {
-    const file = join(site, path === '/' ? 'index.html' : path);
+    const file = join(site, extname(path) ? path : `${path}/index.html`);
     const body = readFileSync(file);
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);
   } catch {
@@ -33,145 +36,165 @@ const server = createServer((req, res) => {
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const address = `http://127.0.0.1:${server.address().port}/`;
+const REASON = 'Add a photo first.';
 const problems = [];
 let checked = 0;
 
-/** Writes down which button the browser gave the last click to, before anything on the page can stop it. */
-const landing = () => addEventListener('click', (e) => (globalThis.landed = e.target.closest?.('[data-cell]')?.dataset.cell), true);
+/** Runs in the page before anything else: writes down what the browser does by itself, and stops it there. */
+function watch() {
+  const native = (globalThis.native = []);
+  const of = (el, name) => el.id?.startsWith(`${name}:`) && el.id.slice(name.length + 1);
+  const note = (what, id, e) => {
+    if (!id) return;
+    native.push(`${what} ${id}`);
+    e.preventDefault();
+  };
+  addEventListener('submit', (e) => note('sent', of(e.target, 'form'), e), true);
+  addEventListener('reset', (e) => note('cleared', of(e.target, 'form'), e), true);
+  addEventListener('beforetoggle', (e) => e.newState === 'open' && note('opened', of(e.target, 'target'), e), true);
+  addEventListener('click', (e) => (globalThis.landed = e.target.closest?.('[data-cell]')?.dataset.cell), true);
+  addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[href]');
+    if (link && !e.defaultPrevented) note('went', link.dataset.cell, e);
+  });
+  /** Everything done for one button, by the app or by the browser. */
+  globalThis.done = (id) => [
+    ...(globalThis.did ?? []).filter((d) => d === id || d === `form:${id}`),
+    ...native.filter((n) => n.endsWith(` ${id}`)),
+  ];
+}
+
+const held = (el) => el.matches(':disabled, [inert]');
+/** Where the middle of the button is, once it is in view, and whether it is held back. */
+const find = (button) =>
+  button.evaluate((el) => {
+    globalThis.landed = undefined;
+    el.scrollIntoView({ block: 'center' });
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2, held: el.matches(':disabled, [inert]') };
+  });
 const click = async (page, button) => {
   // The pointer sometimes comes down where the button was before a scroll. That press was on nothing, so it is made again.
   for (let tries = 0; tries < 4; tries++) {
-    await button.evaluate((el) => {
-      globalThis.landed = undefined;
-      el.scrollIntoView({ block: 'center' });
-    });
-    await button.click({ force: true, timeout: 5000 });
-    // A disabled button gets no click at all.
-    if (await button.evaluate((el) => el.disabled || globalThis.landed === el.dataset.cell)) return;
+    const { x, y, held } = await find(button);
+    await page.mouse.click(x, y);
+    // What the browser holds back gets no click at all.
+    if (held || (await button.evaluate((el) => globalThis.landed === el.dataset.cell))) return;
   }
   throw new Error(`could not press ${await button.getAttribute('data-cell')}`);
+};
+const hover = async (page, button) => {
+  const { x, y } = await find(button);
+  await page.mouse.move(0, 0);
+  await page.mouse.move(x, y);
 };
 const key = (name) => async (page, button) => {
   // Only if the button takes the focus: otherwise there is nothing for the key to press.
   if (await button.evaluate((el) => (el.focus(), el === document.activeElement))) await page.keyboard.press(name);
 };
+/** Enter in the first field of the button's form, wherever the form is. */
 const enterInField = async (page, button) => {
-  const field = button.locator('xpath=ancestor::form//input').first();
-  if (await field.count()) await field.press('Enter');
+  const focused = await button.evaluate((el) => {
+    const field = document.getElementById(`form:${el.dataset.cell}`)?.querySelector('input');
+    field?.focus();
+    return !!field;
+  });
+  if (focused) await page.keyboard.press('Enter');
 };
 
-/** One page, every one of its buttons pressed one after the other. `early`: before its scripts are ready. */
-async function check(engine, browser, how, press, early) {
+const parts = (id) => {
+  const [block, around, place, kind, reason] = id.split('/');
+  return { block, around, place, kind, reason };
+};
+
+/** One page (see pages.mjs), every one of its buttons pressed one after the other. `early`: before its scripts are ready. */
+async function check(engine, browser, path, how, press, early) {
+  const url = address + path;
   const context = await browser.newContext({ viewport: { width: 1000, height: 700 } });
   const page = await context.newPage();
   const say = (id, what) => problems.push(`${engine}, ${early ? 'before the scripts are ready' : 'once the page is ready'}, ${how}: ${id}: ${what}`);
   page.on('pageerror', (e) => say('the page', e.message.split('\n')[0]));
   page.on('console', (m) => m.type() === 'error' && say('the page', m.text().split('\n')[0]));
+  await page.addInitScript(watch);
   let release;
-  const held = new Promise((r) => (release = r));
+  const waiting = new Promise((r) => (release = r));
   await page.route('**/*.js', async (route) => {
-    await held;
+    await waiting;
     await route.continue();
   });
-  await page.addInitScript(landing);
-  await page.goto(address, { waitUntil: 'commit' });
-  await page.locator('[data-cell="ready"]').waitFor();
-  const cells = (await page.$$eval('[data-cell]', (els) => els.map((el) => el.dataset.cell))).filter((id) => press !== enterInField || id.includes('submit'));
+  await page.goto(url, { waitUntil: 'commit' });
+  await page.locator('footer').waitFor({ state: 'attached' });
+  const ids = (await page.$$eval('[data-cell]', (els) => els.map((el) => el.dataset.cell))).filter((id) => id !== 'ready' && (press !== enterInField || /submit|typeless/.test(id)));
+  const again = press === click ? click : key('Enter');
   const at = (id) => page.locator(`[data-cell="${id}"]`);
-  const works = async (id) => (await page.evaluate(() => globalThis.did ?? [])).filter((d) => d === id).length;
+  const done = (id) => page.evaluate((id) => globalThis.done(id), id);
   const ready = async () => {
     release();
-    await page.waitForFunction(() => globalThis.did && !document.querySelector('[data-cell^="page/"][data-early]'));
-    await page.waitForTimeout(500);
+    await page.waitForFunction(() => globalThis.openBlocks && !document.querySelector('[data-cell^="page/"][data-early]'));
+    await page.evaluate(() => globalThis.openBlocks());
+    await page.waitForTimeout(600);
   };
   if (!early) await ready();
 
-  const pressed = cells.filter((id) => {
-    const [, , reason, kind] = id.split('/');
-    // The server's page says nothing against these, so the browser itself sends the form or follows the link.
-    return !(reason === 'comes' && /submit|link/.test(kind)) && !(kind === 'run' && id === 'ready');
-  });
-  // Asked in the page: the browser tells us of a move a moment late.
-  const url = () => page.evaluate(() => location.href);
-  const back = () => page.evaluate(() => history.replaceState(null, '', '/'));
-  for (const id of pressed) {
-    await press(page, at(id));
-    if ((await url()) === address) continue;
-    if (early || !id.includes('/goes/')) say(id, `the first press went to ${await url()}`);
-    await back();
+  // The server's page says nothing against a button whose reason only comes in the browser, so before that it works.
+  const asleep = (id) => early || ['interaction', 'hover', 'viewport'].includes(parts(id).block);
+  for (const id of ids) if (!(parts(id).reason === 'comes' && asleep(id))) await press(page, at(id));
+  if (early) {
+    await press(page, at('ready'));
+    await ready();
+    const did = await done('ready');
+    if (did.length !== (press === enterInField ? 0 : 1)) say('ready', `did its work ${did.length} times`);
   }
-  if (early) await ready();
-  await page.evaluate(() => globalThis.openBlocks());
-  await page.waitForTimeout(500);
-  // Closes what the first presses opened.
-  await page.mouse.click(998, 2);
 
-  if (early && how !== 'Enter in the field' && (await works('ready')) !== 1) say('ready', `did its work ${await works('ready')} times, not once`);
-  for (const id of cells.filter((c) => c !== 'ready')) {
+  for (const id of ids) {
     checked++;
-    const [block, around, reason, kind] = id.split('/');
-    // The one that can't be woken: only disabled holds a form of one field back, and then nothing in the
-    // block takes the press. The Button contract says to put something around it.
-    if (around === 'alone' && kind === 'submit' && /interaction|hover/.test(block)) continue;
-    // Angular's own: a link with no (click), alone in a block that waits for a press, never opens again.
-    // A bare <a href> there does the same.
-    if (around === 'alone' && kind === 'plain link' && block === 'interaction' && reason === 'goes') continue;
+    const { block, around, place, kind, reason } = parts(id);
     const button = at(id);
-    // A block that waits for the pointer gets it, as a person's press would.
-    if (block === 'hover' || block === 'viewport') await button.hover({ force: true, timeout: 3000 });
-    // Not woken by the first press, such as Enter in a field outside it: this one does.
-    if (await button.evaluate((el) => !!el.closest('[ngb]'))) {
-      if (reason === 'comes' && /submit|link/.test(kind)) continue;
-      await click(page, button);
-      await page.waitForTimeout(100);
-      await page.mouse.click(998, 2);
+    const first = await done(id);
+    if (first.length && (early || reason !== 'goes')) say(id, `the first press did something: ${first}`);
+
+    // Wakes what waits for the pointer or for being seen, as a person coming to it does.
+    if (block === 'hover' || block === 'viewport') await hover(page, button);
+    if (block === 'interaction' && (await button.evaluate((el) => !!el.closest('[ngb]')))) {
+      if (reason === 'comes' && around === 'alone' && place !== 'whole') continue;
+      if (reason !== 'comes') {
+        // What the docs say: a press on it does nothing, and the block sleeps on.
+        await again(page, button);
+        const next = await done(id);
+        if (next.length > first.length) say(id, `a press in a sleeping block did something: ${next}`);
+      }
+      if (around === 'around') await page.locator(`[data-at="${id}"] [data-wake]`).click({ timeout: 5000 });
+      else if (place === 'whole') await page.locator(`[id="form:${id}"] input`).first().click({ timeout: 5000 });
+      else continue;
     }
-    const before = await works(id);
-    if (reason !== 'goes' && before && !(reason === 'comes' && !early)) say(id, 'the first press did its work');
-    const rows = await page.evaluate((id) => globalThis.rows.filter((r) => r === id).length, id);
-    if (reason === 'stays' && block === 'page' && !/submit|run|plain/.test(kind) && early && rows && how === 'clicked') say(id, 'the first press did the work of what is around it');
-    await page.waitForFunction((id) => !document.querySelector(`[data-cell="${id}"]`).hasAttribute('data-early'), id, { timeout: 2000 }).catch(() => say(id, 'never woke'));
-    if (await button.evaluate((el) => el.matches(':disabled, [data-early]'))) continue;
-    await click(page, button);
+    const awake = await page.waitForFunction((id) => !document.querySelector(`[data-cell="${id}"]`).closest('[ngb], [data-early]'), id, { timeout: 1500 }).then(() => true, () => false);
+    // The pointer goes straight through a link that is held back, so one alone in a hover block sleeps on, as the docs say.
+    if (!awake && block === 'hover' && around === 'alone' && /link|address/.test(kind)) continue;
+    if (!awake) {
+      say(id, 'never woke');
+      continue;
+    }
+    const before = await done(id);
+    if (before.length > first.length) say(id, `waking it did something: ${before}`);
+    if (await button.evaluate(held)) say(id, 'is awake and still held back');
+    await again(page, button);
     const why = await button.evaluate(async (el, wait) => {
       const says = () => (el.nextElementSibling?.matches('.pr-why:popover-open') ? el.nextElementSibling.textContent : '');
       for (const until = performance.now() + wait; !says() && performance.now() < until; ) await new Promise(requestAnimationFrame);
       return says();
     }, reason === 'goes' ? 0 : 500);
+    const after = await done(id);
     if (reason === 'goes') {
       if (why) say(id, `its reason is gone, and a press says "${why}"`);
-      if (kind === 'plain link') {
-        await page.waitForFunction(() => location.hash === '#gone', null, { timeout: 1000 }).catch(() => say(id, 'its reason is gone, and a press goes nowhere'));
-        await back();
-      } else if ((await works(id)) <= before) say(id, 'its reason is gone, and a press does nothing');
+      if (after.length <= before.length) say(id, 'its reason is gone, and a press does nothing');
     } else {
-      if (why !== 'Add a photo first.') say(id, `a press afterwards says "${why}"`);
-      if ((await works(id)) > before) say(id, 'a press afterwards did its work');
-      if ((await url()) !== address) say(id, `a press afterwards went to ${await url()}`), await back();
+      if (why !== REASON) say(id, `a press once it is awake says "${why}"`);
+      if (after.length > before.length) say(id, `a press once it is awake did something: ${after}`);
     }
   }
-  if ((await url()) !== address) say('the page', `went to ${await url()}`);
+  const now = await page.evaluate(() => location.href);
+  if (now !== url) say('the page', `went to ${now}`);
   await context.close();
-}
-
-/** One early press, and nothing after it: the reason comes on its own. */
-async function answered(engine, browser, id) {
-  const page = await browser.newPage();
-  await page.addInitScript(landing);
-  let release;
-  const held = new Promise((r) => (release = r));
-  await page.route('**/*.js', async (route) => {
-    await held;
-    await route.continue();
-  });
-  await page.goto(address, { waitUntil: 'commit' });
-  // All of the page is there, so nothing moves under the press.
-  await page.locator('[data-cell="ready"]').waitFor();
-  await click(page, page.locator(`[data-cell="${id}"]`));
-  release();
-  checked++;
-  await page.waitForFunction((id) => document.querySelector(`[data-cell="${id}"] + .pr-why:popover-open`)?.textContent === 'Add a photo first.', id, { timeout: 5000 }).catch(() => problems.push(`${engine}: ${id}: one press before the scripts are ready is never answered`));
-  await page.close();
 }
 
 try {
@@ -179,18 +202,19 @@ try {
     const options = engine !== 'chromium' ? {} : process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' };
     const browser = await engines[engine].launch(options);
     console.log(`${engine} ${browser.version()}`);
-    const run = (how, press, early) => check(engine, browser, how, press, early);
-    await Promise.all([
-      run('clicked', click, true),
-      run('Enter pressed', key('Enter'), true),
-      run('Space pressed', key('Space'), true),
-      run('Enter in the field', enterInField, true),
-      run('clicked', click, false),
-      run('Enter pressed', key('Enter'), false),
+    const runs = PAGES.flatMap((path) => [
+      [path, 'clicked', click, true],
+      [path, 'Enter pressed', key('Enter'), true],
+      [path, 'Space pressed', key('Space'), true],
+      [path, 'Enter in the field', enterInField, true],
+      // Ready, but these blocks still sleep. The rest are awake by now, and the first run has pressed them awake.
+      ...(/^(interaction|hover|viewport)/.test(path) ? [[path, 'clicked', click, false], [path, 'Enter pressed', key('Enter'), false], [path, 'Enter in the field', enterInField, false]] : []),
     ]);
-    // [run] has no (click) for Angular to save, unless its block waits for a press.
-    const kinds = ['button', 'icon button', 'menu item', 'link'].flatMap((kind) => [`page/alone/stays/${kind}`, `interaction/alone/stays/${kind}`]);
-    await Promise.all([...kinds, 'interaction/alone/stays/run'].map((id) => answered(engine, browser, id)));
+    // A few at a time.
+    const worker = async () => {
+      for (let run; (run = runs.shift()); ) await check(engine, browser, ...run);
+    };
+    await Promise.all(Array.from({ length: 6 }, worker));
     await browser.close();
     console.log(`${engine}: ${problems.length} problem(s) so far`);
   }
@@ -204,5 +228,5 @@ if (problems.length) {
   for (const p of problems.slice(0, 60)) console.error(`  - ${p}`);
   process.exit(1);
 }
-console.log(`✔ ${checked} buttons pressed while the browser takes the page over: none does what it says it can't, and each says why or works afterwards`);
+console.log(`✔ ${checked} buttons pressed while the browser takes the page over: none does what it says it can't, and each says why, or works, once it is awake`);
 process.exit(0);

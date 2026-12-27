@@ -2217,7 +2217,7 @@
           "state": "done"
         },
         {
-          "text": "*Done 2026-12-27:* A press before a server-made page's scripts are ready never does the work, checked in a browser in CI (check:early).",
+          "text": "*Done 2026-12-27:* On a server-made page the browser holds the button until the scripts are ready, checked in three browsers in CI (check:early). Not supported in blocks that hydrate on interaction or hover, or never.",
           "state": "done"
         },
         {

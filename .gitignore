@@ -46,3 +46,4 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 .firebase
+apps/early-press/src/cells.html

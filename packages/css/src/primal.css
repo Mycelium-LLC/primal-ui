@@ -1690,11 +1690,6 @@ a.pr-button {
   scale: none;
 }
 
-/* A submit button on a page the server made, before its scripts are ready. The press goes to what is around it, which may be waiting for one. */
-[data-early]:disabled {
-  pointer-events: none;
-}
-
 /*
  * Working: the button says it heard you at once, keeps its size and words, and a spinner turns
  * before them. A second press does nothing until it is done (the Angular button guards it;

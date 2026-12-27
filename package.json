@@ -9,7 +9,7 @@
     "test": "ng test primal-angular --watch=false",
     "check:tokens": "node packages/tokens/build.mjs --check && node packages/tokens/check-contrast.mjs && node packages/tokens/check-literals.mjs",
     "check:contracts": "node packages/contracts/build.mjs --check && node packages/contracts/check-contracts.mjs",
-    "check:early": "ng build early-press && node scripts/check-early-press.mjs",
+    "check:early": "node apps/early-press/cells.mjs && ng build early-press && node scripts/check-early-press.mjs",
     "pack": "node scripts/pack.mjs",
     "build:site": "node scripts/build-site.mjs"
   },
