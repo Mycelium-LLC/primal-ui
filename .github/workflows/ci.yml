@@ -29,6 +29,6 @@ jobs:
       - name: Build the tokens, the Angular adapter and the showcase
         run: npm run build
       - name: A press before the page's scripts are ready never does what a button says it can't
-        run: npm run check:early
+        run: npx playwright-core install --with-deps firefox webkit && npm run check:early -- chromium firefox webkit
       - name: The starter builds from the packed packages, as a stranger would
         run: npm run pack && node scripts/check-app.mjs starter

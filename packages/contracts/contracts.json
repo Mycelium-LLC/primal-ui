@@ -560,7 +560,7 @@
         "With [run], busy at once and for at least 450 ms, then shows the returned word for two seconds.",
         "A second press while busy, or any press while not available, is stopped before any (click) on it runs.",
         "With [unavailable] it looks disabled, stays reachable and doesn't act: a press shows the reason beside it, until the person presses elsewhere, leaves the button or presses Escape. A menu item and an icon button do the same.",
-        "On a page made on the server, it does nothing until the page's scripts are ready, and then says why. In a block that hydrates on interaction, the first press wakes the block and the next one shows the reason.",
+        "On a page made on the server, a press before the page's scripts are ready never does the work. The reason follows as soon as they are, or on the next press for a submit button and for [run].",
         "A destructive kind always wears the danger edge; its final step the danger fill."
       ],
       "context": "Where a person can expect an action: the end of a form, a row of actions, inside an item. Never to move between places; that is a link.",
@@ -596,7 +596,8 @@
         "Name the action and its object.",
         "Give [unavailable] the reason while it can't be pressed, and null when it can: [unavailable]=\"photo() ? null : 'Add a photo first.'\". Say what to do, or who can.",
         "Return the outcome word from [run].",
-        "In plain HTML, on a type=\"button\": <button type=\"button\" aria-disabled=\"true\" popovertarget=\"why\" aria-describedby=\"why\">Send Post</button> <div id=\"why\" class=\"pr-why\" popover>Add a photo first.</div>. When it can be pressed, take the three attributes off. Enter in a form's only field still sends the form, so check there too."
+        "In plain HTML, on a type=\"button\": <button type=\"button\" aria-disabled=\"true\" popovertarget=\"why\" aria-describedby=\"why\">Send Post</button> <div id=\"why\" class=\"pr-why\" popover>Add a photo first.</div>. When it can be pressed, take the three attributes off. Enter in a form's only field still sends the form, so check there too.",
+        "In a block that hydrates on interaction, put something around a submit button. On its own there, in a form of one field, it can't wake the block."
       ],
       "dont": [
         "Two primary buttons in one place.",

@@ -1690,8 +1690,8 @@ a.pr-button {
   scale: none;
 }
 
-/* On a page the server made, before its scripts are ready. The press goes to what is around the button, which may be waiting for one. */
-[data-early] {
+/* A submit button on a page the server made, before its scripts are ready. The press goes to what is around it, which may be waiting for one. */
+[data-early]:disabled {
   pointer-events: none;
 }
 
