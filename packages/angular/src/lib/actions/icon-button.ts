@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, input } from '@angular/core';
+import { AfterViewChecked, ChangeDetectionStrategy, Component, ElementRef, inject, input } from '@angular/core';
 import { PrimalTooltip } from '../top-layers/tooltip';
 import { PrimalActionTreatment, PrimalEmphasis } from './treatment';
 import { primalUnavailable } from './unavailable';
@@ -24,7 +24,7 @@ import { primalUnavailable } from './unavailable';
   template: `<ng-content />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PrimalIconButton extends PrimalActionTreatment {
+export class PrimalIconButton extends PrimalActionTreatment implements AfterViewChecked {
   protected readonly isLink = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement instanceof HTMLAnchorElement;
 
   protected readonly hasTooltip = !!inject(PrimalTooltip, { self: true, optional: true });
@@ -34,8 +34,9 @@ export class PrimalIconButton extends PrimalActionTreatment {
   /** How loud it is among its siblings. Quiet by default: it usually sits among others. */
   override readonly emphasis = input<PrimalEmphasis>('quiet');
 
-  constructor() {
-    super();
-    primalUnavailable(this.unavailable);
+  private readonly hold = primalUnavailable(this.unavailable);
+
+  ngAfterViewChecked(): void {
+    this.hold();
   }
 }

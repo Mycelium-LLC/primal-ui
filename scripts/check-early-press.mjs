@@ -6,6 +6,8 @@
  * clear its form, open a popover or follow its link.
  *
  *   - Pressed before the page's scripts are ready, and after, in every kind of block.
+ *   - Pressed before the scripts are ready on a page that was ready once and is reloaded: Firefox
+ *     remembers what the scripts did to a button's `disabled`.
  *   - Pressed again once it is awake: it gives its reason, or works if the reason is gone.
  *   - In a block that hydrates on interaction or hover, a press on it does nothing, like on a
  *     disabled button, and may not wake the block. The docs say not to use it there.
@@ -52,7 +54,7 @@ function watch() {
   addEventListener('submit', (e) => note('sent', of(e.target, 'form'), e), true);
   addEventListener('reset', (e) => note('cleared', of(e.target, 'form'), e), true);
   addEventListener('beforetoggle', (e) => e.newState === 'open' && note('opened', of(e.target, 'target'), e), true);
-  addEventListener('click', (e) => (globalThis.landed = e.target.closest?.('[data-cell]')?.dataset.cell), true);
+  addEventListener('click', (e) => (globalThis.landed = e.target.closest?.('[data-cell]')?.dataset.cell ?? null), true);
   addEventListener('click', (e) => {
     const link = e.target.closest?.('a[href]');
     if (link && !e.defaultPrevented) note('went', link.dataset.cell, e);
@@ -79,7 +81,7 @@ const click = async (page, button) => {
     const { x, y, held } = await find(button);
     await page.mouse.click(x, y);
     // What the browser holds back gets no click at all.
-    if (held || (await button.evaluate((el) => globalThis.landed === el.dataset.cell))) return;
+    if (held || (await button.evaluate((el) => globalThis.landed === (el.dataset.cell ?? null)))) return;
   }
   throw new Error(`could not press ${await button.getAttribute('data-cell')}`);
 };
@@ -107,17 +109,20 @@ const parts = (id) => {
   return { block, around, place, kind, reason };
 };
 
-/** One page (see pages.mjs), every one of its buttons pressed one after the other. `early`: before its scripts are ready. */
-async function check(engine, browser, path, how, press, early) {
+/** One page (see pages.mjs), every one of its buttons pressed one after the other.
+ * `when`: 'early' is before its scripts are ready, 'reloaded' the same on a page that was ready once, and 'late' after. */
+async function check(engine, browser, path, how, press, when) {
+  const early = when !== 'late';
   const url = address + path;
   const context = await browser.newContext({ viewport: { width: 1000, height: 700 } });
   const page = await context.newPage();
-  const say = (id, what) => problems.push(`${engine}, ${early ? 'before the scripts are ready' : 'once the page is ready'}, ${how}: ${id}: ${what}`);
+  const say = (id, what) => problems.push(`${engine}, ${{ early: 'before the scripts are ready', reloaded: 'reloaded, before the scripts are ready', late: 'once the page is ready' }[when]}, ${how}: ${id}: ${what}`);
   page.on('pageerror', (e) => say('the page', e.message.split('\n')[0]));
   page.on('console', (m) => m.type() === 'error' && say('the page', m.text().split('\n')[0]));
   await page.addInitScript(watch);
-  let release;
-  const waiting = new Promise((r) => (release = r));
+  let release, waiting;
+  const wait = () => (waiting = new Promise((r) => (release = r)));
+  wait();
   await page.route('**/*.js', async (route) => {
     await waiting;
     await route.continue();
@@ -135,6 +140,23 @@ async function check(engine, browser, path, how, press, early) {
     await page.waitForTimeout(600);
   };
   if (!early) await ready();
+  if (when === 'reloaded') {
+    await ready();
+    // Everything that can wake does, so that the scripts have let go of its button.
+    for (const id of ids) {
+      const { block, around, place } = parts(id);
+      if (block === 'hover' || block === 'viewport') await hover(page, at(id));
+      if (block === 'interaction' && around === 'around') await click(page, page.locator(`[data-at="${id}"] [data-wake]`));
+      else if (block === 'interaction' && place === 'whole') await click(page, page.locator(`[id="form:${id}"] input`).first());
+    }
+    await page.locator('#memory').evaluate((el) => (el.disabled = false));
+    await page.waitForTimeout(300);
+    wait();
+    await page.reload({ waitUntil: 'commit' });
+    await page.locator('footer').waitFor({ state: 'attached' });
+    // If Firefox stops remembering, or the reload is no real one, this run proves nothing.
+    if (engine === 'firefox' && (await page.locator('#memory').isDisabled())) say('the page', 'Firefox did not remember `disabled`, so the reload tested nothing');
+  }
 
   // The server's page says nothing against a button whose reason only comes in the browser, so before that it works.
   const asleep = (id) => early || ['interaction', 'hover', 'viewport'].includes(parts(id).block);
@@ -203,12 +225,13 @@ try {
     const browser = await engines[engine].launch(options);
     console.log(`${engine} ${browser.version()}`);
     const runs = PAGES.flatMap((path) => [
-      [path, 'clicked', click, true],
-      [path, 'Enter pressed', key('Enter'), true],
-      [path, 'Space pressed', key('Space'), true],
-      [path, 'Enter in the field', enterInField, true],
+      [path, 'clicked', click, 'early'],
+      [path, 'Enter pressed', key('Enter'), 'early'],
+      [path, 'Space pressed', key('Space'), 'early'],
+      [path, 'Enter in the field', enterInField, 'early'],
+      ...(path.endsWith('comes') ? [] : [[path, 'clicked', click, 'reloaded'], [path, 'Enter in the field', enterInField, 'reloaded']]),
       // Ready, but these blocks still sleep. The rest are awake by now, and the first run has pressed them awake.
-      ...(/^(interaction|hover|viewport)/.test(path) ? [[path, 'clicked', click, false], [path, 'Enter pressed', key('Enter'), false], [path, 'Enter in the field', enterInField, false]] : []),
+      ...(/^(interaction|hover|viewport)/.test(path) ? [[path, 'clicked', click, 'late'], [path, 'Enter pressed', key('Enter'), 'late'], [path, 'Enter in the field', enterInField, 'late']] : []),
     ]);
     // A few at a time.
     const worker = async () => {

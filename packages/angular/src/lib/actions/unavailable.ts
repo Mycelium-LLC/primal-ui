@@ -5,8 +5,10 @@ import { primalLayerId, primalPlace } from '../top-layers/place';
 
 const NAME = 'aria-disabled';
 const ABOUT = 'aria-describedby';
-/** On what the server held back, until this code runs. 'own' when the app had already disabled it. */
+/** On what the server's page holds back, until this code runs. */
 const EARLY = 'data-early';
+/** The value of the attribute that holds it, to tell ours from the app's own `disabled`. */
+const OURS = 'held';
 
 /**
  * What a button does when it can't be pressed yet: it looks disabled, stays reachable, never does
@@ -20,8 +22,11 @@ const EARLY = 'data-early';
  * browser itself holds it back: disabled, or inert on a link, which has no disabled. Nothing can be
  * pressed, sent, reset or opened, and there is no press for Angular to save. This code lets go as it
  * starts, with its guard in place. scripts/check-early-press.mjs presses every state of that.
+ *
+ * Returns the server's hold. Call it in ngAfterViewChecked: only there is the app's own [disabled] in
+ * place, and it can come off the button at any time while the server waits for its data.
  */
-export function primalUnavailable(reason: Signal<string | null | undefined>, working: () => boolean = () => false): void {
+export function primalUnavailable(reason: Signal<string | null | undefined>, working: () => boolean = () => false): () => void {
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   const document = inject(DOCUMENT);
   const announcer = inject(PrimalAnnouncer);
@@ -35,8 +40,6 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
   /** In the browser, with the page in place. Before that, an added element would not match the server's page. */
   const placed = signal(false);
   const server = isPlatformServer(inject(PLATFORM_ID));
-  /** The server runs this once more after the page's own bindings, such as [disabled]. */
-  const again = signal(false);
 
   const why = () => reason()?.trim() || null;
   const describe = (add: boolean) => {
@@ -95,11 +98,6 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
 
   effect(() => {
     const words = why();
-    if (server) {
-      release(host);
-      if (words) hold(host);
-      if (!again()) again.set(true);
-    }
     if (words) {
       host.setAttribute(NAME, 'true');
       mine = true;
@@ -144,23 +142,29 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
     hide();
     tip?.remove();
   });
+  return () => {
+    if (!server) return;
+    if (why()) hold(host);
+    else release(host);
+  };
 }
 
 const HELD = (host: HTMLElement) => (host.tagName === 'A' ? 'inert' : 'disabled');
 
 /** Holds it back on the server's page. */
 function hold(host: HTMLElement): void {
-  const own = host.hasAttribute(HELD(host));
-  host.setAttribute(EARLY, own ? 'own' : '');
-  if (!own) host.setAttribute(HELD(host), '');
+  host.setAttribute(EARLY, '');
+  if (!host.hasAttribute(HELD(host))) host.setAttribute(HELD(host), OURS);
+  // Firefox remembers over a reload that release took `disabled` off, and takes it off the new page too.
+  // Not with this, so it stays on.
+  if (host.tagName !== 'A') host.setAttribute('autocomplete', 'off');
 }
 
-/** Lets go of it. True when the server had held it. */
+/** Lets go of it, and leaves the app's own `disabled` alone. True when the server had held it. */
 function release(host: HTMLElement): boolean {
-  const held = host.getAttribute(EARLY);
-  if (held === null) return false;
+  if (!host.hasAttribute(EARLY)) return false;
   host.removeAttribute(EARLY);
-  if (held !== 'own') host.removeAttribute(HELD(host));
+  if (host.getAttribute(HELD(host)) === OURS) host.removeAttribute(HELD(host));
   return true;
 }
 

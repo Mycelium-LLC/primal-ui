@@ -1,5 +1,5 @@
 import { DOCUMENT, isPlatformServer } from '@angular/common';
-import { Component, PLATFORM_ID, inject, provideBrowserGlobalErrorListeners, signal } from '@angular/core';
+import { Component, PLATFORM_ID, PendingTasks, inject, provideBrowserGlobalErrorListeners, signal } from '@angular/core';
 import { provideClientHydration, withEventReplay, withIncrementalHydration } from '@angular/platform-browser';
 import { Route, provideRouter } from '@angular/router';
 import { PRIMAL_ACTIONS, PRIMAL_NAVIGATION } from '@myceliumllc/primal-angular';
@@ -21,10 +21,16 @@ export class App {
   /** For the blocks that wait for the page to say so. */
   protected readonly open = signal(false);
   private readonly server = isPlatformServer(inject(PLATFORM_ID));
+  /** The server waits for its data, as an app does; the browser has it. */
+  protected readonly loading = signal(this.server);
   private readonly log = globalThis as unknown as { did: string[]; openBlocks?: () => void };
   private readonly runs = new Map<string, () => void>();
 
   constructor() {
+    if (this.server) void inject(PendingTasks).run(async () => {
+      await new Promise((loaded) => setTimeout(loaded, 20));
+      this.loading.set(false);
+    });
     this.log.did ??= [];
     this.log.openBlocks = () => this.open.set(true);
   }

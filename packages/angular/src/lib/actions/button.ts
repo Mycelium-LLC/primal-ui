@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, input, output, signal, booleanAttribute } from '@angular/core';
+import { AfterViewChecked, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, input, output, signal, booleanAttribute } from '@angular/core';
 import { PrimalAnnouncer } from '../behaviour/announcer';
 import { PrimalActionTreatment } from './treatment';
 import { primalUnavailable } from './unavailable';
@@ -40,7 +40,7 @@ const SAID_FOR = 2000;
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PrimalButton extends PrimalActionTreatment {
+export class PrimalButton extends PrimalActionTreatment implements AfterViewChecked {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly announcer = inject(PrimalAnnouncer);
   protected readonly isLink = this.element instanceof HTMLAnchorElement;
@@ -56,10 +56,11 @@ export class PrimalButton extends PrimalActionTreatment {
   protected readonly working = computed(() => this.busy() || this.running());
   protected readonly said = signal<string | null>(null);
   private saidTimer?: ReturnType<typeof setTimeout>;
+  /** Before the guard below, so it stops a press first. */
+  private readonly hold = primalUnavailable(this.unavailable, this.working);
 
   constructor() {
     super();
-    primalUnavailable(this.unavailable, this.working);
     // Capture, so the guard runs before any (click) on the same button.
     const guard = (event: Event) => {
       if (this.working()) {
@@ -79,6 +80,10 @@ export class PrimalButton extends PrimalActionTreatment {
       this.element.removeEventListener('click', guard, { capture: true });
       clearTimeout(this.saidTimer);
     });
+  }
+
+  ngAfterViewChecked(): void {
+    this.hold();
   }
 
   private async execute(run: PrimalRun): Promise<void> {

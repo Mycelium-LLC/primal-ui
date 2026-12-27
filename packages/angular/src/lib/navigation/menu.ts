@@ -1,4 +1,5 @@
 import {
+  AfterViewChecked,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -31,15 +32,17 @@ export class PrimalMenuTrigger {
   selector: 'button[primalMenuItem]',
   host: { role: 'menuitem', tabindex: '-1', '[attr.data-kind]': 'kind()' },
 })
-export class PrimalMenuItem {
+export class PrimalMenuItem implements AfterViewChecked {
   readonly element = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
   /** What the command does; a destructive one is drawn as danger. */
   readonly kind = input<PrimalActionKind>();
   /** Why it can't be done now, in words the person can act on. Null when it can. */
   readonly unavailable = input<string | null | undefined>();
 
-  constructor() {
-    primalUnavailable(this.unavailable);
+  private readonly hold = primalUnavailable(this.unavailable);
+
+  ngAfterViewChecked(): void {
+    this.hold();
   }
 }
 

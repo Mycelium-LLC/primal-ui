@@ -16,6 +16,9 @@ const buttons = {
   run: `<button primalButton type="button" ${why} [run]="run(id)">Publish Post</button>`,
   icon: `<button primalIconButton type="button" label="Copy Link" ${why} ${did}>+</button>`,
   item: `<button primalMenuItem type="button" ${why} ${did}>Rename Post</button>`,
+  // The app's own [disabled], gone again by the time the server sends the page.
+  loading: `<button primalButton type="button" ${why} ${did} [disabled]="loading()">Send Post</button>`,
+  loadingattr: `<button primalIconButton type="button" label="Copy Link" ${why} ${did} [attr.disabled]="loading() ? '' : null">+</button>`,
   link: `<a primalButton href="#went" ${why} ${did}>Open Post</a>`,
   address: `<a primalButton href="#went" ${why}>Open Post</a>`,
   popover: `<button primalButton type="button" ${why} [attr.popovertarget]="'target:' + id">Show Post</button>`,
@@ -27,6 +30,7 @@ const senders = {
   iconsubmit: `<button primalIconButton type="submit" label="Save Post" ${why} ${TO}>+</button>`,
   itemsubmit: `<button primalMenuItem type="submit" ${why} ${TO}>Save Post</button>`,
   runsubmit: `<button primalButton type="submit" ${why} ${TO} [run]="run(id)">Save Post</button>`,
+  loadingsubmit: `<button primalButton type="submit" ${why} ${TO} [disabled]="loading()">Save Post</button>`,
   reset: `<button primalButton type="reset" ${why} ${TO}>Clear Post</button>`,
 };
 const waits = ['interaction', 'hover', 'viewport'];
