@@ -36,10 +36,20 @@ const address = `http://127.0.0.1:${server.address().port}/`;
 const problems = [];
 let checked = 0;
 
+/** Writes down which button the browser gave the last click to, before anything on the page can stop it. */
+const landing = () => addEventListener('click', (e) => (globalThis.landed = e.target.closest?.('[data-cell]')?.dataset.cell), true);
 const click = async (page, button) => {
-  // In the middle first, so it is never at the edge the browser would still have to scroll to.
-  await button.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await button.click({ force: true, timeout: 5000 });
+  // The pointer sometimes comes down where the button was before a scroll. That press was on nothing, so it is made again.
+  for (let tries = 0; tries < 4; tries++) {
+    await button.evaluate((el) => {
+      globalThis.landed = undefined;
+      el.scrollIntoView({ block: 'center' });
+    });
+    await button.click({ force: true, timeout: 5000 });
+    // A disabled button gets no click at all.
+    if (await button.evaluate((el) => el.disabled || globalThis.landed === el.dataset.cell)) return;
+  }
+  throw new Error(`could not press ${await button.getAttribute('data-cell')}`);
 };
 const key = (name) => async (page, button) => {
   // Only if the button takes the focus: otherwise there is nothing for the key to press.
@@ -63,6 +73,7 @@ async function check(engine, browser, how, press, early) {
     await held;
     await route.continue();
   });
+  await page.addInitScript(landing);
   await page.goto(address, { waitUntil: 'commit' });
   await page.locator('[data-cell="ready"]').waitFor();
   const cells = (await page.$$eval('[data-cell]', (els) => els.map((el) => el.dataset.cell))).filter((id) => press !== enterInField || id.includes('submit'));
@@ -146,6 +157,7 @@ async function check(engine, browser, how, press, early) {
 /** One early press, and nothing after it: the reason comes on its own. */
 async function answered(engine, browser, id) {
   const page = await browser.newPage();
+  await page.addInitScript(landing);
   let release;
   const held = new Promise((r) => (release = r));
   await page.route('**/*.js', async (route) => {
