@@ -36,7 +36,11 @@ const address = `http://127.0.0.1:${server.address().port}/`;
 const problems = [];
 let checked = 0;
 
-const click = (page, button) => button.click({ force: true, timeout: 3000 });
+const click = async (page, button) => {
+  // In the middle first, so it is never at the edge the browser would still have to scroll to.
+  await button.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await button.click({ force: true, timeout: 5000 });
+};
 const key = (name) => async (page, button) => {
   // Only if the button takes the focus: otherwise there is nothing for the key to press.
   if (await button.evaluate((el) => (el.focus(), el === document.activeElement))) await page.keyboard.press(name);
@@ -149,6 +153,8 @@ async function answered(engine, browser, id) {
     await route.continue();
   });
   await page.goto(address, { waitUntil: 'commit' });
+  // All of the page is there, so nothing moves under the press.
+  await page.locator('[data-cell="ready"]').waitFor();
   await click(page, page.locator(`[data-cell="${id}"]`));
   release();
   checked++;
@@ -174,7 +180,10 @@ try {
     const kinds = ['button', 'icon button', 'menu item', 'link'].flatMap((kind) => [`page/alone/stays/${kind}`, `interaction/alone/stays/${kind}`]);
     await Promise.all([...kinds, 'interaction/alone/stays/run'].map((id) => answered(engine, browser, id)));
     await browser.close();
+    console.log(`${engine}: ${problems.length} problem(s) so far`);
   }
+} catch (e) {
+  problems.push(e.stack);
 } finally {
   server.close();
 }
