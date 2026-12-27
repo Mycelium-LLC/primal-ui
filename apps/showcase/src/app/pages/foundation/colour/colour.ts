@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
-import { PRIMAL_TABLES } from '@mycelium-llc/primal-angular';
+import { PRIMAL_TABLES } from '@myceliumllc/primal-angular';
 import {
   BLACK_MAX,
   WHITE_MIN,

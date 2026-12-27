@@ -3,7 +3,7 @@
 //   { path: 'runs/:id', component: RunPage },   // the router needs withComponentInputBinding()
 // And your own data: { provide: Runs, useClass: YourRuns }
 import { Component, Signal, computed, inject, input, signal } from '@angular/core';
-import { PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PrimalAsked, PrimalDecision, PrimalFact, PrimalStepState } from '@mycelium-llc/primal-angular';
+import { PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PrimalAsked, PrimalDecision, PrimalFact, PrimalStepState } from '@myceliumllc/primal-angular';
 
 export interface RunStep {
   readonly id: string;
@@ -46,7 +46,10 @@ const APPROVE: Readonly<Record<string, string>> = {
 export abstract class Runs {
   /** Undefined until the first answer arrives, null when there is no such run. Keep it current: steps move while the page is open. */
   abstract run(id: string): Signal<Run | null | undefined>;
-  /** Each resolves with the decision your server recorded, and rejects when it wasn't recorded or you can't tell. */
+  /**
+   * Each resolves with the decision your server recorded, and rejects when it wasn't recorded or you can't tell. Save it in the run before you
+   * hand it back, so the question stays decided when someone leaves the page and returns.
+   */
   abstract approve(asked: PrimalAsked): Promise<PrimalDecision>;
   abstract decline(reason: string, asked: PrimalAsked): Promise<PrimalDecision>;
 }

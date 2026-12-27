@@ -5,7 +5,7 @@
 ## Run it
 
 ```bash
-npm install ../dist/packs/*.tgz   # Primal, packed by `npm run pack` at the root; coming to npm
+npm install ../dist/packs/*.tgz   # this copy of Primal, packed by `npm run pack` at the root
 npx ng build         # production build, base href /demo/
 ```
 

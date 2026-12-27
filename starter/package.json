@@ -15,9 +15,9 @@
     "@angular/forms": "^22.2.0",
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
-    "@mycelium-llc/primal-angular": "^1.0.0",
-    "@mycelium-llc/primal-css": "^1.0.0",
-    "@mycelium-llc/primal-tokens": "^1.0.0",
+    "@myceliumllc/primal-angular": "^1.0.0",
+    "@myceliumllc/primal-css": "^1.0.0",
+    "@myceliumllc/primal-tokens": "^1.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

@@ -8,7 +8,7 @@ import {
   PrimalConfirm,
   PrimalPreferences,
   PrimalTheme,
-} from '@mycelium-llc/primal-angular';
+} from '@myceliumllc/primal-angular';
 import { SECTIONS } from '../places';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

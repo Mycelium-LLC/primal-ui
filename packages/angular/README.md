@@ -2,7 +2,7 @@
   <a href="https://primal.myceliumllc.dev"><img src="https://primal.myceliumllc.dev/brand/primal-mark.png" width="96" height="96" alt="Mycelium Primal"></a>
 </p>
 
-<h1 align="center">@mycelium-llc/primal-angular</h1>
+<h1 align="center">@myceliumllc/primal-angular</h1>
 
 <p align="center">Mycelium Primal for Angular 22+: fields, actions, feedback, navigation, dialogs, tables and cells, as standalone, signal-based components and directives that keep a written contract.</p>
 
@@ -16,14 +16,11 @@
 
 ## Install
 
-This package is coming to npm. Until then, build it from a clone (needs Node 24):
-
 ```bash
-git clone https://github.com/Mycelium-LLC/primal-ui.git
-cd primal-ui && npm install && npm run pack
+npm install @myceliumllc/primal-angular
 ```
 
-It ends with an `npm install` line that names the four files. Run that line in your project.
+It brings the tokens and the CSS with it.
 
 Or start from a working app: the [starter](https://github.com/Mycelium-LLC/primal-ui/tree/main/starter).
 
@@ -31,8 +28,8 @@ Load the tokens, then the core styles, then your own theme, in `angular.json`:
 
 ```json
 "styles": [
-  "node_modules/@mycelium-llc/primal-tokens/primal-tokens.css",
-  "node_modules/@mycelium-llc/primal-css/src/primal.css",
+  "node_modules/@myceliumllc/primal-tokens/primal-tokens.css",
+  "node_modules/@myceliumllc/primal-css/src/primal.css",
   "src/my-theme.css"
 ]
 ```
@@ -41,7 +38,7 @@ Add the router helpers next to your router:
 
 ```ts
 import { provideRouter } from '@angular/router';
-import { providePrimalRouteScroll, withPrimalTransitions } from '@mycelium-llc/primal-angular';
+import { providePrimalRouteScroll, withPrimalTransitions } from '@myceliumllc/primal-angular';
 
 export const appConfig: ApplicationConfig = {
   providers: [provideRouter(routes, withPrimalTransitions()), providePrimalRouteScroll()],
@@ -65,7 +62,7 @@ Import the group you need into a standalone component:
 
 ```ts
 import { Component } from '@angular/core';
-import { PRIMAL_ACTIONS, PRIMAL_FORMS } from '@mycelium-llc/primal-angular';
+import { PRIMAL_ACTIONS, PRIMAL_FORMS } from '@myceliumllc/primal-angular';
 
 @Component({
   selector: 'app-sign-in',
@@ -86,7 +83,7 @@ When a row is removed with its own button, call `primalFocusAfterRemove(list)` j
 
 Every component's contract (what it promises, its states, keys, accessibility and markup to copy) is in the [contract catalog](https://primal.myceliumllc.dev/showcase/contracts/catalog).
 
-The same docs are in this package, for you and for a coding agent: start at `node_modules/@mycelium-llc/primal-angular/docs/README.md`. Every part has a file there with its markup, its inputs with types and defaults, and every attribute's exact values.
+The same docs are in this package, for you and for a coding agent: start at `node_modules/@myceliumllc/primal-angular/docs/README.md`. Every part has a file there with its markup, its inputs with types and defaults, and every attribute's exact values.
 
 ## In Hebrew, or another language
 
@@ -105,10 +102,10 @@ Override tokens in your own theme file, loaded after Primal; never edit a compon
 
 | Package | What it is |
 |---|---|
-| [`@mycelium-llc/primal-tokens`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/tokens) | The design tokens: CSS custom properties and JSON, light and dark |
-| [`@mycelium-llc/primal-css`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/css) | Classless CSS: plain HTML reads right, plus layout and component classes |
-| [`@mycelium-llc/primal-angular`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/angular) | The Angular 22+ adapter |
-| [`@mycelium-llc/primal-contracts`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/contracts) | Every component's contract as JSON, and a checker for your own |
+| [`@myceliumllc/primal-tokens`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/tokens) | The design tokens: CSS custom properties and JSON, light and dark |
+| [`@myceliumllc/primal-css`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/css) | Classless CSS: plain HTML reads right, plus layout and component classes |
+| [`@myceliumllc/primal-angular`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/angular) | The Angular 22+ adapter |
+| [`@myceliumllc/primal-contracts`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/contracts) | Every component's contract as JSON, and a checker for your own |
 
 All four share one version. Mycelium Primal is an open-source design system by [Mycelium](https://myceliumllc.dev), built from first principles: use it as it is, or [fork it](https://github.com/Mycelium-LLC/primal-ui/blob/main/docs/fork.md) into your own.
 

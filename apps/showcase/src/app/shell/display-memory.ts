@@ -1,5 +1,5 @@
 import { Injectable, effect, inject } from '@angular/core';
-import { PrimalPreferences } from '@mycelium-llc/primal-angular';
+import { PrimalPreferences } from '@myceliumllc/primal-angular';
 
 const KEY = 'primal-showcase-display';
 

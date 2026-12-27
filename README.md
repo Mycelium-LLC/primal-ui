@@ -15,21 +15,20 @@
 
 ## Install Primal
 
-The packages are coming to npm. Until then, build them from a clone (needs Node 24):
+In your Angular 22 project:
 
 ```bash
-git clone https://github.com/Mycelium-LLC/primal-ui.git
-cd primal-ui && npm install && npm run pack
+npm install @myceliumllc/primal-angular
 ```
 
-It ends with an `npm install` line that names the four files. Run that line in your Angular 22 project.
+It brings the tokens and the CSS with it.
 
 Load the styles in `angular.json`, tokens first, then your own theme:
 
 ```json
 "styles": [
-  "node_modules/@mycelium-llc/primal-tokens/primal-tokens.css",
-  "node_modules/@mycelium-llc/primal-css/src/primal.css",
+  "node_modules/@myceliumllc/primal-tokens/primal-tokens.css",
+  "node_modules/@myceliumllc/primal-css/src/primal.css",
   "src/styles.css"
 ]
 ```
@@ -37,19 +36,20 @@ Load the styles in `angular.json`, tokens first, then your own theme:
 Then import what you need into a component:
 
 ```ts
-import { PRIMAL_ACTIONS, PRIMAL_FORMS } from '@mycelium-llc/primal-angular';
+import { PRIMAL_ACTIONS, PRIMAL_FORMS } from '@myceliumllc/primal-angular';
 ```
 
-Or start from the starter, a working app with Primal already set up. From the folder that holds your clone, once it's packed:
+Or start from the starter, a working app with Primal already set up:
 
 ```bash
+git clone --depth 1 https://github.com/Mycelium-LLC/primal-ui.git
 cp -r primal-ui/starter my-app
 cd my-app
-# the npm install line from npm run pack, then:
+npm install
 npm start
 ```
 
-Not on Angular? The two CSS packages work on any web page: run the second line it prints, for the tokens and the CSS only, then link `primal-tokens.css`, then `primal.css`. The adapter's [README](packages/angular/README.md) and the showcase's [Getting started](https://primal.myceliumllc.dev/showcase/start) go further.
+Not on Angular? The two CSS packages work on any web page: `npm install @myceliumllc/primal-css`, which brings the tokens, then link `primal-tokens.css`, then `primal.css`. The adapter's [README](packages/angular/README.md) and the showcase's [Getting started](https://primal.myceliumllc.dev/showcase/start) go further.
 
 ## Build with a coding agent
 
@@ -57,7 +57,7 @@ Primal's docs ship inside its packages, so an agent reads them in your own `node
 
 ```md
 The interface is built with Mycelium Primal. Before you use a part, read
-node_modules/@mycelium-llc/primal-angular/docs/README.md, then that part's file beside it.
+node_modules/@myceliumllc/primal-angular/docs/README.md, then that part's file beside it.
 ```
 
 The same pages are on the web as markdown: [llms.txt](https://primal.myceliumllc.dev/llms.txt).

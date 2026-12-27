@@ -49,7 +49,7 @@ export function contractMarkdown(c, { site = 'https://primal.myceliumllc.dev', r
     '',
     `## How to use ${c.name} in Primal`,
     '',
-    c.usage.import ? 'In Angular, import it and write the markup:' : 'Write the markup; the CSS in `@mycelium-llc/primal-css` styles it, with or without a framework:',
+    c.usage.import ? 'In Angular, import it and write the markup:' : 'Write the markup; the CSS in `@myceliumllc/primal-css` styles it, with or without a framework:',
     '',
     ...usage,
     '',
@@ -116,8 +116,8 @@ export function docsIndex(contracts, version) {
     '',
     '## Set up',
     '',
-    '1. Load `@mycelium-llc/primal-tokens/primal-tokens.css`, then `@mycelium-llc/primal-css/src/primal.css`, then your own theme file. In Angular, list them in that order under `styles` in `angular.json`.',
-    '2. In Angular 22 or later, import the group a part belongs to from `@mycelium-llc/primal-angular`; each part names its import.',
+    '1. Load `@myceliumllc/primal-tokens/primal-tokens.css`, then `@myceliumllc/primal-css/src/primal.css`, then your own theme file. In Angular, list them in that order under `styles` in `angular.json`.',
+    '2. In Angular 22 or later, import the group a part belongs to from `@myceliumllc/primal-angular`; each part names its import.',
     '3. For Hebrew and right to left, call `inject(PrimalPreferences).speak(primalHebrew)` once. It sets the words Primal says on its own, the messages under fields, `lang` and `dir`.',
     '',
     '## Rules that hold everywhere',
@@ -134,7 +134,7 @@ export function docsIndex(contracts, version) {
     ...layer('cell', 'Cells'),
     ...layer('surface', 'Surfaces'),
     '',
-    'The same, as data: `contracts.json` in `@mycelium-llc/primal-contracts`. Live: https://primal.myceliumllc.dev/showcase/contracts/catalog',
+    'The same, as data: `contracts.json` in `@myceliumllc/primal-contracts`. Live: https://primal.myceliumllc.dev/showcase/contracts/catalog',
     '',
   ].join('\n');
 }

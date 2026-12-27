@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { PRIMAL_NAVIGATION } from '@mycelium-llc/primal-angular';
+import { PRIMAL_NAVIGATION } from '@myceliumllc/primal-angular';
 
 @Component({
   selector: 'app-root',

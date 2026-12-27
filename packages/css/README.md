@@ -2,7 +2,7 @@
   <a href="https://primal.myceliumllc.dev"><img src="https://primal.myceliumllc.dev/brand/primal-mark.png" width="96" height="96" alt="Mycelium Primal"></a>
 </p>
 
-<h1 align="center">@mycelium-llc/primal-css</h1>
+<h1 align="center">@myceliumllc/primal-css</h1>
 
 <p align="center">The CSS of Mycelium Primal: a reset and a classless base so every native HTML element reads right, layout and component classes, and Google Sans bundled. Works on any page, with or without a framework.</p>
 
@@ -16,20 +16,17 @@
 
 ## Install
 
-This package is coming to npm. Until then, build it from a clone (needs Node 24):
-
 ```bash
-git clone https://github.com/Mycelium-LLC/primal-ui.git
-cd primal-ui && npm install && npm run pack
+npm install @myceliumllc/primal-css
 ```
 
-It ends with two `npm install` lines. Run the second, for the tokens and the CSS only, in your project.
+It brings the tokens with it.
 
 ## In 30 seconds
 
 ```html
-<link rel="stylesheet" href="node_modules/@mycelium-llc/primal-tokens/primal-tokens.css" />
-<link rel="stylesheet" href="node_modules/@mycelium-llc/primal-css/src/primal.css" />
+<link rel="stylesheet" href="node_modules/@myceliumllc/primal-tokens/primal-tokens.css" />
+<link rel="stylesheet" href="node_modules/@myceliumllc/primal-css/src/primal.css" />
 
 <main class="pr-container">
   <h1>Hello</h1>
@@ -44,10 +41,10 @@ Light and dark follow the person's system, and right to left follows `dir="rtl"`
 
 | Package | What it is |
 |---|---|
-| [`@mycelium-llc/primal-tokens`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/tokens) | The design tokens: CSS custom properties and JSON, light and dark |
-| [`@mycelium-llc/primal-css`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/css) | Classless CSS: plain HTML reads right, plus layout and component classes |
-| [`@mycelium-llc/primal-angular`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/angular) | The Angular 22+ adapter |
-| [`@mycelium-llc/primal-contracts`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/contracts) | Every component's contract as JSON, and a checker for your own |
+| [`@myceliumllc/primal-tokens`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/tokens) | The design tokens: CSS custom properties and JSON, light and dark |
+| [`@myceliumllc/primal-css`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/css) | Classless CSS: plain HTML reads right, plus layout and component classes |
+| [`@myceliumllc/primal-angular`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/angular) | The Angular 22+ adapter |
+| [`@myceliumllc/primal-contracts`](https://github.com/Mycelium-LLC/primal-ui/tree/main/packages/contracts) | Every component's contract as JSON, and a checker for your own |
 
 All four share one version. Mycelium Primal is an open-source design system by [Mycelium](https://myceliumllc.dev), built from first principles: use it as it is, or [fork it](https://github.com/Mycelium-LLC/primal-ui/blob/main/docs/fork.md) into your own.
 

@@ -527,7 +527,7 @@ const llms = [
   `> ${software.description} Version ${version}, MIT licensed, by ${OWNER.name}.`,
   '',
   'Every page below is a markdown file. Each is the same text as the web page at the address without `.md`.',
-  `Primal is CSS that works on any web page (\`@mycelium-llc/primal-tokens\`, \`@mycelium-llc/primal-css\`), an Angular 22 adapter (\`@mycelium-llc/primal-angular\`) and a contract for every component (\`@mycelium-llc/primal-contracts\`). Start with Getting started; to use one component, open its contract.`,
+  `Primal is CSS that works on any web page (\`@myceliumllc/primal-tokens\`, \`@myceliumllc/primal-css\`), an Angular 22 adapter (\`@myceliumllc/primal-angular\`) and a contract for every component (\`@myceliumllc/primal-contracts\`). Start with Getting started; to use one component, open its contract.`,
   '',
   '## Start',
   '',

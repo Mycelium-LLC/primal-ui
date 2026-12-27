@@ -5,7 +5,7 @@
 // And your own way in: { provide: Accounts, useClass: YourAccounts }
 import { Component, Injector, afterNextRender, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { PRIMAL_ACTIONS, PRIMAL_FEEDBACK, PRIMAL_FORMS } from '@mycelium-llc/primal-angular';
+import { PRIMAL_ACTIONS, PRIMAL_FEEDBACK, PRIMAL_FORMS } from '@myceliumllc/primal-angular';
 
 /** When a page swaps its content, focus goes to what replaced it, never back to the top. */
 const focusNext = (id: string, injector: Injector) => afterNextRender(() => document.getElementById(id)?.focus(), { injector });

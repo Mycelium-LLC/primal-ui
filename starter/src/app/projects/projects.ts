@@ -6,7 +6,7 @@ import {
   PRIMAL_TOP_LAYERS,
   PrimalToaster,
   primalFocusAfterRemove,
-} from '@mycelium-llc/primal-angular';
+} from '@myceliumllc/primal-angular';
 
 interface Project {
   readonly id: number;

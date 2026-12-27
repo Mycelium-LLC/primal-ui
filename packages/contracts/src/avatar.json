@@ -81,7 +81,7 @@
     ]
   },
   "usage": {
-    "import": "import { PRIMAL_CONTENT } from '@mycelium-llc/primal-angular';",
+    "import": "import { PRIMAL_CONTENT } from '@myceliumllc/primal-angular';",
     "markup": "<primal-avatar name=\"Ada Shapiro\" src=\"/people/ada.jpg\" />\n<primal-avatar name=\"Billing assistant\" kind=\"agent\" />"
   },
   "example": "/content/information"

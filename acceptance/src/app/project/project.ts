@@ -8,7 +8,7 @@ import {
   PRIMAL_TOP_LAYERS,
   PrimalToaster,
   primalFocusAfterRemove,
-} from '@mycelium-llc/primal-angular';
+} from '@myceliumllc/primal-angular';
 import { Note, STATUS_LABEL, STATUS_STATE } from '../data';
 import { Workspace } from '../workspace';
 import { Auth } from '../auth/auth';

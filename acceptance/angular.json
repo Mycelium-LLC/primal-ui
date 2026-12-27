@@ -50,8 +50,8 @@
               }
             ],
             "styles": [
-              "node_modules/@mycelium-llc/primal-tokens/primal-tokens.css",
-              "node_modules/@mycelium-llc/primal-css/src/primal.css",
+              "node_modules/@myceliumllc/primal-tokens/primal-tokens.css",
+              "node_modules/@myceliumllc/primal-css/src/primal.css",
               "src/styles.css"
             ]
           },

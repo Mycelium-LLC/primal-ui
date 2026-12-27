@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PRIMAL_ACTIONS, PRIMAL_CONTENT } from '@mycelium-llc/primal-angular';
+import { PRIMAL_ACTIONS, PRIMAL_CONTENT } from '@myceliumllc/primal-angular';
 import { Workspace } from '../workspace';
 
 /** Teams: who works together, and the way to make a new team. */

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_TABLES } from '@mycelium-llc/primal-angular';
+import { PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_TABLES } from '@myceliumllc/primal-angular';
 import { CONTRACTS, LAYERS, written } from '../contracts';
 
 /** One component's contract, generated from packages/contracts: nothing on this page is written by hand. */

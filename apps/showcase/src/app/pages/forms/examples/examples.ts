@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { PRIMAL_FORMS } from '@mycelium-llc/primal-angular';
+import { PRIMAL_FORMS } from '@myceliumllc/primal-angular';
 
 @Component({
   selector: 'pr-forms-examples-page',

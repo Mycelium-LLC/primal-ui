@@ -40,7 +40,7 @@
     ]
   },
   "usage": {
-    "import": "import { PRIMAL_CONTENT } from '@mycelium-llc/primal-angular';",
+    "import": "import { PRIMAL_CONTENT } from '@myceliumllc/primal-angular';",
     "markup": "<primal-code-block language=\"HTML\" [code]=\"snippet\" />"
   },
   "example": "/content/content"

@@ -12,7 +12,7 @@ import {
   PrimalConfirm,
   PrimalPreferences,
   PrimalTheme,
-} from '@mycelium-llc/primal-angular';
+} from '@myceliumllc/primal-angular';
 
 export type Notice = 'reports' | 'comments' | 'summary';
 

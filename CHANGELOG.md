@@ -2,6 +2,12 @@
 
 Every release of Mycelium Primal, newest first. Each one's full plan is in [`.folio/`](.folio/README.md), and its QA record in [`docs/qa/`](docs/qa/).
 
+## 1.4.1 — On npm (2026-12-27)
+
+- **Primal installs from npm:** `npm install @myceliumllc/primal-angular` for Angular, `npm install @myceliumllc/primal-css` for any other page. Each brings what it needs.
+- **The packages are named `@myceliumllc/primal-*`.** They were `@mycelium-llc/primal-*` in the source, and never published under that name. If you installed Primal from a clone, change the name in `package.json`, in `angular.json` and in your imports.
+- The Approval contract and its page to copy say to save a decision before handing it back, so a question stays decided when someone leaves the page and returns.
+
 ## 1.4.0 — Ask before acting (2026-12-26)
 
 For products where an agent does the work and a person stays in charge.
