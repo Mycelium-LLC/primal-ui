@@ -12,6 +12,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { primalUnavailable } from '../actions/unavailable';
 import type { PrimalActionKind } from '../behaviour/model';
 import { primalLayerId, primalPlace } from '../top-layers/place';
 
@@ -23,7 +24,8 @@ export class PrimalMenuTrigger {
 
 /**
  * One command in a menu: the person's verb and an object ("Rename Report"). Give it
- * kind="destructive" when it takes something away, and aria-disabled when it can't be done now.
+ * kind="destructive" when it takes something away, and [unavailable] with the reason when it
+ * can't be done now: it stays reachable, and a press shows the words.
  */
 @Directive({
   selector: 'button[primalMenuItem]',
@@ -33,6 +35,12 @@ export class PrimalMenuItem {
   readonly element = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
   /** What the command does; a destructive one is drawn as danger. */
   readonly kind = input<PrimalActionKind>();
+  /** Why it can't be done now, in words the person can act on. Null when it can. */
+  readonly unavailable = input<string | null | undefined>();
+
+  constructor() {
+    primalUnavailable(this.unavailable);
+  }
 }
 
 /**

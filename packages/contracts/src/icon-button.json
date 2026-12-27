@@ -23,7 +23,7 @@
     "Pressed",
     "Focus",
     "Pressed toggle (aria-pressed)",
-    "Disabled"
+    "Not available ([unavailable]: reachable; a press shows why)"
   ],
   "accessibility": [
     "aria-label is required: the label input.",

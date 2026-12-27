@@ -22,7 +22,7 @@
     "Closed",
     "Open",
     "Active command",
-    "Not available (aria-disabled)"
+    "Not available ([unavailable]: reachable; a press shows why, and the menu stays open)"
   ],
   "accessibility": [
     "menu and menuitem roles; aria-haspopup and aria-expanded on the button."

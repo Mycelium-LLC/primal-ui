@@ -6,11 +6,12 @@
   "layerWhy": "It keeps one part of a promise: this action happens when pressed. It does no whole job alone, however interactive it is.",
   "promise": "Pressing it does the one thing its words say, once.",
   "expectation": "Pressing it starts something now, and it will say what happened.",
-  "evidence": "It goes busy within 100 ms, ignores a second press while busy, and says its outcome where it is (\"Saved\") and aloud.",
+  "evidence": "It goes busy within 100 ms, ignores a second press while busy, and says its outcome where it is (\"Saved\") and aloud, and when it can't be pressed yet, a press shows why.",
   "behaviour": [
     "Activates on pointer, touch, Enter and Space.",
     "With [run], busy at once and for at least 450 ms, then shows the returned word for two seconds.",
-    "A second press while busy, or any press while aria-disabled, is stopped before any (click) on it runs.",
+    "A second press while busy, or any press while not available, is stopped before any (click) on it runs.",
+    "With [unavailable] it looks disabled, stays reachable and doesn't act: a press shows the reason beside it, until the person presses elsewhere, leaves the button or presses Escape. A menu item and an icon button do the same.",
     "A destructive kind always wears the danger edge; its final step the danger fill."
   ],
   "context": "Where a person can expect an action: the end of a form, a row of actions, inside an item. Never to move between places; that is a link.",
@@ -26,30 +27,34 @@
     "Focus",
     "Busy (spinner, size held)",
     "Done (its outcome word)",
-    "Not available (aria-disabled, still reachable)",
-    "Disabled"
+    "Not available (reachable; a press shows why)",
+    "Disabled (needs no explaining, such as Previous on the first page)"
   ],
   "accessibility": [
     "A native <button>, so it is announced and pressed as one.",
     "Its outcome is announced through a polite live region.",
-    "aria-busy while working; aria-disabled keeps it in the tab order to explain why.",
+    "aria-busy while working. Not available: aria-disabled keeps it in the tab order, the reason is its description, and a press reads it aloud.",
     "The focus ring is always visible from the keyboard."
   ],
   "failures": [
     "Never ignores a press without showing it was heard.",
+    "Never refuses a press without saying why.",
     "Never says it is done before the work is.",
     "Never runs twice for one intention.",
     "Never reads \"Submit\", \"OK\" or \"Click here\"."
   ],
   "do": [
     "Name the action and its object.",
-    "Use aria-disabled with a reason in the description rather than disabled.",
-    "Return the outcome word from [run]."
+    "Give [unavailable] the reason while it can't be pressed, and null when it can: [unavailable]=\"photo() ? null : 'Add a photo first.'\". Say what to do, or who can.",
+    "Return the outcome word from [run].",
+    "In plain HTML, on a type=\"button\": <button type=\"button\" aria-disabled=\"true\" popovertarget=\"why\" aria-describedby=\"why\">Send Post</button> <div id=\"why\" class=\"pr-why\" popover>Add a photo first.</div>. When it can be pressed, take the three attributes off."
   ],
   "dont": [
     "Two primary buttons in one place.",
     "A Delete beside Save at the same weight.",
-    "A button that only navigates."
+    "A button that only navigates.",
+    "[disabled], or aria-disabled alone, on a button people will want to press: nothing says why.",
+    "A submit button held back until a form is complete. Let people send it, and each field says what is missing."
   ],
   "api": {
     "css": [
@@ -60,7 +65,8 @@
       ".pr-button-danger",
       ".pr-button-final",
       "[aria-busy=\"true\"]",
-      "[aria-disabled=\"true\"]"
+      "[aria-disabled=\"true\"]",
+      ".pr-why"
     ],
     "angular": [
       "button[primalButton], a[primalButton]"

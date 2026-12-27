@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input } from '@angular/core';
 import { PrimalTooltip } from '../top-layers/tooltip';
 import { PrimalActionTreatment, PrimalEmphasis } from './treatment';
+import { primalUnavailable } from './unavailable';
 
 /**
  * An action shown by its icon alone. It still has a name, read aloud and shown on hover:
@@ -9,6 +10,8 @@ import { PrimalActionTreatment, PrimalEmphasis } from './treatment';
  *   <button primalIconButton label="Close Panel"><svg …/></button>
  *
  * Quiet by default: an icon button usually sits among others, on a toolbar or in a corner.
+ *
+ * When it can't be pressed yet, say why with [unavailable], as on any button.
  */
 @Component({
   selector: 'button[primalIconButton], a[primalIconButton]',
@@ -30,4 +33,9 @@ export class PrimalIconButton extends PrimalActionTreatment {
   readonly label = input.required<string>();
   /** How loud it is among its siblings. Quiet by default: it usually sits among others. */
   override readonly emphasis = input<PrimalEmphasis>('quiet');
+
+  constructor() {
+    super();
+    primalUnavailable(this.unavailable);
+  }
 }
