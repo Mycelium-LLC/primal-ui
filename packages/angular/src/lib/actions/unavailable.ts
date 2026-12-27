@@ -5,7 +5,7 @@ import { primalLayerId, primalOpenBeside, primalPlace } from '../top-layers/plac
 
 const NAME = 'aria-disabled';
 const ABOUT = 'aria-describedby';
-/** On what the server's page holds back, until this code runs. Its value is the app's own aria-disabled, if it had one. */
+/** On what the server's page holds back, until this code runs. */
 const EARLY = 'data-early';
 /** The value of the attribute that holds it, to tell ours from the app's own `disabled`. */
 const OURS = 'held';
@@ -35,8 +35,6 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
   let stop: AbortController | undefined;
   /** Whether this wrote aria-disabled: here, or on the server's page. */
   let mine = false;
-  /** What aria-disabled the app had on it before, to put back. */
-  let own: string | null = null;
   /** Pressed before the reason could be shown. */
   let asked = false;
   /** In the browser, with the page in place. Before that, an added element would not match the server's page. */
@@ -104,7 +102,6 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
   effect(() => {
     const words = why();
     if (words) {
-      if (!mine) own = host.getAttribute(NAME);
       host.setAttribute(NAME, 'true');
       mine = true;
       if (!placed()) return;
@@ -119,8 +116,8 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
     } else if (mine) {
       hide();
       asked = false;
-      if (own === null) host.removeAttribute(NAME);
-      else host.setAttribute(NAME, own);
+      // The app's own, if it had one, goes too. Putting it back would write an old value over a newer one.
+      host.removeAttribute(NAME);
       if (tip) describe(false);
       tip?.remove();
       mine = false;
@@ -152,9 +149,7 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
   };
   host.addEventListener('click', press, { capture: true });
   if (host.tagName === 'A') host.addEventListener('auxclick', press, { capture: true });
-  const held = release(host);
-  mine = held !== null;
-  own = held || null;
+  mine = release(host);
   destroy.onDestroy(() => {
     host.removeEventListener('click', press, { capture: true });
     host.removeEventListener('auxclick', press, { capture: true });
@@ -163,7 +158,7 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
   });
   return () => {
     if (!server) return;
-    if (why()) hold(host, own);
+    if (why()) hold(host);
     else release(host);
   };
 }
@@ -171,21 +166,20 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
 const HELD = (host: HTMLElement) => (host.tagName === 'A' ? 'inert' : 'disabled');
 
 /** Holds it back on the server's page. */
-function hold(host: HTMLElement, own: string | null): void {
-  host.setAttribute(EARLY, own ?? '');
+function hold(host: HTMLElement): void {
+  host.setAttribute(EARLY, '');
   if (!host.hasAttribute(HELD(host))) host.setAttribute(HELD(host), OURS);
   // Firefox remembers over a reload that release took `disabled` off, and takes it off the new page too.
   // Not with this, so it stays on.
   if (host.tagName !== 'A') host.setAttribute('autocomplete', 'off');
 }
 
-/** Lets go of it, and leaves the app's own `disabled` alone. Null when the server hadn't held it. */
-function release(host: HTMLElement): string | null {
-  const own = host.getAttribute(EARLY);
-  if (own === null) return null;
+/** Lets go of it, and leaves the app's own `disabled` alone. True when the server had held it. */
+function release(host: HTMLElement): boolean {
+  if (!host.hasAttribute(EARLY)) return false;
   host.removeAttribute(EARLY);
   if (host.getAttribute(HELD(host)) === OURS) host.removeAttribute(HELD(host));
-  return own;
+  return true;
 }
 
 const named = (host: HTMLElement) => host.getAttribute('aria-label') ?? host.textContent?.trim();

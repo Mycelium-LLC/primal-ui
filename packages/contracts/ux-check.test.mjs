@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as compiler from '@angular/compiler';
-import { checkTemplate } from './ux-check.mjs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { checkFolders, checkTemplate } from './ux-check.mjs';
 
 const check = (text) => checkTemplate({ text, line: 0, column: 0 }, 'test.html', compiler);
 const broken = (text) => check(text).map((p) => p.rule);
@@ -17,6 +19,9 @@ test('a button that can be disabled must say why', () => {
     '<input type="submit" value="Send Post" [disabled]="!photo()" />',
     '<a primalButton href="/send" aria-disabled="true">Send Post</a>',
     '<a primalIconButton label="Send Post" href="/send" aria-disabled="true">+</a>',
+    '<button disabled="false">Send Post</button>',
+    '<button [attr.disabled]="false">Send Post</button>',
+    '<button [ariaDisabled]="!photo()">Send Post</button>',
     '<button primalButton unavailable>Send Post</button>',
     '<button primalButton unavailable="">Send Post</button>',
   ])
@@ -77,4 +82,25 @@ test('a place can be allowed, with its reason', () => {
 test('it says where', () => {
   const [p] = check('<div>\n  <button disabled>Send Post</button>\n</div>');
   assert.deepEqual([p.line, p.column], [2, 3]);
+});
+
+test('it names a template it can not read, and leaves out what it is told to', async () => {
+  // Inside the repository, so that it finds Angular.
+  const root = mkdtempSync(join(import.meta.dirname, '.ux-check-'));
+  try {
+    mkdirSync(join(root, 'src/emails'), { recursive: true });
+    writeFileSync(join(root, 'src/emails/hello.html'), '{{#if name}}<button disabled>Hello</button>{{/if}}');
+    writeFileSync(
+      join(root, 'src/app.ts'),
+      "const T = '<p></p>';\n@Component({ template: T })\nclass A {}\n@Component({ template: `<p>${T}</p>` })\nclass B {}\n@Component({ template: '<p>' + '</p>' })\nclass C {}\n@ng.Component({ template: '<button disabled>Send Post</button>' })\nclass D {}\n",
+    );
+    assert.ok((await checkFolders(['src'], root)).problems.some((p) => p.file.endsWith('hello.html')));
+    const { problems, unread, templates } = await checkFolders(['src'], root, ['src/emails']);
+    assert.deepEqual(unread.map((u) => u.line), [2, 4, 6]);
+    assert.deepEqual(problems.map((p) => [p.line, p.rule]), [[8, 'disabled-says-why']]);
+    assert.equal(templates, 1);
+    await assert.rejects(checkFolders(['src'], root, ['src/mails']), /no such file or folder/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

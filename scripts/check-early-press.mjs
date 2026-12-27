@@ -13,6 +13,9 @@
  *     disabled button, and may not wake the block. The docs say not to use it there.
  *   - A button that is ready is pressed early too, and does its work, so the presses do arrive.
  *
+ * The page `extras` holds what else [unavailable] does: tabs, a tooltip, a middle click, and the
+ * app's own aria-disabled beside it.
+ *
  *   node apps/early-press/cells.mjs && npx ng build early-press && node scripts/check-early-press.mjs [chromium|firefox|webkit …]
  *
  * Chromium is the Chrome on this machine, or CHROMIUM_PATH; the others are Playwright's own.
@@ -219,6 +222,92 @@ async function check(engine, browser, path, how, press, when) {
   await context.close();
 }
 
+/** The page `extras`: before the reason goes, after, and once it is back. */
+async function extras(engine, browser) {
+  const context = await browser.newContext({ viewport: { width: 1000, height: 700 } });
+  const page = await context.newPage();
+  let opened = 0;
+  context.on('page', () => opened++);
+  const must = (what, is) => is || problems.push(`${engine}, extras: ${what}`);
+  page.on('pageerror', (e) => must(e.message.split('\n')[0], false));
+  await page.goto(`${address}extras`);
+  await page.waitForFunction(() => globalThis.openBlocks && !document.querySelector('[data-early]'));
+  await page.waitForTimeout(300);
+  const at = (name) => page.locator(`[data-extra="${name}"]`);
+  const tab = (name) => page.getByRole('tab', { name });
+  /** Given a moment: the page is drawn again after a press. */
+  const shown = (name) => page.locator('[role=tab][aria-selected=true]', { hasText: name }).waitFor({ timeout: 1000 }).then(() => true, () => false);
+  const did = (name) => page.evaluate((name) => (globalThis.did ?? []).filter((d) => d === name).length, name);
+  const says = async () => (await page.locator('.pr-why:popover-open').allTextContents()).join();
+  const tooltips = () => page.locator('.pr-tooltip:popover-open').count();
+  const settle = () => page.waitForTimeout(700);
+
+  /** The page is drawn again a moment after, faster than a person presses but not than this does. */
+  const toggle = async () => {
+    await at('photo').click();
+    await page.waitForTimeout(100);
+  };
+
+  for (const round of [1, 2]) {
+    const when = `round ${round}, with a reason: `;
+    for (const name of ['own', 'ownafter']) {
+      await at(name).click({ force: true });
+      must(`${when}${name} did its work`, (await did(name)) === round - 1);
+      must(`${when}${name} doesn't say why`, (await says()) === REASON);
+    }
+
+    await page.mouse.move(0, 0);
+    await at('tooltip').hover({ force: true });
+    await settle();
+    must(`${when}the tooltip doesn't show on hover`, (await tooltips()) === 1);
+    await at('tooltip').click({ force: true });
+    await settle();
+    must(`${when}a press shows a tooltip and a reason together, or no reason`, (await tooltips()) === 0 && (await says()) === REASON);
+    // Reached by keyboard, where the tooltip shows at once.
+    await at('ownafter').focus();
+    await page.keyboard.press('Tab');
+    if (await at('tooltip').evaluate((el) => el === document.activeElement)) {
+      await page.keyboard.press('Enter');
+      must(`${when}Enter shows a tooltip and a reason together, or no reason`, (await tooltips()) === 0 && (await says()) === REASON);
+    } else must(`${when}Tab doesn't reach the button`, false);
+
+    const before = opened;
+    await at('link').click({ button: 'middle', force: true });
+    await settle();
+    must(`${when}a middle click opened the link`, opened === before);
+    must(`${when}a middle click doesn't say why`, (await says()) === REASON);
+
+    await tab('Text').click();
+    await tab('Photo').click({ force: true });
+    await page.waitForTimeout(100);
+    must(`${when}a press opened the tab`, (await tab('Photo').getAttribute('aria-selected')) === 'false');
+    must(`${when}the tab doesn't say why`, (await says()) === REASON);
+    await tab('Text').focus();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(100);
+    must(`${when}the arrow key doesn't reach the tab, or opened it`, await tab('Photo').evaluate((el) => el === document.activeElement && el.ariaSelected === 'false'));
+    await page.keyboard.press('ArrowRight');
+    must(`${when}the arrow key doesn't go on to the next tab`, await shown('History'));
+
+    await toggle();
+    const gone = `round ${round}, once the reason is gone: `;
+    for (const name of ['own', 'ownafter', 'tooltip']) {
+      await at(name).click({ force: true });
+      must(`${gone}${name} is dead`, (await did(name)) === round);
+    }
+    must(`${gone}a reason still shows`, !(await says()));
+    await tab('Photo').click();
+    must(`${gone}the tab doesn't open`, await shown('Photo'));
+    await at('link').click({ button: 'middle' });
+    await settle();
+    // WebKit here opens no tab for a middle click, on any link.
+    if (engine !== 'webkit') must(`${gone}a middle click doesn't open the link`, opened === before + 1);
+    await toggle();
+  }
+  await context.close();
+  console.log(`${engine}: the extras are pressed too`);
+}
+
 try {
   for (const engine of process.argv.length > 2 ? process.argv.slice(2) : ['chromium']) {
     const options = engine !== 'chromium' ? {} : process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' };
@@ -237,7 +326,8 @@ try {
     const worker = async () => {
       for (let run; (run = runs.shift()); ) await check(engine, browser, ...run);
     };
-    await Promise.all(Array.from({ length: 6 }, worker));
+    await extras(engine, browser);
+    if (!process.env.EXTRAS_ONLY) await Promise.all(Array.from({ length: 6 }, worker));
     await browser.close();
     console.log(`${engine}: ${problems.length} problem(s) so far`);
   }
