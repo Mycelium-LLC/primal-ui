@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, input, output, signal, booleanAttribute } from '@angular/core';
+import { AfterViewChecked, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, input, output, signal, booleanAttribute } from '@angular/core';
 import { PrimalAnnouncer } from '../behaviour/announcer';
 import { PrimalActionTreatment } from './treatment';
+import { primalUnavailable } from './unavailable';
 
 /** The work behind a button. What it returns is the word the button says when it is done ("Saved"). */
 export type PrimalRun = () => Promise<string | void> | string | void;
@@ -17,6 +18,10 @@ const SAID_FOR = 2000;
  * which is also announced.
  *
  *   <button primalButton emphasis="primary" kind="mutative" [run]="save">Save Changes</button>
+ *
+ * When it can't be pressed yet, say why with [unavailable]: a press shows the words beside it.
+ *
+ *   <button primalButton [unavailable]="photo() ? null : 'Add a photo first.'" [run]="send">Send Post</button>
  *
  * Without [run], set [busy] yourself. A destructive kind always wears the danger edge.
  */
@@ -35,7 +40,7 @@ const SAID_FOR = 2000;
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PrimalButton extends PrimalActionTreatment {
+export class PrimalButton extends PrimalActionTreatment implements AfterViewChecked {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly announcer = inject(PrimalAnnouncer);
   protected readonly isLink = this.element instanceof HTMLAnchorElement;
@@ -51,13 +56,14 @@ export class PrimalButton extends PrimalActionTreatment {
   protected readonly working = computed(() => this.busy() || this.running());
   protected readonly said = signal<string | null>(null);
   private saidTimer?: ReturnType<typeof setTimeout>;
+  /** Before the guard below, so it stops a press first. */
+  private readonly hold = primalUnavailable(this.unavailable, this.working);
 
   constructor() {
     super();
     // Capture, so the guard runs before any (click) on the same button.
     const guard = (event: Event) => {
-      // Busy, or not available now (aria-disabled keeps it focusable, so it must be stopped here).
-      if (this.working() || this.element.getAttribute('aria-disabled') === 'true') {
+      if (this.working()) {
         event.preventDefault();
         event.stopImmediatePropagation();
         return;
@@ -74,6 +80,10 @@ export class PrimalButton extends PrimalActionTreatment {
       this.element.removeEventListener('click', guard, { capture: true });
       clearTimeout(this.saidTimer);
     });
+  }
+
+  ngAfterViewChecked(): void {
+    this.hold();
   }
 
   private async execute(run: PrimalRun): Promise<void> {

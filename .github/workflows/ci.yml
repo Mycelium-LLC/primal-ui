@@ -30,3 +30,23 @@ jobs:
         run: npm run build
       - name: The starter builds from the packed packages, as a stranger would
         run: npm run pack && node scripts/check-app.mjs starter
+
+  # Thousands of presses, so each browser has its own machine.
+  early-press:
+    name: A button that says it can't never does it (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - if: matrix.browser != 'chromium'
+        run: npx playwright-core install --with-deps ${{ matrix.browser }}
+      - run: npm run check:early -- ${{ matrix.browser }}

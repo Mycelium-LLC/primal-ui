@@ -85,7 +85,7 @@
                 <input primalControl [(ngModel)]="typedName" name="typedName" autocomplete="off" />
               </primal-field>
               <div class="pr-alert-actions">
-                <button primalButton type="button" kind="destructive" [final]="true" [attr.aria-disabled]="typedName() !== 'Acme Studio' ? 'true' : null" [run]="deleteWorkspace">Delete Workspace</button>
+                <button primalButton type="button" kind="destructive" [final]="true" [unavailable]="typedName() === 'Acme Studio' ? null : 'Type the workspace name first: Acme Studio.'" [run]="deleteWorkspace">Delete Workspace</button>
                 <button primalButton type="button" emphasis="quiet" (click)="cancelDelete()">Keep Workspace</button>
               </div>
             </primal-alert>

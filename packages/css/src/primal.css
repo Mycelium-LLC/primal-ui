@@ -1680,7 +1680,7 @@ a.pr-button {
 
 /*
  * Not available now, though it can still be reached and explained: aria-disabled keeps a button in
- * the tab order, so its description can say why. It looks like a disabled button.
+ * the tab order, so it can say why (.pr-why). It looks like a disabled button.
  */
 :where(button, .pr-button)[aria-disabled='true'] {
   cursor: not-allowed;
@@ -1850,7 +1850,7 @@ a.pr-button::after {
   border-end-start-radius: var(--pr-radius-control);
 }
 
-.pr-button-group > :where(button, .pr-button):last-child {
+.pr-button-group > :where(button, .pr-button):not(:has(~ :where(button, .pr-button))) {
   border-start-end-radius: var(--pr-radius-control);
   border-end-end-radius: var(--pr-radius-control);
 }
@@ -2409,7 +2409,7 @@ progress:indeterminate::-moz-progress-bar {
   }
 }
 
-:where(.pr-layer, .pr-menu, .pr-tooltip):not(:popover-open) {
+:where(.pr-layer, .pr-menu, .pr-tooltip, .pr-why):not(:popover-open) {
   opacity: 0;
 }
 
@@ -2475,6 +2475,48 @@ progress:indeterminate::-moz-progress-bar {
 @starting-style {
   .pr-tooltip:popover-open {
     opacity: 0;
+  }
+}
+
+/*
+ * Why a button can't be pressed yet, shown beside it when someone presses it. It stays until they
+ * press elsewhere, so there is time to read it. In plain HTML the button opens it itself:
+ * aria-disabled="true", and popovertarget and aria-describedby with its id.
+ */
+.pr-why {
+  position: fixed;
+  inset: auto;
+  inline-size: max-content;
+  max-inline-size: min(var(--pr-tooltip-width), 100vw - 2 * var(--pr-gutter));
+  margin: 0;
+  padding: var(--pr-gap-component);
+  border: var(--pr-border-width) solid transparent;
+  border-radius: var(--pr-radius-well);
+  background-color: var(--pr-color-text);
+  color: var(--pr-color-surface);
+  font-size: var(--pr-text-body);
+  font-weight: var(--pr-weight-regular);
+  line-height: var(--pr-leading-tight);
+  text-align: start;
+  white-space: normal;
+  opacity: 1;
+  transition:
+    opacity var(--pr-duration-fast) var(--pr-ease-standard),
+    display var(--pr-duration-fast) allow-discrete,
+    overlay var(--pr-duration-fast) allow-discrete;
+}
+
+@starting-style {
+  .pr-why:popover-open {
+    opacity: 0;
+  }
+}
+
+@supports (position-area: block-end) {
+  .pr-why:not([popover='manual']) {
+    margin-block: calc(var(--pr-gap-component) / 2);
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline;
   }
 }
 

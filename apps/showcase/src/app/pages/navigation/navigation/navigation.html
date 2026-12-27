@@ -71,13 +71,13 @@
     <button primalMenuItem type="button" (click)="did('Renamed')">Rename Report</button>
     <button primalMenuItem type="button" (click)="did('Duplicated')">Duplicate Report</button>
     <button primalMenuItem type="button" (click)="did('Downloaded')">Download Report</button>
-    <button primalMenuItem type="button" aria-disabled="true">Publish Report</button>
+    <button primalMenuItem type="button" unavailable="Fill in October's figures first.">Publish Report</button>
     <hr />
     <button primalMenuItem type="button" kind="destructive" (click)="did('Deleted')">Delete Report</button>
   </primal-menu>
   <span class="pr-demo-note" aria-live="polite">{{ last() }}</span>
 </div>
-<p class="pr-demo-note">Publish Report can't be done yet: it is reachable and read aloud, and does nothing.</p>
+<p class="pr-demo-note">Publish Report can't be done yet. Press it, and it says why; the menu stays open.</p>
 
 <h2>Navigation items</h2>
 <p>Where each goes; the one you are on is marked by its fill and, for a screen reader, by <code>aria-current</code>.</p>

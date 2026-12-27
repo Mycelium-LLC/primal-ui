@@ -15,7 +15,7 @@
 
 ## Install Primal
 
-In your Angular 22 project:
+In your Angular project (22.2 or later):
 
 ```bash
 npm install @myceliumllc/primal-angular
@@ -49,7 +49,7 @@ npm install
 npm start
 ```
 
-Not on Angular? The two CSS packages work on any web page: `npm install @myceliumllc/primal-css`, which brings the tokens, then link `primal-tokens.css`, then `primal.css`. The adapter's [README](packages/angular/README.md) and the showcase's [Getting started](https://primal.myceliumllc.dev/showcase/start) go further.
+Not on Angular? The two CSS packages work on any web page: `npm install @myceliumllc/primal-css`, which brings the tokens (with pnpm, add `@myceliumllc/primal-tokens` too), then link `primal-tokens.css`, then `primal.css`. The adapter's [README](packages/angular/README.md) and the showcase's [Getting started](https://primal.myceliumllc.dev/showcase/start) go further.
 
 ## Build with a coding agent
 

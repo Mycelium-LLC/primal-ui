@@ -22,7 +22,7 @@
 </ol>
 <div class="pr-inline" data-gap="component">
   <primal-field label="Lose the answer on its way"><input primalControl type="checkbox" [checked]="failing()" (change)="failing.set(!failing())" /></primal-field>
-  <button primalButton type="button" emphasis="quiet" [attr.aria-disabled]="decision() ? null : 'true'" (click)="askAgain()">Ask Again</button>
+  <button primalButton type="button" emphasis="quiet" [unavailable]="decision() ? null : 'Answer the question first.'" (click)="askAgain()">Ask Again</button>
 </div>
 </div>
 

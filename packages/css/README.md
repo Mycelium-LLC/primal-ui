@@ -20,7 +20,7 @@
 npm install @myceliumllc/primal-css
 ```
 
-It brings the tokens with it.
+It brings the tokens with it. With pnpm, add `@myceliumllc/primal-tokens` too, so your page can link to its file.
 
 ## In 30 seconds
 

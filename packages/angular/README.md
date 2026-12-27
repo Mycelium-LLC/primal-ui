@@ -20,7 +20,7 @@
 npm install @myceliumllc/primal-angular
 ```
 
-It brings the tokens and the CSS with it.
+It needs Angular 22.2 or later, and brings the tokens and the CSS with it. With pnpm, add `@myceliumllc/primal-css` and `@myceliumllc/primal-tokens` too, so `angular.json` can find their files.
 
 Or start from a working app: the [starter](https://github.com/Mycelium-LLC/primal-ui/tree/main/starter).
 

@@ -42,7 +42,9 @@ jobs:
         run: |
           for p in packages/tokens packages/css packages/contracts dist/primal-angular; do
             name=$(node -p "require('./$p/package.json').name"); version=$(node -p "require('./$p/package.json').version")
-            if ! npm view "$name" name >/dev/null 2>&1; then
+            # Only npm's own "not found" means that. Any other failure stops the run.
+            if ! found=$(npm view "$name" name 2>&1); then
+              case "$found" in *E404*) ;; *) echo "$found"; exit 1 ;; esac
               echo "::notice::$name isn't on npm yet: its first version is published by hand, then its trusted publisher is set (docs/publishing.md)."; continue
             fi
             if npm view "$name@$version" version >/dev/null 2>&1; then echo "$name@$version is already on npm"; continue; fi

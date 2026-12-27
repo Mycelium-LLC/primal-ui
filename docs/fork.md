@@ -39,9 +39,9 @@ Everything else lives in `packages/tokens/src/tokens.mjs`: the font families, th
 - Change every import of the Angular package to your name. The showcase, the acceptance app, the starter and the contracts all import it, so do it in one pass and check nothing is left:
 
   ```bash
-  grep -rl "@myceliumllc/primal-" --include='*.ts' --include='*.mjs' --include='*.json' --include='*.md' --include='*.html' --exclude-dir=node_modules --exclude-dir=dist . \
-    | xargs sed -i.bak 's#@myceliumllc/primal-#@your-scope/your-system-#g' && find . -name '*.bak' -not -path './node_modules/*' -delete
-  grep -rn "@myceliumllc/primal-" --exclude-dir=node_modules --exclude-dir=dist .   # prints nothing
+  grep -rlE "(@|&#64;)myceliumllc/primal-" --include='*.ts' --include='*.mjs' --include='*.json' --include='*.md' --include='*.html' --exclude-dir=node_modules --exclude-dir=dist . \
+    | xargs sed -i.bak -E 's~(@|&#64;)myceliumllc/primal-~\1your-scope/your-system-~g' && find . -name '*.bak' -not -path './node_modules/*' -delete
+  grep -rnE "(@|&#64;)myceliumllc/primal-" --exclude-dir=node_modules --exclude-dir=dist .   # prints nothing
   npm install && npm run build
   ```
 - Change the showcase's name in `apps/showcase/src/app/app.html` and its title in `apps/showcase/src/index.html`.

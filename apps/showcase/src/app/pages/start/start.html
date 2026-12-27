@@ -9,17 +9,18 @@
 </p>
 
 <h2>1. Get the packages</h2>
-<p>In an Angular 22 project:</p>
+<p>In an Angular project, 22.2 or later:</p>
 <pre><code>npm install &#64;myceliumllc/primal-angular</code></pre>
 <p>It brings the tokens and the CSS with it. Anywhere else, take the CSS, which brings the tokens:</p>
 <pre><code>npm install &#64;myceliumllc/primal-css</code></pre>
+<p>With pnpm, add <code>&#64;myceliumllc/primal-tokens</code> too, so your page can link to its file.</p>
 <dl>
   <dt><code>@myceliumllc/primal-tokens</code></dt>
   <dd>Every token as a CSS custom property, with its light and dark values (<code>primal-tokens.css</code>).</dd>
   <dt><code>@myceliumllc/primal-css</code></dt>
   <dd>The core styles (<code>src/primal.css</code>) and the Google Sans font files they load.</dd>
   <dt><code>@myceliumllc/primal-angular</code></dt>
-  <dd>The Angular adapter, for Angular 22 or later.</dd>
+  <dd>The Angular adapter, for Angular 22.2 or later.</dd>
   <dt><code>@myceliumllc/primal-contracts</code></dt>
   <dd>
     Every component's contract as JSON, with its schema, and <code>primal-contracts-check</code> to check your own when you build
@@ -32,7 +33,7 @@
 <p>Load the tokens first, then the core styles, then your own theme file if you have one.</p>
 <h3>On any web page</h3>
 <pre><code>{{ html }}</code></pre>
-<h3>In Angular 22 or later</h3>
+<h3>In Angular 22.2 or later</h3>
 <p>Add the files to your project's styles in <code>angular.json</code>:</p>
 <pre><code>{{ angularJson }}</code></pre>
 <p>

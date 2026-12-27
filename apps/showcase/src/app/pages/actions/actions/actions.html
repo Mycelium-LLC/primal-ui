@@ -35,6 +35,34 @@
 </div>
 <p class="pr-demo-note" aria-live="polite">The work ran {{ saves() }} {{ saves() === 1 ? 'time' : 'times' }}.</p>
 
+<h2>It says why it can't</h2>
+<p>
+  A button that can't be pressed yet still answers. Press Send Post before you write anything, then write something and add a photo.
+</p>
+<div class="pr-stack">
+  <primal-field label="Your post" [optional]="false">
+    <textarea primalControl rows="2" [value]="post()" (input)="post.set($any($event.target).value)"></textarea>
+  </primal-field>
+  <primal-field label="Add the photo of the harbour"><input primalControl type="checkbox" [checked]="photo()" (change)="photo.set(!photo())" /></primal-field>
+  <div class="pr-actions"><button primalButton type="button" emphasis="primary" [unavailable]="missing()" [run]="sendPost">Send Post</button></div>
+</div>
+<h3>Give it the reason, not a true or false</h3>
+<p>While there are words, it can't be pressed. Null, and it can.</p>
+<pre><code>{{ whySnippet }}</code></pre>
+<dl>
+  <dt>Say what to do, not what is wrong</dt>
+  <dd>"Add a photo first", not "Invalid". When there is nothing to do, say who can or when it can be done.</dd>
+  <dt>It stays reachable</dt>
+  <dd>The keyboard reaches it, and a screen reader reads the reason with its name. The words stay until you press elsewhere or press Escape.</dd>
+  <dt>In plain HTML</dt>
+  <dd>The browser does it, with no script: the button opens its own reason.</dd>
+</dl>
+<pre><code>{{ whyHtml }}</code></pre>
+<p>
+  <code>disabled</code> is for a control that needs no explaining, such as Previous on the first page. The keyboard skips it, and
+  a press gets no answer. In a form, don't hold the button back at all: let people send it, and show what is missing under each field.
+</p>
+
 <h2>Every state</h2>
 <p>Point at them and press them; tab to see the focus ring.</p>
 <div class="pr-table">
@@ -65,26 +93,15 @@
         <td><button primalButton type="button" kind="destructive" [busy]="true">Remove Member</button></td>
       </tr>
       <tr>
-        <th scope="row">Not available, still reachable</th>
-        <td><button primalButton type="button" emphasis="primary" aria-disabled="true">Save Changes</button></td>
-        <td><button primalButton type="button" aria-disabled="true">Copy Link</button></td>
-        <td><button primalButton type="button" emphasis="quiet" aria-disabled="true">Show Details</button></td>
-        <td><button primalButton type="button" kind="destructive" aria-disabled="true">Remove Member</button></td>
-      </tr>
-      <tr>
-        <th scope="row">Disabled</th>
-        <td><button primalButton type="button" emphasis="primary" disabled>Save Changes</button></td>
-        <td><button primalButton type="button" disabled>Copy Link</button></td>
-        <td><button primalButton type="button" emphasis="quiet" disabled>Show Details</button></td>
-        <td><button primalButton type="button" kind="destructive" disabled>Remove Member</button></td>
+        <th scope="row">Not available, press it to see why</th>
+        <td><button primalButton type="button" emphasis="primary" unavailable="Nothing has changed since you last saved.">Save Changes</button></td>
+        <td><button primalButton type="button" unavailable="Publish the report first. Its link is made then.">Copy Link</button></td>
+        <td><button primalButton type="button" emphasis="quiet" unavailable="Choose a report to see its details.">Show Details</button></td>
+        <td><button primalButton type="button" kind="destructive" unavailable="Only an owner can remove members. Ask Maya Cohen.">Remove Member</button></td>
       </tr>
     </tbody>
   </table>
 </div>
-<p>
-  "Not available, still reachable" uses <code>aria-disabled</code>: the button stays in the tab order, so its description can say
-  why it can't be pressed yet. Prefer it to <code>disabled</code>, which the keyboard skips.
-</p>
 
 <h2>With an icon</h2>
 <p>An icon goes before the words and helps you find the action; the words still say what it does.</p>

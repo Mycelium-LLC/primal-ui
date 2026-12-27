@@ -28,6 +28,8 @@ The release that first said Primal is on npm was approved there before its tag w
 
 ## Once: each package's trusted publisher
 
+Set these just before the next release's tag. npm drops a new trusted publisher that hasn't published anything within 2 days, and a tag whose version is already on npm publishes nothing.
+
 For each of the four packages:
 
 ```bash
@@ -42,6 +44,9 @@ Or on npmjs.com, on the package's **Settings** page, under **Trusted Publisher**
 | Repository | `primal-ui` |
 | Workflow filename | `publish.yml` |
 | Environment name | leave empty |
+| Allowed actions | tick `npm publish` |
+
+npm doesn't check these when it saves them, so compare them by eye.
 
 The packages: `@myceliumllc/primal-tokens`, `@myceliumllc/primal-css`, `@myceliumllc/primal-contracts`, `@myceliumllc/primal-angular`.
 

@@ -1,4 +1,5 @@
 import {
+  AfterViewChecked,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -12,6 +13,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { primalUnavailable } from '../actions/unavailable';
 import type { PrimalActionKind } from '../behaviour/model';
 import { primalLayerId, primalPlace } from '../top-layers/place';
 
@@ -23,16 +25,25 @@ export class PrimalMenuTrigger {
 
 /**
  * One command in a menu: the person's verb and an object ("Rename Report"). Give it
- * kind="destructive" when it takes something away, and aria-disabled when it can't be done now.
+ * kind="destructive" when it takes something away, and [unavailable] with the reason when it
+ * can't be done now: it stays reachable, and a press shows the words.
  */
 @Directive({
   selector: 'button[primalMenuItem]',
   host: { role: 'menuitem', tabindex: '-1', '[attr.data-kind]': 'kind()' },
 })
-export class PrimalMenuItem {
+export class PrimalMenuItem implements AfterViewChecked {
   readonly element = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
   /** What the command does; a destructive one is drawn as danger. */
   readonly kind = input<PrimalActionKind>();
+  /** Why it can't be done now, in words the person can act on. Null when it can. */
+  readonly unavailable = input<string | null | undefined>();
+
+  private readonly hold = primalUnavailable(this.unavailable);
+
+  ngAfterViewChecked(): void {
+    this.hold();
+  }
 }
 
 /**
@@ -89,11 +100,18 @@ export class PrimalMenu {
       button.setAttribute('aria-expanded', 'false');
       // A press on the button while open closes the popover first (light dismiss); it must not reopen it.
       const click = () => {
-        if (Date.now() - this.closedAt < 300) return;
+        if (Date.now() - this.closedAt < 300 || button.getAttribute('aria-disabled') === 'true') return;
         if (this.open()) this.close(true);
         else this.show(0);
       };
       const keydown = (e: KeyboardEvent) => {
+        if (button.getAttribute('aria-disabled') === 'true') {
+          // Enter and Space press the button on their own, and it says why; the arrows ask the same.
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+          e.preventDefault();
+          button.click();
+          return;
+        }
         if (e.key === 'ArrowDown' || ((e.key === 'Enter' || e.key === ' ') && !this.open())) {
           e.preventDefault();
           this.show(0);

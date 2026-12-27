@@ -2164,7 +2164,7 @@
       "version": "1.4.1",
       "name": "On npm",
       "track": "Distribution",
-      "status": "In QA 2026-12-27.",
+      "status": "Shipped 2026-12-27. QA passed it (B).",
       "dependsOn": [
         "1.4.0"
       ],
@@ -2187,6 +2187,46 @@
       ],
       "rollout": "Staged and approved on npm from the merge commit first, then tagged 1.4.1, so the site never says it early.",
       "doneWhen": "In an empty folder, the README's line installs Primal 1.4.1 and the app builds.",
+      "mutations": []
+    },
+    {
+      "kind": "release",
+      "state": "approved",
+      "pending": null,
+      "plannedFor": null,
+      "makesTrue": [],
+      "globalOrIrreversible": false,
+      "businessMeasure": "Nobody meets a dead button in a product built on Primal.",
+      "version": "1.5.0",
+      "name": "It says why",
+      "track": "Distribution",
+      "status": "In QA 2026-12-27.",
+      "dependsOn": [
+        "1.4.1"
+      ],
+      "goal": "A button that can't be pressed yet answers a press with the reason.",
+      "usersSee": "Press a button that looks disabled, and a small popover says what to do first.",
+      "size": "S",
+      "items": [
+        {
+          "text": "*Done 2026-12-27:* [unavailable] on buttons, icon buttons and menu items takes the reason itself. Asked for by Niko.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-27:* .pr-why for plain HTML, with no script.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-27:* On a server-made page the browser holds the button until the scripts are ready, checked in three browsers in CI (check:early). Not supported in blocks that hydrate on interaction or hover, or never.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-27:* QA's notes 2 to 5 on 1.4.1: the fork guide, Angular 22.2, pnpm, and the Publish run.",
+          "state": "done"
+        }
+      ],
+      "rollout": "Merge, set npm's trusted publishers, then tag 1.5.0. The tag publishes to npm and updates the site.",
+      "doneWhen": "npm shows 1.5.0 for all four packages, and pressing Send Post on the live Actions page says why.",
       "mutations": []
     }
   ],

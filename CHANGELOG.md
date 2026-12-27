@@ -2,6 +2,16 @@
 
 Every release of Mycelium Primal, newest first. Each one's full plan is in [`.folio/`](.folio/README.md), and its QA record in [`docs/qa/`](docs/qa/).
 
+## 1.5.0 — It says why (2026-12-27)
+
+- **A button that can't be pressed yet says why.** Give it the reason: `[unavailable]="photo() ? null : 'Add a photo first.'"`. It looks disabled, stays reachable, never does its work, and a press shows the words beside it. They stay until the person presses elsewhere, leaves the button or presses Escape. A screen reader reads the reason on arrival and again on a press. Icon buttons and menu items do the same, and a menu stays open.
+- **On a page made on the server**, a button with `[unavailable]` is really disabled until the page's scripts are ready, and a link is inert: a press does nothing, sends no form and opens nothing. From then on a press says why. **Not supported: a block that hydrates on interaction or on hover, or never.** It does no harm there, but a press may not say why. Use `disabled` in such a block, and write the reason beside the button.
+- **In plain HTML the browser does it, with no script**: `aria-disabled`, `popovertarget` and `aria-describedby` on the button, and the reason in a `popover` with the class `pr-why`.
+- While you develop, the console names a Primal button that is disabled and doesn't say why. `disabled` works as before.
+- **`aria-disabled` now stops an icon button, an icon link, a menu item and a menu's own button.** An icon button did its `(click)`, sent its form, followed its link or opened its menu; a menu item ran its `(click)`; a menu's button opened by keyboard. `primalButton` already stopped.
+- `@myceliumllc/primal-angular` asks for `@myceliumllc/primal-css` 1.5.0 or later, which places the reason beside its button. Update both.
+- Install steps say Angular 22.2 or later, and what to add with pnpm. The fork guide's rename now finds every place that names the packages. The Publish run stops on a network failure instead of skipping a package.
+
 ## 1.4.1 — On npm (2026-12-27)
 
 - **Primal installs from npm:** `npm install @myceliumllc/primal-angular` for Angular, `npm install @myceliumllc/primal-css` for any other page. Each brings what it needs.

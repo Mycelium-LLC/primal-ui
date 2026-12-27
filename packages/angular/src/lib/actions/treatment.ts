@@ -27,6 +27,13 @@ export abstract class PrimalActionTreatment {
   /** The last step of an irreversible destructive action, after its gate. */
   readonly final = input(false, { transform: booleanAttribute });
 
+  /**
+   * Why it can't be pressed yet, in words the person can act on: "Add a photo first." While it has
+   * words, the button looks disabled, stays reachable, and answers a press with them. Null when it
+   * can be pressed.
+   */
+  readonly unavailable = input<string | null | undefined>();
+
   protected abstract readonly isLink: boolean;
 
   protected readonly look = computed(() => {
