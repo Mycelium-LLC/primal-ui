@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { PRIMAL_ACTIONS, PRIMAL_FORMS } from '@mycelium-llc/primal-angular';
+import { PRIMAL_ACTIONS, PRIMAL_FORMS } from '@myceliumllc/primal-angular';
 import { Auth } from './auth';
 
 /** Sign up: three questions, and the new account is signed in at once (mock). */

@@ -39,9 +39,9 @@ Everything else lives in `packages/tokens/src/tokens.mjs`: the font families, th
 - Change every import of the Angular package to your name. The showcase, the acceptance app, the starter and the contracts all import it, so do it in one pass and check nothing is left:
 
   ```bash
-  grep -rl "@mycelium-llc/primal-" --include='*.ts' --include='*.mjs' --include='*.json' --include='*.md' --include='*.html' --exclude-dir=node_modules --exclude-dir=dist . \
-    | xargs sed -i.bak 's#@mycelium-llc/primal-#@your-scope/your-system-#g' && find . -name '*.bak' -not -path './node_modules/*' -delete
-  grep -rn "@mycelium-llc/primal-" --exclude-dir=node_modules --exclude-dir=dist .   # prints nothing
+  grep -rl "@myceliumllc/primal-" --include='*.ts' --include='*.mjs' --include='*.json' --include='*.md' --include='*.html' --exclude-dir=node_modules --exclude-dir=dist . \
+    | xargs sed -i.bak 's#@myceliumllc/primal-#@your-scope/your-system-#g' && find . -name '*.bak' -not -path './node_modules/*' -delete
+  grep -rn "@myceliumllc/primal-" --exclude-dir=node_modules --exclude-dir=dist .   # prints nothing
   npm install && npm run build
   ```
 - Change the showcase's name in `apps/showcase/src/app/app.html` and its title in `apps/showcase/src/index.html`.
@@ -56,10 +56,10 @@ node packages/contracts/build.mjs   # rebuilds contracts.json from src/
 npm run check:contracts             # every contract complete, every Angular part has one
 ```
 
-In another repository, check a folder of your contracts with the same checker, run from your clone (the package is coming to npm). The folder must hold contracts only, since every `.json` in it is read as one:
+In another repository, install `@myceliumllc/primal-contracts` and check a folder of your contracts with the same checker. The folder must hold contracts only, since every `.json` in it is read as one:
 
 ```bash
-node /path/to/primal-ui/packages/contracts/validate.mjs contracts/
+npx primal-contracts-check contracts/
 ```
 
 ## 6. Ship it

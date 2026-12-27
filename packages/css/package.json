@@ -1,7 +1,7 @@
 {
-  "name": "@mycelium-llc/primal-css",
-  "version": "1.4.0",
-  "description": "Mycelium Primal's classless CSS: a reset and base styles so plain HTML reads right with no classes, layout and component classes, and Google Sans bundled. Needs @mycelium-llc/primal-tokens.",
+  "name": "@myceliumllc/primal-css",
+  "version": "1.4.1",
+  "description": "Mycelium Primal's classless CSS: a reset and base styles so plain HTML reads right with no classes, layout and component classes, and Google Sans bundled. Needs @myceliumllc/primal-tokens.",
   "keywords": [
     "design-system",
     "classless-css",
@@ -28,7 +28,7 @@
   "license": "(MIT AND OFL-1.1)",
   "author": "Mycelium LLC <hello@myceliumllc.dev>",
   "peerDependencies": {
-    "@mycelium-llc/primal-tokens": "^1.0.0"
+    "@myceliumllc/primal-tokens": "^1.0.0"
   },
   "style": "src/primal.css",
   "exports": {

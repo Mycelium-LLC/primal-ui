@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PRIMAL_ACTIONS, PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FORMS, PrimalAsked, PrimalDecision, PrimalStepState } from '@mycelium-llc/primal-angular';
+import { PRIMAL_ACTIONS, PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FORMS, PrimalAsked, PrimalDecision, PrimalStepState } from '@myceliumllc/primal-angular';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

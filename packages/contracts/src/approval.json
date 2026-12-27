@@ -52,7 +52,8 @@
     "Name the size: \"Send 14 reminders\", not \"Send reminders?\".",
     "Word the approving button as the action, in your app's code. Never take it from the agent: it could say the opposite of what the button does. Empty, or worded like Decline, it says \"Approve Step\".",
     "Give each question a request of its own, never used for another. When the step comes to ask for something else, that is a new question.",
-    "On your server: keep each answer with its asked and hand both back; decide a question once, and hand the first decision back when asked again, with the asked it was given to; refuse an answer whose asked isn't what the question says now."
+    "On your server: keep each answer with its asked and hand both back; decide a question once, and hand the first decision back when asked again, with the asked it was given to; refuse an answer whose asked isn't what the question says now.",
+    "Save the decision in your app's data before approve or decline hands it back. Then the question stays decided when someone leaves the page and returns."
   ],
   "dont": [
     "Asking for every step: ask for what matters, and let the rest run.",
@@ -114,7 +115,7 @@
     ]
   },
   "usage": {
-    "import": "import { PRIMAL_CELLS, PrimalAsked, PrimalDecision } from '@mycelium-llc/primal-angular';",
+    "import": "import { PRIMAL_CELLS, PrimalAsked, PrimalDecision } from '@myceliumllc/primal-angular';",
     "markup": "<primal-approval request=\"run-7/send/1\" agent=\"Desk\" action=\"Send 14 overdue reminders\"\n  [facts]=\"[{ name: 'To', value: '14 customers' }, { name: 'From', value: 'billing@example.com' }]\"\n  [undo]=\"null\" approveLabel=\"Send Reminders\"\n  [approve]=\"approve\" [decline]=\"decline\" [(decision)]=\"decision\" />"
   },
   "example": "/content/agent-work"

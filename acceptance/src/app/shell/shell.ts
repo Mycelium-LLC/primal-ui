@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_NAVIGATION } from '@mycelium-llc/primal-angular';
+import { PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_NAVIGATION } from '@myceliumllc/primal-angular';
 import { Auth } from '../auth/auth';
 
 /** The product's places, in the order they keep forever. */

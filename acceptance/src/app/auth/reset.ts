@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PRIMAL_ACTIONS, PRIMAL_FORMS } from '@mycelium-llc/primal-angular';
+import { PRIMAL_ACTIONS, PRIMAL_FORMS } from '@myceliumllc/primal-angular';
 import { Auth } from './auth';
 
 /** Reset: asks for the email only, and never says whether an account uses it (mock: nothing is sent). */

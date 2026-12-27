@@ -1,30 +1,40 @@
 # Publishing Primal to npm
 
-**TL;DR:** A release tag publishes the four packages to npmjs through npm Trusted Publishing (GitHub's OIDC token, no npm token stored). npm can only trust a publisher for a package that already exists, so each package's first version is published by hand once, and then its trusted publisher is set.
+**TL;DR:** A release tag publishes the four packages to npmjs through npm Trusted Publishing (GitHub's OIDC token, no npm token stored). npm can only trust a publisher for a package that already exists, so each package's first version is staged by hand and approved on npmjs.com, and then its trusted publisher is set.
 
-The npm account is `myceliumllc` (hello@myceliumllc.dev) and the organisation is `mycelium-llc`, which owns the `@mycelium-llc` scope.
+The packages belong to the npm organisation `myceliumllc`, which owns the `@myceliumllc` scope. Its owner is the npm user `nikothetsy`, who approves with a security key.
 
-## Once: the first version of each package, by hand
+## Once: the first version of each package
 
-From a clone at the release tag, signed in to npm as `myceliumllc` (two-factor authentication asks for a code on each publish):
+From a clone at the commit to publish, signed in to npm as `nikothetsy`. Staging needs npm 11.15 or later and no security key; approving does.
 
 ```bash
 git clone https://github.com/Mycelium-LLC/primal-ui.git && cd primal-ui
-git checkout x.y.z           # the newest release tag
+git checkout x.y.z           # the release tag, or the merge commit it will go on
 nvm use                      # Node 24, from .nvmrc
 npm ci
 npm run build                # also builds dist/primal-angular
-npm login                    # as myceliumllc
+npm login
 for p in packages/tokens packages/css packages/contracts dist/primal-angular; do
-  (cd "$p" && npm publish --access public)
+  (cd "$p" && npm stage publish --access public)
 done
 ```
 
+Then approve the four on npmjs.com under **Staged Packages**, in that order: tokens, css, contracts, angular. Until then npm shows each as an empty `0.0.0-stage`.
+
 This first version has no provenance, since it isn't published from CI. Every later version has it.
+
+The release that first said Primal is on npm was approved there before its tag was pushed, so the site never said it early. The Publish run skips a version that's already on npm.
 
 ## Once: each package's trusted publisher
 
-For each of the four packages, on npmjs.com open the package's **Settings** page (`https://www.npmjs.com/package/@mycelium-llc/<package>/access`), find **Trusted Publisher**, choose **GitHub Actions**, and enter:
+For each of the four packages:
+
+```bash
+npm trust github @myceliumllc/primal-tokens --file publish.yml --repo Mycelium-LLC/primal-ui --allow-publish
+```
+
+Or on npmjs.com, on the package's **Settings** page, under **Trusted Publisher**, choose **GitHub Actions** and enter:
 
 | Field | Value |
 |---|---|
@@ -33,13 +43,9 @@ For each of the four packages, on npmjs.com open the package's **Settings** page
 | Workflow filename | `publish.yml` |
 | Environment name | leave empty |
 
-The packages: `@mycelium-llc/primal-tokens`, `@mycelium-llc/primal-css`, `@mycelium-llc/primal-contracts`, `@mycelium-llc/primal-angular`.
+The packages: `@myceliumllc/primal-tokens`, `@myceliumllc/primal-css`, `@myceliumllc/primal-contracts`, `@myceliumllc/primal-angular`.
 
-Then, on the same page under **Publishing access**, choose **Require two-factor authentication and disallow tokens**: from then on only the workflow, or a person with two-factor authentication, can publish. npm says a new trusted publisher must complete a publish within two days, or it has to be set again.
-
-## Once: say it's on npm
-
-Until the first publish, the README, the landing page, Getting started, the starter's README, the acceptance app's, the fork guide and the four package READMEs say the packages are coming to npm. Change them back to `npm install @mycelium-llc/primal-…` in the first release after npm has the packages, never before.
+Then, on the same page under **Publishing access**, choose **Require two-factor authentication and disallow tokens**: from then on only the workflow, or a person with two-factor authentication, can publish.
 
 ## Every release after that
 

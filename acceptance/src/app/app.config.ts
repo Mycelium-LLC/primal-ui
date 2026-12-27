@@ -1,6 +1,6 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
-import { providePrimalRouteScroll, withPrimalTransitions } from '@mycelium-llc/primal-angular';
+import { providePrimalRouteScroll, withPrimalTransitions } from '@myceliumllc/primal-angular';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {

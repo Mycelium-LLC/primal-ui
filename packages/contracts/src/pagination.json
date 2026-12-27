@@ -51,7 +51,7 @@
     ]
   },
   "usage": {
-    "import": "import { PRIMAL_NAVIGATION } from '@mycelium-llc/primal-angular';",
+    "import": "import { PRIMAL_NAVIGATION } from '@myceliumllc/primal-angular';",
     "markup": "<primal-pagination label=\"Invoices, pages\" [pages]=\"12\" [(page)]=\"page\" />"
   },
   "example": "/navigation/navigation"

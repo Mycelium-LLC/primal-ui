@@ -169,15 +169,13 @@
         <section aria-labelledby="install-title">
           <h3 id="install-title">Install Primal</h3>
           <p>Use it as it is, in a new or existing Angular 22 project.</p>
-          <p>The packages are coming to npm. Until then, build them from a clone, which needs Node 24:</p>
-          <pre><code>git clone https://github.com/Mycelium-LLC/primal-ui.git
-cd primal-ui &amp;&amp; npm install &amp;&amp; npm run pack</code></pre>
-          <p>It ends with the <code>npm install</code> line to run in your project. Then load the styles in <code>angular.json</code>, tokens first:</p>
+          <pre><code>npm install @myceliumllc/primal-angular</code></pre>
+          <p>It brings the tokens and the CSS with it. Then load the styles in <code>angular.json</code>, tokens first:</p>
           <pre><code>"styles": [
-  "node_modules/@mycelium-llc/primal-tokens/primal-tokens.css",
-  "node_modules/@mycelium-llc/primal-css/src/primal.css"
+  "node_modules/@myceliumllc/primal-tokens/primal-tokens.css",
+  "node_modules/@myceliumllc/primal-css/src/primal.css"
 ]</code></pre>
-          <p>Not on Angular? The two CSS packages work on any web page. <a href="showcase/start">Read Getting Started</a></p>
+          <p>Not on Angular? The two CSS packages work on any web page: <code>npm install @myceliumllc/primal-css</code>. <a href="showcase/start">Read Getting Started</a></p>
         </section>
         <section aria-labelledby="fork-title">
           <h3 id="fork-title">Fork Primal</h3>

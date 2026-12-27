@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PRIMAL_CONTENT, PRIMAL_FORMS, PRIMAL_TABLES } from '@mycelium-llc/primal-angular';
+import { PRIMAL_CONTENT, PRIMAL_FORMS, PRIMAL_TABLES } from '@myceliumllc/primal-angular';
 
 @Component({
   selector: 'pr-forms-validation-page',

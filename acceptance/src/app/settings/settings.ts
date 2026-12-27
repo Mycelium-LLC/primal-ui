@@ -10,7 +10,7 @@ import {
   PrimalPreferences,
   PrimalTheme,
   PrimalToaster,
-} from '@mycelium-llc/primal-angular';
+} from '@myceliumllc/primal-angular';
 import { Auth } from '../auth/auth';
 import { Digest, NotificationSettings } from './notification-settings';
 

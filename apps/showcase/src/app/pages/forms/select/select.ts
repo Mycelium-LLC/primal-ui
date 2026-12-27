@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PRIMAL_FORMS, PrimalOption } from '@mycelium-llc/primal-angular';
+import { PRIMAL_FORMS, PrimalOption } from '@myceliumllc/primal-angular';
 import { PlainHtml } from '../../../shell/plain-html/plain-html';
 
 @Component({

@@ -1,7 +1,7 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { PreloadAllModules, provideRouter, withComponentInputBinding, withPreloading } from '@angular/router';
-import { providePrimalRouteScroll, withPrimalTransitions } from '@mycelium-llc/primal-angular';
+import { providePrimalRouteScroll, withPrimalTransitions } from '@myceliumllc/primal-angular';
 import { routes } from './app.routes';
 import { providePageHead } from './page-head';
 

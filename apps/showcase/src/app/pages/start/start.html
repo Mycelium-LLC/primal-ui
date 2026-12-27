@@ -9,20 +9,18 @@
 </p>
 
 <h2>1. Get the packages</h2>
-<p>Primal's packages are coming to npm. Until then, build them from a clone, which needs Node 24, and install the files it writes:</p>
-<pre><code>{{ build }}</code></pre>
-<p>
-  It ends with two <code>npm install</code> lines, each file written out. Run the first in your Angular project, or the second, for
-  the tokens and the CSS only, anywhere else.
-</p>
+<p>In an Angular 22 project:</p>
+<pre><code>npm install &#64;myceliumllc/primal-angular</code></pre>
+<p>It brings the tokens and the CSS with it. Anywhere else, take the CSS, which brings the tokens:</p>
+<pre><code>npm install &#64;myceliumllc/primal-css</code></pre>
 <dl>
-  <dt><code>@mycelium-llc/primal-tokens</code></dt>
+  <dt><code>@myceliumllc/primal-tokens</code></dt>
   <dd>Every token as a CSS custom property, with its light and dark values (<code>primal-tokens.css</code>).</dd>
-  <dt><code>@mycelium-llc/primal-css</code></dt>
+  <dt><code>@myceliumllc/primal-css</code></dt>
   <dd>The core styles (<code>src/primal.css</code>) and the Google Sans font files they load.</dd>
-  <dt><code>@mycelium-llc/primal-angular</code></dt>
+  <dt><code>@myceliumllc/primal-angular</code></dt>
   <dd>The Angular adapter, for Angular 22 or later.</dd>
-  <dt><code>@mycelium-llc/primal-contracts</code></dt>
+  <dt><code>@myceliumllc/primal-contracts</code></dt>
   <dd>
     Every component's contract as JSON, with its schema, and <code>primal-contracts-check</code> to check your own when you build
     a design system on Primal: <code>npx primal-contracts-check path/to/contracts</code>, once it's installed. It reads every <code>.json</code> file in

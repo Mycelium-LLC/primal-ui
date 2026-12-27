@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_FORMS, PrimalPreferences, primalEnglish, primalHebrew } from '@mycelium-llc/primal-angular';
+import { PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_FORMS, PrimalPreferences, primalEnglish, primalHebrew } from '@myceliumllc/primal-angular';
 
 // The sample form's own words, in both languages: an app's text is the app's to write.
 const ENGLISH = { form: 'Invite', name: 'Full name', email: 'Email', seats: 'Seats', note: 'Note', send: 'Send Invite', sent: 'Invite sent.' };
@@ -29,7 +29,7 @@ export class FoundationDirectionPage {
   }
 
   protected readonly speak = `import { inject } from '@angular/core';
-import { PrimalPreferences, primalHebrew } from '@mycelium-llc/primal-angular';
+import { PrimalPreferences, primalHebrew } from '@myceliumllc/primal-angular';
 
 export class App {
   constructor() {

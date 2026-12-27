@@ -5,7 +5,7 @@
 import { Component, Signal, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
-import { PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PRIMAL_FORMS, PRIMAL_TOP_LAYERS, PrimalToaster } from '@mycelium-llc/primal-angular';
+import { PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PRIMAL_FORMS, PRIMAL_TOP_LAYERS, PrimalToaster } from '@myceliumllc/primal-angular';
 import { filter } from 'rxjs';
 
 export interface Report {

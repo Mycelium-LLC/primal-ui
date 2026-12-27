@@ -90,7 +90,7 @@
     ]
   },
   "usage": {
-    "import": "import { PRIMAL_CONTENT } from '@mycelium-llc/primal-angular';",
+    "import": "import { PRIMAL_CONTENT } from '@myceliumllc/primal-angular';",
     "markup": "<ol class=\"pr-work\">\n  <li primalStep state=\"done\">Found 14 overdue invoices</li>\n  <li primalStep state=\"now\">Writing the reminders</li>\n  <li primalStep state=\"next\">Send them</li>\n</ol>"
   },
   "example": "/content/agent-work"

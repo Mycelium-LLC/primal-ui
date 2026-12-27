@@ -2080,7 +2080,7 @@
       "version": "1.3.1",
       "name": "The pages to copy, tightened",
       "track": "Distribution",
-      "status": "QA passed it 2026-12-26 (B). Merged as ee1c3ca, waiting for its tag.",
+      "status": "Shipped 2026-12-26.",
       "dependsOn": [
         "1.3.0"
       ],
@@ -2116,7 +2116,7 @@
       "version": "1.4.0",
       "name": "Ask before acting",
       "track": "Agents",
-      "status": "In QA 2026-12-26.",
+      "status": "Shipped 2026-12-26. QA passed it (B) on the third try.",
       "dependsOn": [
         "1.3.1"
       ],
@@ -2151,6 +2151,42 @@
       ],
       "rollout": "Merged and tagged 1.4.0 after 1.3.1; the site deploys on the tag. A language object of your own needs the new words.",
       "doneWhen": "The live site states 1.4.0 and /showcase/content/agent-work can be tried.",
+      "mutations": []
+    },
+    {
+      "kind": "release",
+      "state": "approved",
+      "pending": null,
+      "plannedFor": null,
+      "makesTrue": [],
+      "globalOrIrreversible": false,
+      "businessMeasure": "A stranger installs Primal with one line.",
+      "version": "1.4.1",
+      "name": "On npm",
+      "track": "Distribution",
+      "status": "In QA 2026-12-27.",
+      "dependsOn": [
+        "1.4.0"
+      ],
+      "goal": "Primal is on npm, under Mycelium's organisation.",
+      "usersSee": "npm install @myceliumllc/primal-angular, on the README, the landing page, Getting started and the packages' own pages.",
+      "size": "S",
+      "items": [
+        {
+          "text": "*Done 2026-12-27:* The packages are renamed to @myceliumllc, the npm organisation Niko chose. Nothing was published under the old name.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-27:* Every install step says npm instead of a clone.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-27:* The Approval contract says to save a decision before handing it back (QA's first note on 1.4.0).",
+          "state": "done"
+        }
+      ],
+      "rollout": "Staged and approved on npm from the merge commit first, then tagged 1.4.1, so the site never says it early.",
+      "doneWhen": "In an empty folder, the README's line installs Primal 1.4.1 and the app builds.",
       "mutations": []
     }
   ],

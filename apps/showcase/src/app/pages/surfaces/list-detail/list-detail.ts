@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
-import { PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_FORMS, PRIMAL_TOP_LAYERS, PrimalToaster } from '@mycelium-llc/primal-angular';
+import { PRIMAL_ACTIONS, PRIMAL_CONTENT, PRIMAL_FORMS, PRIMAL_TOP_LAYERS, PrimalToaster } from '@myceliumllc/primal-angular';
 import { Report, Reports } from '../reports';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

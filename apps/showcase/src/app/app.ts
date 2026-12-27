@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { PrimalSkipLink } from '@mycelium-llc/primal-angular';
+import { PrimalSkipLink } from '@myceliumllc/primal-angular';
 import pkg from '../../../../package.json';
 import { DisplayOptions } from './shell/display-options/display-options';
 import { DisplayMemory } from './shell/display-memory';
