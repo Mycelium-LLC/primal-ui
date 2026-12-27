@@ -33,8 +33,8 @@ Addresses are `primal/<feature>/<requirement>`. Statements never name a screen, 
 | 1.3.1 | The pages to copy, tightened (QA's notes on 1.3.0) | shipped 2026-12-26 (#18 → ee1c3ca) |
 | 1.4.0 | Ask before acting (an agent's step approved by a person, and a work list) | shipped 2026-12-26 (#19 → 1710cec) |
 | 1.4.1 | On npm (`@myceliumllc/primal-*`) | shipped 2026-12-27 (#20 → 3667429) |
-| 1.5.0 | It says why (a button that can't be pressed yet answers with the reason) | in QA 2026-12-27 |
-| 1.6.0 | The build checks it (an app's build stops when a button can be disabled and doesn't say why) | in progress 2026-12-27 |
+| 1.5.0 | It says why (a button that can't be pressed yet answers with the reason) | shipped 2026-12-27 (#21 → 31b23d4) |
+| 1.6.0 | The build checks it (an app's build stops when a button can be disabled and doesn't say why) | in QA 2026-12-27 |
 
 ## Checking
 

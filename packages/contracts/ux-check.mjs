@@ -29,7 +29,7 @@ function value(el, name) {
   return attribute && (attribute.value === '' ? true : attribute.value);
 }
 const BUTTON_INPUT = new Set(['button', 'submit', 'reset', 'image']);
-const isButton = (el) => el.name === 'button' || (el.name === 'input' && BUTTON_INPUT.has(value(el, 'type'))) || (el.name === 'a' && value(el, 'primalButton') !== undefined);
+const isButton = (el) => el.name === 'button' || (el.name === 'input' && BUTTON_INPUT.has(value(el, 'type'))) || (el.name === 'a' && ['primalButton', 'primalIconButton'].some((name) => value(el, name) !== undefined));
 
 /** How each rule is tested on one element: true when the element breaks it. */
 export const tests = {
@@ -40,6 +40,8 @@ export const tests = {
     const off = (v) => v === undefined || v === 'false' || (typeof busy === 'string' && v === busy);
     // A native disabled button takes no press, so nothing written beside it can be shown.
     if (el.name !== 'a' && !off(value(el, 'disabled'))) return true;
+    // Bare, it gives no words and holds nothing back.
+    if (value(el, 'unavailable') === true) return true;
     const reason = value(el, 'unavailable') !== undefined || (value(el, 'popovertarget') !== undefined && value(el, 'aria-describedby') !== undefined);
     return !reason && !off(value(el, 'aria-disabled'));
   },

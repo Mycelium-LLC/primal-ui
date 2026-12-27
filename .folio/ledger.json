@@ -2200,7 +2200,7 @@
       "version": "1.5.0",
       "name": "It says why",
       "track": "Distribution",
-      "status": "In QA 2026-12-27.",
+      "status": "Shipped 2026-12-27. QA passed it (B) on the fifth try.",
       "dependsOn": [
         "1.4.1"
       ],
@@ -2240,7 +2240,7 @@
       "version": "1.6.0",
       "name": "The build checks it",
       "track": "Distribution",
-      "status": "In progress 2026-12-27.",
+      "status": "In QA 2026-12-27.",
       "dependsOn": [
         "1.5.0"
       ],

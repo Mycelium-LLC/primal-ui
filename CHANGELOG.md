@@ -2,7 +2,7 @@
 
 Every release of Mycelium Primal, newest first. Each one's full plan is in [`.folio/`](.folio/README.md), and its QA record in [`docs/qa/`](docs/qa/).
 
-## 1.6.0 — The build checks it (not released)
+## 1.6.0 — The build checks it (2026-12-27)
 
 - **`primal-ux-check` tests your app's templates against the UX rules Primal's parts carry, and fails the build when one is broken.** Install `@myceliumllc/primal-contracts` and add `"prebuild": "primal-ux-check src"` to your scripts. It reads `.html` templates and the ones inside components, and says the file, the line, what is wrong and what to write. The starter has it set up.
 - **The first rule: a button that can be disabled must say why.** `[disabled]="!photo()"` stops the build, on any button; `[unavailable]="photo() ? null : 'Add a photo first.'"` passes. The same for a tab. Where nothing needs explaining, allow it in the line above, with the reason: `<!-- primal-ok disabled-says-why: the first page has nothing before it -->`.

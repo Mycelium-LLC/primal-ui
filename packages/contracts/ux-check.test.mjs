@@ -16,6 +16,9 @@ test('a button that can be disabled must say why', () => {
     '<button primalButton [disabled]="!photo()" [unavailable]="why()">Send Post</button>',
     '<input type="submit" value="Send Post" [disabled]="!photo()" />',
     '<a primalButton href="/send" aria-disabled="true">Send Post</a>',
+    '<a primalIconButton label="Send Post" href="/send" aria-disabled="true">+</a>',
+    '<button primalButton unavailable>Send Post</button>',
+    '<button primalButton unavailable="">Send Post</button>',
   ])
     assert.deepEqual(broken(html), ['disabled-says-why'], html);
 });
