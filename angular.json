@@ -124,6 +124,27 @@
           }
         }
       }
+    },
+    "early-press": {
+      "projectType": "application",
+      "root": "apps/early-press",
+      "sourceRoot": "apps/early-press/src",
+      "prefix": "pr",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/early-press/src/main.ts",
+            "server": "apps/early-press/src/main.server.ts",
+            "outputMode": "static",
+            "tsConfig": "apps/early-press/tsconfig.app.json",
+            "styles": [
+              "packages/tokens/primal-tokens.css",
+              "packages/css/src/primal.css"
+            ]
+          }
+        }
+      }
     }
   }
 }

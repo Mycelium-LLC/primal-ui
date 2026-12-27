@@ -97,11 +97,18 @@ export class PrimalMenu {
       button.setAttribute('aria-expanded', 'false');
       // A press on the button while open closes the popover first (light dismiss); it must not reopen it.
       const click = () => {
-        if (Date.now() - this.closedAt < 300) return;
+        if (Date.now() - this.closedAt < 300 || button.getAttribute('aria-disabled') === 'true') return;
         if (this.open()) this.close(true);
         else this.show(0);
       };
       const keydown = (e: KeyboardEvent) => {
+        if (button.getAttribute('aria-disabled') === 'true') {
+          // Enter and Space press the button on their own, and it says why; the arrows ask the same.
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+          e.preventDefault();
+          button.click();
+          return;
+        }
         if (e.key === 'ArrowDown' || ((e.key === 'Enter' || e.key === ' ') && !this.open())) {
           e.preventDefault();
           this.show(0);

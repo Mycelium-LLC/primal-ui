@@ -44,6 +44,9 @@ Or on npmjs.com, on the package's **Settings** page, under **Trusted Publisher**
 | Repository | `primal-ui` |
 | Workflow filename | `publish.yml` |
 | Environment name | leave empty |
+| Allowed actions | tick `npm publish` |
+
+npm doesn't check these when it saves them, so compare them by eye.
 
 The packages: `@myceliumllc/primal-tokens`, `@myceliumllc/primal-css`, `@myceliumllc/primal-contracts`, `@myceliumllc/primal-angular`.
 

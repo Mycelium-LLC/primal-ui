@@ -1,9 +1,15 @@
-import { DOCUMENT, DestroyRef, ElementRef, Signal, afterNextRender, effect, inject, isDevMode, signal } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+import { DOCUMENT, DestroyRef, ElementRef, PLATFORM_ID, Signal, afterNextRender, effect, inject, isDevMode, signal } from '@angular/core';
 import { PrimalAnnouncer } from '../behaviour/announcer';
 import { primalLayerId, primalPlace } from '../top-layers/place';
 
 const NAME = 'aria-disabled';
 const ABOUT = 'aria-describedby';
+/**
+ * On a server's page, until this code runs: held back by the browser itself (primal.css lets the
+ * press through to what is around it). An attribute, because Angular rewrites the class when it takes over.
+ */
+const EARLY = 'data-early';
 
 /**
  * What a button does when it can't be pressed yet: it looks disabled, stays reachable, never does
@@ -12,6 +18,10 @@ const ABOUT = 'aria-describedby';
  *
  * Call it once, in a constructor, before the button's own guard: it stops the press first.
  * A button that is working is left alone; it already shows why.
+ *
+ * A server's page can be pressed before any of this runs, and Angular then hands the press straight
+ * to (click), past every guard. So the server's page holds the button back natively, and the
+ * browser takes that off once the reason can be shown.
  */
 export function primalUnavailable(reason: Signal<string | null | undefined>, working: () => boolean = () => false): void {
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -23,6 +33,14 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
   let mine = false;
   /** In the browser, with the page in place. Before that, an added element would not match the server's page. */
   const placed = signal(false);
+  const server = isPlatformServer(inject(PLATFORM_ID));
+  // A link has no disabled, so it is inert.
+  const held = host.tagName === 'A' ? 'inert' : 'disabled';
+  const early = (hold: boolean) => {
+    if (hold === host.hasAttribute(EARLY) || (hold && host.hasAttribute(held))) return;
+    host.toggleAttribute(EARLY, hold);
+    host.toggleAttribute(held, hold);
+  };
 
   const why = () => reason()?.trim() || null;
   const describe = (add: boolean) => {
@@ -71,6 +89,7 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
 
   effect(() => {
     const words = why();
+    if (server) early(!!words);
     if (words) {
       host.setAttribute(NAME, 'true');
       mine = true;
@@ -90,6 +109,7 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
     }
   });
   afterNextRender(() => {
+    early(false);
     placed.set(true);
     if (isDevMode() && (host as HTMLButtonElement).disabled) silent(host, 'disabled');
   });

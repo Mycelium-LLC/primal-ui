@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { PrimalMenuItem } from '../navigation/menu';
+import { PrimalMenu, PrimalMenuItem, PrimalMenuTrigger } from '../navigation/menu';
 import { PRIMAL_ACTIONS } from './index';
 
 @Component({
@@ -98,5 +98,34 @@ describe('unavailable', () => {
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(open.size).toBe(0);
     done();
+  });
+
+  it('keeps a menu closed from the keyboard too, and says why', async () => {
+    @Component({
+      imports: [PRIMAL_ACTIONS, PrimalMenu, PrimalMenuTrigger, PrimalMenuItem],
+      template: `
+        <primal-menu label="Post actions">
+          <button primalMenuTrigger primalButton type="button" [unavailable]="reason()">Show Actions</button>
+          <button primalMenuItem type="button">Rename Post</button>
+        </primal-menu>
+      `,
+    })
+    class MenuPage {
+      readonly reason = signal<string | null>('Save the post first.');
+    }
+    const fixture = TestBed.createComponent(MenuPage);
+    document.body.append(fixture.nativeElement);
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    const menu = fixture.nativeElement.querySelector('.pr-menu') as HTMLElement;
+    const press = (key: string) => button.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    for (const key of ['ArrowDown', 'ArrowUp', 'Enter', ' ']) press(key);
+    expect(open.has(menu)).toBe(false);
+    expect(open.has(button.nextElementSibling!)).toBe(true);
+    fixture.componentInstance.reason.set(null);
+    fixture.detectChanges();
+    press('ArrowDown');
+    expect(open.has(menu)).toBe(true);
+    fixture.destroy();
   });
 });

@@ -2217,6 +2217,10 @@
           "state": "done"
         },
         {
+          "text": "*Done 2026-12-27:* A press before a server-made page's scripts are ready never does the work, checked in a browser in CI (check:early).",
+          "state": "done"
+        },
+        {
           "text": "*Done 2026-12-27:* QA's notes 2 to 5 on 1.4.1: the fork guide, Angular 22.2, pnpm, and the Publish run.",
           "state": "done"
         }

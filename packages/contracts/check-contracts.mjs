@@ -63,7 +63,8 @@ for (const { file, c } of contracts)
     const inScript = source.includes(`dataset['${a.name.slice(5).replace(/-(\w)/g, (_, l) => l.toUpperCase())}']`);
     if (!drawn.has(key) && !a.default && !inScript) problems.push(`${file}: ${key} is not in primal.css`);
   }
-const SITE_ONLY = new Set(['data-theme', 'data-above']);
+// Primal's own, or a site's: nobody writes them on a part.
+const SITE_ONLY = new Set(['data-theme', 'data-above', 'data-early']);
 for (const key of drawn) if (!written.has(key) && !SITE_ONLY.has(key)) problems.push(`primal.css draws ${key}, which no contract writes down`);
 
 // Every example is a page the showcase has.
