@@ -2,6 +2,11 @@
 
 Every release of Mycelium Primal, newest first. Each one's full plan is in [`.folio/`](.folio/README.md), and its QA record in [`docs/qa/`](docs/qa/).
 
+## 1.6.1 — The check commands name their package (2026-12-28)
+
+- **The `npx` commands now name the package they come from**: `npx -p @myceliumllc/primal-contracts primal-ux-check src`, and the same for `primal-contracts-check`. Use these instead of the shorter ones in earlier versions' docs. A `prebuild` script stays as it is, with the package installed.
+- Nothing else changes: the parts, the styles and the checks work as in 1.6.0.
+
 ## 1.6.0 — The build checks it (2026-12-27)
 
 - **`primal-ux-check` tests your app's templates against the UX rules Primal's parts carry, and fails the build when one is broken.** Install `@myceliumllc/primal-contracts` and add `"prebuild": "primal-ux-check src"` to your scripts. It reads `.html` templates and the ones inside components, and says the file, the line, what is wrong and what to write. The starter has it set up.

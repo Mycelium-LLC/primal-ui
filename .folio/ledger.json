@@ -2240,7 +2240,7 @@
       "version": "1.6.0",
       "name": "The build checks it",
       "track": "Distribution",
-      "status": "In QA 2026-12-27.",
+      "status": "Shipped 2026-12-28. QA passed it (B).",
       "dependsOn": [
         "1.5.0"
       ],
@@ -2263,6 +2263,34 @@
       ],
       "rollout": "Merge, then tag 1.6.0.",
       "doneWhen": "A new app with the starter's scripts stops on a button with [disabled] and no reason.",
+      "mutations": []
+    },
+    {
+      "kind": "release",
+      "state": "approved",
+      "pending": null,
+      "plannedFor": null,
+      "makesTrue": [],
+      "globalOrIrreversible": false,
+      "businessMeasure": "A command copied from Primal's docs runs Mycelium's package.",
+      "version": "1.6.1",
+      "name": "The check commands name their package",
+      "track": "Distribution",
+      "status": "In QA 2026-12-28.",
+      "dependsOn": [
+        "1.6.0"
+      ],
+      "goal": "Every npx command in the docs names @myceliumllc/primal-contracts.",
+      "usersSee": "npx -p @myceliumllc/primal-contracts primal-ux-check src, and the same for primal-contracts-check.",
+      "size": "XS",
+      "items": [
+        {
+          "text": "*Done 2026-12-28:* The commands in the contracts package, the fork guide and Getting started name the package. QA's note on 1.6.0.",
+          "state": "done"
+        }
+      ],
+      "rollout": "Merge, then tag 1.6.1. The tag publishes to npm and updates the site.",
+      "doneWhen": "npm shows 1.6.1 for all four packages, and the contracts README there and the live Getting started page show the new commands.",
       "mutations": []
     }
   ],

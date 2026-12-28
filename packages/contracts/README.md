@@ -22,7 +22,7 @@ npm install --save-dev @myceliumllc/primal-contracts
 
 ## In 30 seconds
 
-Test your Angular app's templates against the UX rules Primal's parts carry, before every build:
+Test your Angular app's templates against the UX rules Primal's parts carry, before every build. With the package installed as above, add this to your `package.json`:
 
 ```json
 "scripts": {
@@ -44,14 +44,20 @@ A broken rule stops the build. It uses your app's own `@angular/compiler` and `t
 
 One comment counts for the element right under it.
 
-Leave out files that aren't Angular templates, such as emails, with `--skip`: `primal-ux-check src --skip src/emails`. A template put together in code can't be read here; the check names each one and goes on.
+Leave out files that aren't Angular templates, such as emails, with `--skip`, in the same script: `"prebuild": "primal-ux-check src --skip src/emails"`. A template put together in code can't be read here; the check names each one and goes on.
+
+To run the check by hand:
+
+```bash
+npx -p @myceliumllc/primal-contracts primal-ux-check src
+```
 
 The rules so far are about buttons and tabs that can be disabled. Each is in its part's contract, under `checks`. For missing labels and picture descriptions, use [angular-eslint's template rules](https://www.npmjs.com/package/@angular-eslint/eslint-plugin-template).
 
 Check a folder of your own contracts against Primal's schema:
 
 ```bash
-npx primal-contracts-check contracts/
+npx -p @myceliumllc/primal-contracts primal-contracts-check contracts/
 ```
 
 Or straight from the clone, without installing:
