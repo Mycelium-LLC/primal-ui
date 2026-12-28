@@ -30,6 +30,9 @@ describe('A message that is showing when the language changes', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     TestBed.inject(PrimalPreferences).speak(primalEnglish);
+    // Written to the page now: every test shares it, and one that runs next would find it right to left.
+    TestBed.tick();
+    ['dir', 'lang'].forEach((name) => document.documentElement.removeAttribute(name));
   });
 
   const settle = async (fixture: { detectChanges(): void; whenStable(): Promise<unknown> }) => {

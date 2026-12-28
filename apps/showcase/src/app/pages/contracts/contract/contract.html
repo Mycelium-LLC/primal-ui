@@ -88,6 +88,16 @@
     </div>
   </div>
 
+  @if (c.checks?.length) {
+    <h2>Checked when you build</h2>
+    <p><code>primal-ux-check</code>, in <code>&#64;myceliumllc/primal-contracts</code>, stops the build on:</p>
+    <ul>
+      @for (r of c.checks; track r.id) {
+        <li><code>{{ r.id }}</code>: {{ r.says }} {{ r.fix }}</li>
+      }
+    </ul>
+  }
+
   <h2>API</h2>
   @if (c.api.attributes?.length) {
     <h3>Exact values</h3>

@@ -1,7 +1,7 @@
 import { isPlatformServer } from '@angular/common';
 import { DOCUMENT, DestroyRef, ElementRef, PLATFORM_ID, Signal, afterNextRender, effect, inject, isDevMode, signal } from '@angular/core';
 import { PrimalAnnouncer } from '../behaviour/announcer';
-import { primalLayerId, primalPlace } from '../top-layers/place';
+import { primalLayerId, primalOpenBeside, primalPlace } from '../top-layers/place';
 
 const NAME = 'aria-disabled';
 const ABOUT = 'aria-describedby';
@@ -63,6 +63,9 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
     if (tip!.matches(':popover-open')) tip!.hidePopover();
   };
   const show = () => {
+    // One set of words at a time: a tooltip of its own gives way.
+    const tooltip = primalOpenBeside(host, 'pr-tooltip');
+    tooltip?.hidePopover();
     if (!tip!.matches(':popover-open')) tip!.showPopover();
     const place = () => primalPlace(host, tip!);
     place();
@@ -113,6 +116,7 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
     } else if (mine) {
       hide();
       asked = false;
+      // The app's own, if it had one, goes too. Putting it back would write an old value over a newer one.
       host.removeAttribute(NAME);
       if (tip) describe(false);
       tip?.remove();
@@ -123,9 +127,17 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
     placed.set(true);
     if (isDevMode() && (host as HTMLButtonElement).disabled) silent(host, 'disabled');
   });
+  if (isDevMode() && !server) {
+    effect(() => {
+      const words = reason();
+      if (typeof words === 'string' && !words.trim()) console.warn(`Primal: "${named(host)}" has [unavailable] with no words, so it can be pressed. Give it the reason, or null when it can be pressed.`);
+    });
+  }
 
   const press = (event: Event) => {
-    if (host.getAttribute(NAME) !== 'true' || working()) return;
+    // A middle click opens a link in a new tab, and arrives as auxclick; the other buttons do nothing here.
+    if (event.type === 'auxclick' && (event as MouseEvent).button !== 1) return;
+    if ((host.getAttribute(NAME) !== 'true' && !why()) || working()) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     const words = why();
@@ -136,9 +148,11 @@ export function primalUnavailable(reason: Signal<string | null | undefined>, wor
     }
   };
   host.addEventListener('click', press, { capture: true });
+  if (host.tagName === 'A') host.addEventListener('auxclick', press, { capture: true });
   mine = release(host);
   destroy.onDestroy(() => {
     host.removeEventListener('click', press, { capture: true });
+    host.removeEventListener('auxclick', press, { capture: true });
     hide();
     tip?.remove();
   });
@@ -168,7 +182,8 @@ function release(host: HTMLElement): boolean {
   return true;
 }
 
+const named = (host: HTMLElement) => host.getAttribute('aria-label') ?? host.textContent?.trim();
+
 function silent(host: HTMLElement, how: string): void {
-  const name = host.getAttribute('aria-label') ?? host.textContent?.trim();
-  console.warn(`Primal: "${name}" can't be pressed (${how}) and doesn't say why. Use [unavailable]="reason" instead, with the words a person needs: "Add a photo first."`);
+  console.warn(`Primal: "${named(host)}" can't be pressed (${how}) and doesn't say why. Use [unavailable]="reason" instead, with the words a person needs: "Add a photo first."`);
 }

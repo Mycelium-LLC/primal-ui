@@ -9,6 +9,7 @@
   "evidence": "The chosen tab is underlined in the primary and announced as selected; faces keep their state while hidden.",
   "behaviour": [
     "One tab stop; ← → move and show (following the reading direction); Home and End go to the ends.",
+    "With [unavailable] a tab looks disabled and is reached like the others, but doesn't open: a press shows the reason under it, and the arrow keys move on from it.",
     "Disabled tabs are skipped."
   ],
   "context": "Summary, Data, History of one report. Never unrelated places, never filters.",
@@ -20,7 +21,8 @@
     "Not chosen",
     "Hover",
     "Focus",
-    "Disabled"
+    "Not available (reachable; a press shows why)",
+    "Disabled (skipped, says nothing)"
   ],
   "accessibility": [
     "tablist, tab and tabpanel roles, linked by ids.",
@@ -31,10 +33,19 @@
     "Never loses what was typed in a hidden face."
   ],
   "do": [
-    "Put the most used face first."
+    "Put the most used face first.",
+    "Give a tab that can't be opened yet the reason: [unavailable]=\"months() < 3 ? 'Forecast needs three months of data.' : null\"."
   ],
   "dont": [
-    "Tabs that navigate between unrelated pages."
+    "Tabs that navigate between unrelated pages.",
+    "[disabled] on a tab people will want to open: nothing says why."
+  ],
+  "checks": [
+    {
+      "id": "tab-says-why",
+      "says": "This tab can be disabled, and nothing says why.",
+      "fix": "Give it the reason instead: [unavailable]=\"months() < 3 ? 'Forecast needs three months of data.' : null\"."
+    }
   ],
   "api": {
     "css": [

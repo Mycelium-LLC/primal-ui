@@ -1,0 +1,11 @@
+<!-- For scripts/check-early-press.mjs: the rest of [unavailable], on a page that is ready. -->
+<button type="button" data-extra="photo" (click)="photo.set(!photo())">Add Photo</button>
+<button primalButton type="button" data-extra="own" [attr.aria-disabled]="!photo()" [unavailable]="missing()" (click)="did('own')">Send Post</button>
+<button primalButton type="button" data-extra="ownafter" [unavailable]="missing()" [attr.aria-disabled]="photo() ? null : 'true'" (click)="did('ownafter')">Send Post</button>
+<button primalIconButton type="button" label="Copy Link" primalTooltip="Copies the address of the post" data-extra="tooltip" [unavailable]="missing()" (click)="did('tooltip')">+</button>
+<a primalButton href="#went" target="_blank" data-extra="link" [unavailable]="missing()">Open Post</a>
+<primal-tabs label="Post" data-extra="tabs">
+  <primal-tab label="Text">The text</primal-tab>
+  <primal-tab label="Photo" [unavailable]="missing()">The photo</primal-tab>
+  <primal-tab label="History">The history</primal-tab>
+</primal-tabs>

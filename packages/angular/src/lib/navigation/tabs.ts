@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, contentChildren, effect, inject, input, model, viewChildren, booleanAttribute } from '@angular/core';
+import { AfterViewChecked, ChangeDetectionStrategy, Component, Directive, ElementRef, computed, contentChildren, effect, inject, input, model, viewChildren, booleanAttribute } from '@angular/core';
+import { primalUnavailable } from '../actions/unavailable';
 import { primalLayerId } from '../top-layers/place';
 
 /**
@@ -20,7 +21,9 @@ import { primalLayerId } from '../top-layers/place';
 export class PrimalTab {
   /** The word on the tab. */
   readonly label = input.required<string>();
-  /** It can’t be opened now. */
+  /** Why it can’t be opened yet: "Forecast needs three months of data.". The tab stays reachable, and a press shows the reason. Null when it can be. */
+  readonly unavailable = input<string | null | undefined>(null);
+  /** It can’t be opened, and the arrow keys pass over it. It says nothing about why, so prefer [unavailable]. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
   readonly panelId = primalLayerId('tabpanel');
@@ -29,11 +32,24 @@ export class PrimalTab {
   readonly shown = model(false);
 }
 
+/** The tab's own button inside primal-tabs, so it can say why it doesn't open. Not for use on its own. */
+@Directive({ selector: 'button[primalTabButton]' })
+export class PrimalTabButton implements AfterViewChecked {
+  /** Why the tab can’t be opened yet. */
+  readonly unavailable = input<string | null | undefined>(null);
+
+  private readonly hold = primalUnavailable(this.unavailable);
+
+  ngAfterViewChecked(): void {
+    this.hold();
+  }
+}
+
 /**
  * Tabs switch between faces of one thing (a report's Summary, Data and History); never between
  * unrelated places, and never as filters. One stop in the tab order: the arrow keys move between
  * tabs and show each at once, Home and End go to the ends, and in right-to-left the arrows follow
- * the reading direction.
+ * the reading direction. A tab that can't be opened yet is reached like the others and doesn't open.
  *
  *   <primal-tabs label="Report">
  *     <primal-tab label="Summary">…</primal-tab>
@@ -42,12 +58,15 @@ export class PrimalTab {
  */
 @Component({
   selector: 'primal-tabs',
+  imports: [PrimalTabButton],
   host: { class: 'pr-tabs' },
   template: `
     <div class="pr-tablist" role="tablist" [attr.aria-label]="label()" (keydown)="key($event)">
       @for (tab of tabs(); track tab.tabId; let i = $index) {
+        <!-- primal-ok disabled-says-why: the tab says it, with [unavailable] -->
         <button
           #tab
+          primalTabButton
           type="button"
           role="tab"
           [id]="tab.tabId"
@@ -55,6 +74,7 @@ export class PrimalTab {
           [attr.aria-selected]="i === current()"
           [attr.tabindex]="i === current() ? 0 : -1"
           [disabled]="tab.disabled()"
+          [unavailable]="tab.unavailable()"
           (click)="selected.set(i)"
         >
           {{ tab.label() }}
@@ -89,9 +109,12 @@ export class PrimalTabs {
     const rtl = getComputedStyle(this.host).direction === 'rtl';
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
     const back = rtl ? 'ArrowRight' : 'ArrowLeft';
+    // From the tab under the keyboard: one that can't be opened yet holds the focus without being shown.
+    const focused = this.buttons().findIndex((b) => b.nativeElement === e.target);
+    const at = focused < 0 ? this.current() : focused;
     const moves: Record<string, () => number> = {
-      [forward]: () => this.step(this.current(), 1),
-      [back]: () => this.step(this.current(), -1),
+      [forward]: () => this.step(at, 1),
+      [back]: () => this.step(at, -1),
       Home: () => this.step(-1, 1),
       End: () => this.step(tabs.length, -1),
     };
@@ -99,11 +122,11 @@ export class PrimalTabs {
     if (!move) return;
     e.preventDefault();
     const to = move();
-    this.selected.set(to);
+    if (!tabs[to].unavailable()?.trim()) this.selected.set(to);
     this.buttons()[to]?.nativeElement.focus();
   }
 
-  /** The next tab that can be chosen, wrapping round. */
+  /** The next tab that can be reached, wrapping round. */
   private step(from: number, by: 1 | -1): number {
     const tabs = this.tabs();
     for (let n = 1; n <= tabs.length; n++) {

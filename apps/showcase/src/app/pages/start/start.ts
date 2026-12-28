@@ -54,6 +54,11 @@ export class AppShell {
 }`;
 
 
+  protected readonly check = `"scripts": {
+  "prebuild": "primal-ux-check src",
+  "build": "ng build"
+}`;
+
   protected readonly agents = `The interface is built with Mycelium Primal. Before you use a part, read
 node_modules/@myceliumllc/primal-angular/docs/README.md, then that part's file beside it.`;
 }

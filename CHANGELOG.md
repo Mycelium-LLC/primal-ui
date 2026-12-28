@@ -2,6 +2,15 @@
 
 Every release of Mycelium Primal, newest first. Each one's full plan is in [`.folio/`](.folio/README.md), and its QA record in [`docs/qa/`](docs/qa/).
 
+## 1.6.0 — The build checks it (2026-12-27)
+
+- **`primal-ux-check` tests your app's templates against the UX rules Primal's parts carry, and fails the build when one is broken.** Install `@myceliumllc/primal-contracts` and add `"prebuild": "primal-ux-check src"` to your scripts. It reads `.html` templates and the ones inside components, and says the file, the line, what is wrong and what to write. The starter has it set up.
+- **The first rule: a button that can be disabled must say why.** `[disabled]="!photo()"` stops the build, on any button; `[unavailable]="photo() ? null : 'Add a photo first.'"` passes. The same for a tab. The check names a template it can't read, and `--skip src/emails` leaves out files that aren't Angular templates. Where nothing needs explaining, allow it in the line above, with the reason: `<!-- primal-ok disabled-says-why: the first page has nothing before it -->`.
+- A contract can carry `checks`: the rules a build can test.
+- **A tab that can't be opened yet says why**, with `[unavailable]`. The arrow keys reach it, and a press shows the words.
+- **`[unavailable]` covers the small gaps left in 1.5.0.** A middle click no longer opens an unavailable link. The reason takes the place of the button's tooltip, so they never show together. A very long word in it wraps. An empty reason warns in the console while you develop.
+- Primal's own site follows the rule: Reset Adjustments on the Colour page says why it can't be pressed.
+
 ## 1.5.0 — It says why (2026-12-27)
 
 - **A button that can't be pressed yet says why.** Give it the reason: `[unavailable]="photo() ? null : 'Add a photo first.'"`. It looks disabled, stays reachable, never does its work, and a press shows the words beside it. They stay until the person presses elsewhere, leaves the button or presses Escape. A screen reader reads the reason on arrival and again on a press. Icon buttons and menu items do the same, and a menu stays open.

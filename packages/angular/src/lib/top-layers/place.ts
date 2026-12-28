@@ -44,3 +44,9 @@ export function primalFocusables(root: HTMLElement): HTMLElement[] {
     ),
   ].filter((el) => !el.closest('[hidden], [inert]'));
 }
+
+/** The open layer of this class that describes the host: its tooltip, or the reason it can't be pressed. */
+export function primalOpenBeside(host: HTMLElement, name: string): HTMLElement | undefined {
+  const ids = (host.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
+  return ids.map((id) => host.ownerDocument.getElementById(id)).find((el) => el?.classList.contains(name) && el.matches(':popover-open')) ?? undefined;
+}

@@ -36,6 +36,7 @@ import { PrimalListItem, PrimalListPopup, firstEnabled, fold, lastEnabled, listK
   host: { class: 'pr-select' },
   template: `
     <ng-content />
+    <!-- primal-ok disabled-says-why: it is the field, and the field says it -->
     <button
       #trigger
       type="button"

@@ -600,11 +600,20 @@
         "In a block that hydrates on interaction or on hover, or never, use disabled and write the reason beside it. [unavailable] does no harm there, but it can't promise to say why: a press on it doesn't wake the block."
       ],
       "dont": [
+        "Your own aria-disabled beside [unavailable]. It writes that itself while there is a reason, and takes it off after.",
+        "aria-disabled without [unavailable] on a page made on the server: a press before the scripts are ready still does the work.",
         "Two primary buttons in one place.",
         "A Delete beside Save at the same weight.",
         "A button that only navigates.",
         "[disabled], or aria-disabled alone, on a button people will want to press: nothing says why.",
         "A submit button held back until a form is complete. Let people send it, and each field says what is missing."
+      ],
+      "checks": [
+        {
+          "id": "disabled-says-why",
+          "says": "This button can be disabled, and nothing says why.",
+          "fix": "Give a Primal button the reason instead: [unavailable]=\"photo() ? null : 'Add a photo first.'\"."
+        }
       ],
       "api": {
         "css": [
@@ -2910,6 +2919,7 @@
       "evidence": "The chosen tab is underlined in the primary and announced as selected; faces keep their state while hidden.",
       "behaviour": [
         "One tab stop; ← → move and show (following the reading direction); Home and End go to the ends.",
+        "With [unavailable] a tab looks disabled and is reached like the others, but doesn't open: a press shows the reason under it, and the arrow keys move on from it.",
         "Disabled tabs are skipped."
       ],
       "context": "Summary, Data, History of one report. Never unrelated places, never filters.",
@@ -2921,7 +2931,8 @@
         "Not chosen",
         "Hover",
         "Focus",
-        "Disabled"
+        "Not available (reachable; a press shows why)",
+        "Disabled (skipped, says nothing)"
       ],
       "accessibility": [
         "tablist, tab and tabpanel roles, linked by ids.",
@@ -2932,10 +2943,19 @@
         "Never loses what was typed in a hidden face."
       ],
       "do": [
-        "Put the most used face first."
+        "Put the most used face first.",
+        "Give a tab that can't be opened yet the reason: [unavailable]=\"months() < 3 ? 'Forecast needs three months of data.' : null\"."
       ],
       "dont": [
-        "Tabs that navigate between unrelated pages."
+        "Tabs that navigate between unrelated pages.",
+        "[disabled] on a tab people will want to open: nothing says why."
+      ],
+      "checks": [
+        {
+          "id": "tab-says-why",
+          "says": "This tab can be disabled, and nothing says why.",
+          "fix": "Give it the reason instead: [unavailable]=\"months() < 3 ? 'Forecast needs three months of data.' : null\"."
+        }
       ],
       "api": {
         "css": [
@@ -2978,11 +2998,18 @@
                 "about": "The word on the tab."
               },
               {
+                "name": "unavailable",
+                "kind": "input",
+                "type": "string | null | undefined",
+                "default": "null",
+                "about": "Why it can’t be opened yet: \"Forecast needs three months of data.\". The tab stays reachable, and a press shows the reason. Null when it can be."
+              },
+              {
                 "name": "disabled",
                 "kind": "input",
                 "type": "boolean",
                 "default": "false",
-                "about": "It can’t be opened now."
+                "about": "It can’t be opened, and the arrow keys pass over it. It says nothing about why, so prefer [unavailable]."
               },
               {
                 "name": "shown",

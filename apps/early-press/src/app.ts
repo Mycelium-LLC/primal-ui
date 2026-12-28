@@ -3,6 +3,7 @@ import { Component, PLATFORM_ID, PendingTasks, inject, provideBrowserGlobalError
 import { provideClientHydration, withEventReplay, withIncrementalHydration } from '@angular/platform-browser';
 import { Route, provideRouter } from '@angular/router';
 import { PRIMAL_ACTIONS, PRIMAL_NAVIGATION } from '@myceliumllc/primal-angular';
+import { Extras } from './extras';
 import { PAGES } from './pages.mjs';
 
 /** For scripts/check-early-press.mjs. Its template is written by cells.mjs. */
@@ -10,7 +11,7 @@ import { PAGES } from './pages.mjs';
   selector: 'pr-early-press',
   // Room for a reason under each, so it never covers the next one.
   styles: `section { margin-block-end: 6rem; }`,
-  imports: [PRIMAL_ACTIONS, PRIMAL_NAVIGATION],
+  imports: [PRIMAL_ACTIONS, PRIMAL_NAVIGATION, Extras],
   templateUrl: './cells.html',
 })
 export class App {
@@ -54,7 +55,7 @@ export class App {
 }
 
 /** Only so that the build writes a page for each: the app reads the address itself. */
-const routes = PAGES.map((path): Route => ({ path, children: [] }));
+const routes = [...PAGES, 'extras'].map((path): Route => ({ path, children: [] }));
 
 export const appConfig = {
   providers: [provideRouter(routes), provideBrowserGlobalErrorListeners(), provideClientHydration(withEventReplay(), withIncrementalHydration())],

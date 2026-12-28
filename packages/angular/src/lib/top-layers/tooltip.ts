@@ -1,5 +1,5 @@
 import { DOCUMENT, DestroyRef, Directive, ElementRef, afterNextRender, effect, inject, input } from '@angular/core';
-import { PrimalSide, primalLayerId, primalPlace } from './place';
+import { PrimalSide, primalLayerId, primalOpenBeside, primalPlace } from './place';
 
 /** Pointing waits this long before a tooltip shows, so passing over things doesn't flash them. */
 const WAIT = 500;
@@ -73,6 +73,8 @@ export class PrimalTooltip {
 
   private show(): void {
     if (!this.tip.isConnected || this.tip.matches(':popover-open')) return;
+    // Its button is saying why it can't be pressed; that matters more.
+    if (primalOpenBeside(this.host, 'pr-why')) return;
     this.tip.showPopover();
     primalPlace(this.host, this.tip, this.tooltipSide(), true);
   }

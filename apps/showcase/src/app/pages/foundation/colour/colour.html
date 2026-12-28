@@ -70,7 +70,7 @@
       </label>
     </fieldset>
   }
-  <button type="button" [disabled]="!adjusted()" (click)="resetAdjust()">Reset Adjustments</button>
+  <button primalButton type="button" [unavailable]="adjusted() ? null : 'Move a slider first. There is nothing to reset yet.'" (click)="resetAdjust()">Reset Adjustments</button>
 </div>
 
 <h2>Your palette</h2>

@@ -1,7 +1,7 @@
 {
   "name": "@myceliumllc/primal-contracts",
-  "version": "1.5.0",
-  "description": "Every Mycelium Primal component's contract as framework-independent JSON (promise, states, keys, accessibility, failures), its schema, and primal-contracts-check for your own.",
+  "version": "1.6.0",
+  "description": "Every Mycelium Primal component's contract as framework-independent JSON (promise, states, keys, accessibility, failures), its schema, primal-ux-check to test an Angular app's templates against their UX rules, and primal-contracts-check for your own.",
   "keywords": [
     "design-system",
     "component-contracts",
@@ -25,12 +25,14 @@
   "author": "Mycelium LLC <hello@myceliumllc.dev>",
   "type": "module",
   "bin": {
-    "primal-contracts-check": "validate.mjs"
+    "primal-contracts-check": "validate.mjs",
+    "primal-ux-check": "ux-check.mjs"
   },
   "exports": {
     "./contracts.json": "./contracts.json",
     "./schema.json": "./schema.json",
     "./validate.mjs": "./validate.mjs",
+    "./ux-check.mjs": "./ux-check.mjs",
     "./docs/*": "./docs/*",
     "./examples/*": "./examples/*",
     "./src/*": "./src/*",
@@ -44,6 +46,7 @@
     "schema.json",
     "contracts.json",
     "validate.mjs",
+    "ux-check.mjs",
     "README.md",
     "LICENSE"
   ],

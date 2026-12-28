@@ -1,6 +1,6 @@
 {
   "name": "primal-ui",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "scripts": {
     "ng": "ng",
     "build": "node packages/tokens/build.mjs && node packages/contracts/build.mjs && node packages/contracts/check-contracts.mjs && ng build primal-angular && ng build showcase",
@@ -10,6 +10,7 @@
     "check:tokens": "node packages/tokens/build.mjs --check && node packages/tokens/check-contrast.mjs && node packages/tokens/check-literals.mjs",
     "check:contracts": "node packages/contracts/build.mjs --check && node packages/contracts/check-contracts.mjs",
     "check:early": "node apps/early-press/cells.mjs && ng build early-press && node scripts/check-early-press.mjs",
+    "check:ux": "node --test packages/contracts/ux-check.test.mjs && node packages/contracts/ux-check.mjs packages/angular/src packages/contracts/examples apps starter/src acceptance/src",
     "pack": "node scripts/pack.mjs",
     "build:site": "node scripts/build-site.mjs"
   },

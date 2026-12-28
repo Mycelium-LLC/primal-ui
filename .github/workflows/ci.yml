@@ -24,6 +24,8 @@ jobs:
         run: npm run check:tokens
       - name: Every component has a complete contract
         run: npm run check:contracts
+      - name: Primal's own templates keep its UX rules
+        run: npm run check:ux
       - name: The adapter's unit tests
         run: npm test
       - name: Build the tokens, the Angular adapter and the showcase

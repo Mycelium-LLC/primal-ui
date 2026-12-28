@@ -73,7 +73,7 @@ To make Primal the base of your own design system, with your name, your colour a
 | `packages/tokens` | The design tokens and the colour model, framework-independent, built to CSS and JSON |
 | `packages/css` | The reset, the classless base for every native element, the components' CSS, and Google Sans |
 | `packages/angular` | The Angular adapter (Angular 22+) |
-| `packages/contracts` | Every component's contract as JSON, the schema, and `primal-contracts-check` for your own |
+| `packages/contracts` | Every component's contract as JSON, the schema, `primal-ux-check` for an app's templates, and `primal-contracts-check` for your own contracts |
 | `apps/showcase` | The showcase: every component, its states and its contract |
 | `apps/site` | The landing page at primal.myceliumllc.dev, on Primal's own CSS |
 | `starter` | A small Angular app with Primal set up, to copy |
