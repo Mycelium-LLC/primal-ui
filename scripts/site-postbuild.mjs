@@ -392,6 +392,8 @@ function writeHead(html, head) {
       for (const [k, v] of Object.entries(extra)) l.setAttribute(k, v);
       return l;
     });
+  document.querySelectorAll(ICONS).forEach((t) => t.remove());
+  document.head.insertAdjacentHTML('beforeend', icons.join(''));
   meta('name', 'description', head.description);
   if (head.robots) meta('name', 'robots', head.robots);
   link('canonical', head.canonical);
@@ -403,7 +405,7 @@ function writeHead(html, head) {
   meta('property', 'og:description', head.description);
   meta('property', 'og:url', head.canonical);
   // The wide card a shared link shows: the headline beside real parts, drawn with Primal's own CSS.
-  meta('property', 'og:image', `${SITE}/brand/primal-share.png`);
+  meta('property', 'og:image', `${SITE}/brand/primal-share.png?v=2`);
   meta('property', 'og:image:width', '1200');
   meta('property', 'og:image:height', '630');
   meta('property', 'og:image:alt', 'Design from first principles. A list with a person and an agent, and a Send Reminders button, drawn with Primal.');
@@ -417,6 +419,18 @@ function writeHead(html, head) {
   ld.textContent = JSON.stringify(head.ld).replace(/</g, '\\u003c');
   return dom.serialize();
 }
+
+/* ── the icons: the landing page names them, and every other page takes the same tags ─────────── */
+const ICONS = 'link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="manifest"], meta[name="apple-mobile-web-app-title"]';
+const iconTags = (html) => [...new JSDOM(html).window.document.querySelectorAll(ICONS)].map((t) => t.outerHTML);
+const icons = iconTags(readFileSync(join(out, 'index.html'), 'utf8'));
+if (icons.join() !== iconTags(readFileSync(join(out, '404.html'), 'utf8')).join()) fail("404.html doesn't name the same icons as the landing page.");
+const served = (address) => join(out, new URL(address, SITE).pathname);
+for (const tag of icons) {
+  const address = /href="([^"]+)"/.exec(tag)?.[1];
+  if (address && !existsSync(served(address))) fail(`the icon ${address} isn't in the site.`);
+}
+for (const { src } of JSON.parse(readFileSync(join(out, 'site.webmanifest'), 'utf8')).icons) if (!existsSync(served(src))) fail(`the manifest's icon ${src} isn't in the site.`);
 
 /* ── front matter and notice for every markdown file ──────────────────────── */
 const notice = `${NAME} ${version} · © ${new Date().getFullYear()} ${OWNER.name} · ${LICENSE.name} (${LICENSE.url}) · ${SITE}/llms.txt`;

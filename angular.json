@@ -53,6 +53,7 @@
             "styles": [
               "packages/tokens/primal-tokens.css",
               "packages/css/src/primal.css",
+              "packages/css/src/mycelium-badge.css",
               "apps/showcase/src/styles.css"
             ],
             "server": "apps/showcase/src/main.server.ts",

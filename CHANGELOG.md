@@ -2,6 +2,13 @@
 
 Every release of Mycelium Primal, newest first. Each one's full plan is in [`.folio/`](.folio/README.md), and its QA record in [`docs/qa/`](docs/qa/).
 
+## 1.8.0 — A Mycelium product (2026-12-28)
+
+- **The Mycelium badge**: one line of HTML and one small CSS file, `mycelium-badge.css` in `@myceliumllc/primal-css`, for the footer of a product Mycelium makes. It says "A Mycelium product", or "מבית Mycelium", and works on any page, with or without Angular or the rest of Primal. [How to add it](docs/mycelium-badge.md). Primal doesn't load it by itself: an app of your own never shows it.
+- **Primal has a new icon**: three circles, the black, the white and the primary a project chooses. It is on the site, the showcase and the READMEs. The showcase had Angular's icon until now. The site has the full set: for tabs, for a phone's home screen, and a web manifest.
+- The site's pictures are kept by a browser for a day instead of a year, so a changed picture arrives.
+- The parts, the tokens and `primal.css` are the same as in 1.7.0.
+
 ## 1.7.0 — The open term (2026-12-28)
 
 - **Open term** (`primal-open-term`): a value two sides settle where it stands, inside its sentence. A price, a date, a number of days, what is included. The line under it is dashed while it is open and solid once both agree. A small button beside it says whose turn it is, and opens who suggested what, what it was before, and the answers: accept these exact words, or suggest others.

@@ -19,11 +19,20 @@
         ]
       },
       {
-        "source": "**/*.@(woff2|png|svg)",
+        "source": "**/*.woff2",
         "headers": [
           {
             "key": "Cache-Control",
             "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(png|svg)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=86400"
           }
         ]
       },

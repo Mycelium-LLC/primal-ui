@@ -2304,7 +2304,7 @@
       "version": "1.7.0",
       "name": "The open term",
       "track": "Distribution",
-      "status": "In QA 2026-12-28.",
+      "status": "Shipped 2026-12-28. QA passed it (B).",
       "dependsOn": [
         "1.6.1"
       ],
@@ -2327,6 +2327,42 @@
       ],
       "rollout": "Merge, then tag 1.7.0. The tag publishes to npm and updates the site.",
       "doneWhen": "npm shows 1.7.0 for all four packages, and both sides can settle the term on the live Open terms page.",
+      "mutations": []
+    },
+    {
+      "kind": "release",
+      "state": "approved",
+      "pending": null,
+      "plannedFor": null,
+      "makesTrue": [],
+      "globalOrIrreversible": false,
+      "businessMeasure": "Someone using any Mycelium product can see who makes it, and get to Mycelium in one press.",
+      "version": "1.8.0",
+      "name": "A Mycelium product",
+      "track": "Distribution",
+      "status": "In QA 2026-12-28.",
+      "dependsOn": [
+        "1.7.0"
+      ],
+      "goal": "One badge that every Mycelium product can put in its footer, whatever it is built with.",
+      "usersSee": "Mycelium's mark and A Mycelium product at the end of Primal's pages, and three circles as Primal's icon.",
+      "size": "S",
+      "items": [
+        {
+          "text": "*Done 2026-12-28:* the badge as one line of HTML and one CSS file, in English and Hebrew, with how to add it.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-28:* the badge in the footers of Primal's landing page, 404 page and showcase.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-28:* the new icon as the full favicon set, mark and social picture.",
+          "state": "done"
+        }
+      ],
+      "rollout": "Merge, then tag 1.8.0. The tag publishes to npm and updates the site.",
+      "doneWhen": "npm shows 1.8.0 for all four packages, and primal.myceliumllc.dev shows the badge and the new icon.",
       "mutations": []
     }
   ],

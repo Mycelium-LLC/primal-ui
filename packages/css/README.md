@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://primal.myceliumllc.dev"><img src="https://primal.myceliumllc.dev/brand/primal-mark.png" width="96" height="96" alt="Mycelium Primal"></a>
+  <a href="https://primal.myceliumllc.dev"><img src="https://primal.myceliumllc.dev/brand/primal-mark.png?v=2" width="96" height="96" alt="Mycelium Primal"></a>
 </p>
 
 <h1 align="center">@myceliumllc/primal-css</h1>
@@ -36,6 +36,8 @@ It brings the tokens with it. With pnpm, add `@myceliumllc/primal-tokens` too, s
 ```
 
 Light and dark follow the person's system, and right to left follows `dir="rtl"`. Every element, class and the markup to copy are in the [showcase](https://primal.myceliumllc.dev/showcase/). Never edit Primal's CSS: change the tokens in your own file, loaded after it.
+
+The package also has `src/mycelium-badge.css`, the footer badge of Mycelium's own products. `primal.css` doesn't load it, and your app doesn't need it.
 
 ## The Primal packages
 
