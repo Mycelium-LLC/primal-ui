@@ -5,7 +5,7 @@ Every release of Mycelium Primal, newest first. Each one's full plan is in [`.fo
 ## 1.8.0 — A Mycelium product (2026-12-28)
 
 - **The Mycelium badge**: one line of HTML and one small CSS file, `mycelium-badge.css` in `@myceliumllc/primal-css`, for the footer of a product Mycelium makes. It says "A Mycelium product", or "מבית Mycelium", and works on any page, with or without Angular or the rest of Primal. [How to add it](docs/mycelium-badge.md). Primal doesn't load it by itself: an app of your own never shows it.
-- **Primal has a new icon**: three circles, the black, the white and the primary a project chooses. It is on the site, the showcase and the READMEs. The showcase had Angular's icon until now.
+- **Primal has a new icon**: three circles, the black, the white and the primary a project chooses. It is on the site, the showcase and the READMEs. The showcase had Angular's icon until now. The site has the full set: for tabs, for a phone's home screen, and a web manifest.
 - The site's pictures are kept by a browser for a day instead of a year, so a changed picture arrives.
 - The parts, the tokens and `primal.css` are the same as in 1.7.0.
 

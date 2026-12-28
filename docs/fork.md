@@ -73,7 +73,7 @@ Some files are Mycelium's own, for running Primal itself; a copy should drop or 
 - `.github/workflows/deploy.yml` and `firebase.json`: they deploy to Mycelium's site, and only Mycelium's repository can sign in. Delete them, or point them at your own hosting.
 - `.folio/`: the plan and decisions behind Primal's releases. Keep it as history, or replace it with your own plan; `npm run check:folio` and CI read it, so remove that step from `.github/workflows/ci.yml` if you delete the folder.
 - `packages/css/src/mycelium-badge.css` and `docs/mycelium-badge.md`: the badge for Mycelium's own products. Delete them, take the file out of `angular.json` and `scripts/build-site.mjs`, and take the `mycelium-badge` line out of the footers in `apps/`.
-- `apps/site/favicon.svg`, `apps/site/brand/` and the `favicon.ico` files: Primal's icon. Put yours in their place.
+- In `apps/site`: the favicons, `apple-touch-icon.png`, the `web-app-manifest` pictures, `site.webmanifest` and `brand/`; and the `favicon.ico` in `apps/showcase/public` and `acceptance/public`. They are Primal's icon and name. Put yours in their place.
 - `docs/qa/`: Primal's QA records. Your releases get their own.
 
 ## What you keep from Primal
