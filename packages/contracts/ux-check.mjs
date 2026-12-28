@@ -3,7 +3,7 @@
  * Checks an Angular app's templates against the UX rules Primal's contracts carry (their `checks`),
  * and fails when one is broken. Run it before the build, so the build stops:
  *
- *   npx primal-ux-check src
+ *   npx -p @myceliumllc/primal-contracts primal-ux-check src
  *
  * It reads .html templates and the templates written inside components, with the app's own Angular
  * and TypeScript. When a rule doesn't fit one place, say so on the line above, with the reason:
@@ -12,7 +12,7 @@
  *
  * Leave out what isn't an Angular template, such as emails:
  *
- *   npx primal-ux-check src --skip src/emails
+ *   npx -p @myceliumllc/primal-contracts primal-ux-check src --skip src/emails
  */
 
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';

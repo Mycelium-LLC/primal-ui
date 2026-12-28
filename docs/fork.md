@@ -59,7 +59,7 @@ npm run check:contracts             # every contract complete, every Angular par
 In another repository, install `@myceliumllc/primal-contracts` and check a folder of your contracts with the same checker. The folder must hold contracts only, since every `.json` in it is read as one:
 
 ```bash
-npx primal-contracts-check contracts/
+npx -p @myceliumllc/primal-contracts primal-contracts-check contracts/
 ```
 
 ## 6. Ship it
