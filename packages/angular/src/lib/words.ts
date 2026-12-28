@@ -73,7 +73,8 @@ export interface PrimalWords {
   readonly stepChangedHelp: string;
   /** In a question that took the place of one just answered: what that answer was to, and how it was recorded (null while it is on its way). */
   readonly earlierAnswer: (action: string, record: string | null) => string;
-  /** In a question that took the place of one whose answer never was confirmed: what that answer was to. */
+  /** In a question that took the place of one whose answer never was confirmed: that it is about the earlier one, and what that answer was to. */
+  readonly earlierAnswerFailed: string;
   readonly earlierAnswerLost: (action: string) => string;
   /** Beside an open term: this person has to answer it. */
   readonly termYours: string;
@@ -192,6 +193,7 @@ export const primalEnglish: PrimalLanguage = {
     stepChanged: 'The question has changed',
     stepChangedHelp: 'Read it again before you decide.',
     earlierAnswer: (action, record) => `Your last answer was to “${action}”${record ? `: ${record}` : ', and is still on its way'}. This is a new question.`,
+    earlierAnswerFailed: "We couldn't confirm your earlier answer",
     earlierAnswerLost: (action) => `It was to “${action}”, and it may not have arrived. Reload the page to see where that step stands.`,
     termYours: 'Your turn',
     termWaiting: 'Waiting',
@@ -289,6 +291,7 @@ export const primalHebrew: PrimalLanguage = {
     stepChanged: 'השאלה השתנתה',
     stepChangedHelp: 'כדאי לקרוא אותה שוב לפני שמחליטים.',
     earlierAnswer: (action, record) => `התשובה הקודמת שלך הייתה ל„${action}”${record ? `: ${record}` : ', והיא עדיין בדרך'}. זאת שאלה חדשה.`,
+    earlierAnswerFailed: 'לא ברור אם התשובה הקודמת התקבלה',
     earlierAnswerLost: (action) => `היא הייתה ל„${action}”, וייתכן שלא הגיעה. טעינה מחדש של הדף תראה מה מצב הצעד ההוא.`,
     termYours: 'תורך',
     termWaiting: 'בהמתנה',

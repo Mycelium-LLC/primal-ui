@@ -347,7 +347,7 @@ describe('PrimalApproval', () => {
     expect(root.textContent).toContain('is still on its way');
     await settle(500);
     const said = () => root.querySelector('[role="alert"]')?.textContent ?? '';
-    expect(said()).toContain("We couldn't confirm your answer");
+    expect(said()).toContain("We couldn't confirm your earlier answer");
     expect(said()).toContain('It was to “Send 14 reminders”');
     expect(root.textContent).not.toContain('is still on its way');
     // Also once the new question is answered.

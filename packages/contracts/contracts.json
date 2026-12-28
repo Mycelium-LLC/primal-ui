@@ -1880,7 +1880,8 @@
         "Enter, Space or ↓ open on the first command; ↑ on the last.",
         "A letter jumps; Home and End go to the ends.",
         "Running a command closes the menu.",
-        "Escape closes only the menu."
+        "Escape closes only the menu.",
+        "In a short window it scrolls in the room above or below its button. With hardly any, it lies over the button, and presses in it wait a second, so a double click runs no command."
       ],
       "context": "Actions on one item when there is no room to show them all. Not for navigation between places.",
       "relationships": [
@@ -2185,7 +2186,7 @@
       "evidence": "Focus moves into it if it holds something to press, and returns to the button on close.",
       "behaviour": [
         "Opens and closes from its button; Escape and a press outside close it.",
-        "Placed against its button, flipped when there is no room, in either direction."
+        "Placed against its button, flipped when there is no room, in either direction. In a short window it scrolls in the room there is. With hardly any, it lies over its button, and presses in it wait a second, so a double click runs nothing."
       ],
       "context": "Small details or a small form about one thing.",
       "relationships": [
@@ -3698,6 +3699,7 @@
         "What someone types belongs to their side. When [side] changes, the other side starts without it.",
         "[check] turns what was typed into the exact words, and the button shows them before they are sent. New lines and double spaces become one space.",
         "What someone has typed stays when they close it, and goes once their suggestion is in.",
+        "It opens in the room above or below its button, and scrolls when that is short. Where it has to lie over what was pressed, presses in it wait a second, so a double click never answers.",
         "With [side] null it can be read by anyone and answered by nobody.",
         "With an empty value nobody has suggested anything yet, and either side may."
       ],

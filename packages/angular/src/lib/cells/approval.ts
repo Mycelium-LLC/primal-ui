@@ -95,7 +95,7 @@ const matter = (asked: Partial<PrimalAsked>) => JSON.stringify([asked.request, a
     <div class="pr-approval-details"><ng-content /></div>
 
     @if (lost(); as earlier) {
-      <primal-alert tone="danger" [title]="words().decisionFailed" [live]="true"><p>{{ words().earlierAnswerLost(earlier.action) }}</p></primal-alert>
+      <primal-alert tone="danger" [title]="words().earlierAnswerFailed" [live]="true"><p>{{ words().earlierAnswerLost(earlier.action) }}</p></primal-alert>
     }
     @if (settled(); as made) {
       <div class="pr-approval-record" tabindex="-1">

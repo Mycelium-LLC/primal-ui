@@ -72,6 +72,6 @@ const page = (block) => {
 };
 writeFileSync(
   new URL('./src/cells.html', import.meta.url),
-  `<button primalButton type="button" data-cell="ready" [unavailable]="null" (click)="did('ready')">Save Draft</button>\n@switch (block) {\n${BLOCKS.map(page).join('\n')}\n  @case ('extras') { <pr-extras /> }\n  @case ('term') { <pr-early-term /> }\n}\n`,
+  `<button primalButton type="button" data-cell="ready" [unavailable]="null" (click)="did('ready')">Save Draft</button>\n@switch (block) {\n${BLOCKS.map(page).join('\n')}\n  @case ('extras') { <pr-extras /> }\n  @case ('term') { <pr-early-term /> }\n  @case ('second') { <pr-early-second /> }\n}\n`,
 );
 console.log(`✔ ${count} buttons written to apps/early-press/src/cells.html`);

@@ -2414,6 +2414,11 @@ progress:indeterminate::-moz-progress-bar {
   opacity: 0;
 }
 
+/* It opened over what was pressed, and waits a moment so that a second press runs nothing. */
+:is(.pr-layer, .pr-menu)[data-settling] :is(a, button, [role='menuitem']) {
+  opacity: 0.5;
+}
+
 /* A menu: commands, one per row. The one under the keyboard or pointer is shaded. */
 .pr-menu {
   min-inline-size: var(--pr-menu-width);
@@ -3508,7 +3513,17 @@ summary {
   cursor: auto;
 }
 
-.pr-open-term-layer:popover-open,
+/* Not a grid: WebKit stretches the rows of a grid popover to the tallest it may be, and in one the answers can't stay in sight. */
+.pr-open-term-layer:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pr-gap-component);
+}
+
+.pr-open-term-layer > * {
+  flex: none;
+}
+
 .pr-open-term-stand {
   display: grid;
   gap: var(--pr-gap-component);
@@ -3544,6 +3559,30 @@ summary {
   flex-wrap: wrap;
   gap: var(--pr-gap-component);
   margin-block-start: var(--pr-gap-component);
+}
+
+/* When a long value makes it scroll, the answers stay in sight. A very short window needs its height for the words. */
+@media (min-height: 30rem) /* allow-literal: a media query can't read a custom property */ {
+  .pr-open-term-layer {
+    scroll-padding-block-end: calc(3 * var(--pr-target-comfortable));
+  }
+
+  .pr-open-term-layer > .pr-open-term-actions {
+    position: sticky;
+    /* Down to the layer's edge, over its padding. */
+    inset-block-end: calc(-1 * var(--pr-gap-group));
+    margin-block: 0 calc(-1 * var(--pr-gap-group));
+    padding-block: var(--pr-gap-component) var(--pr-gap-group);
+    background-color: var(--pr-color-surface-raised);
+  }
+
+  /* A line across says that the words go on under it. */
+  .pr-open-term-layer[data-scrolls] > .pr-open-term-actions {
+    margin-inline: calc(-1 * var(--pr-gap-group));
+    padding-block-start: var(--pr-gap-group);
+    padding-inline: var(--pr-gap-group);
+    border-block-start: var(--pr-border-width) solid var(--pr-color-border);
+  }
 }
 
 /* High contrast takes the fill away, so the full dot keeps its own. */

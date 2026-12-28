@@ -11,7 +11,8 @@
     "Enter, Space or ↓ open on the first command; ↑ on the last.",
     "A letter jumps; Home and End go to the ends.",
     "Running a command closes the menu.",
-    "Escape closes only the menu."
+    "Escape closes only the menu.",
+    "In a short window it scrolls in the room above or below its button. With hardly any, it lies over the button, and presses in it wait a second, so a double click runs no command."
   ],
   "context": "Actions on one item when there is no room to show them all. Not for navigation between places.",
   "relationships": [

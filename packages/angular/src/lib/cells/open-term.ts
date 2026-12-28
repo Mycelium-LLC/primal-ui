@@ -5,7 +5,7 @@ import { PrimalAlert } from '../feedback/alert';
 import { PrimalControl } from '../forms/control';
 import { PrimalField } from '../forms/field';
 import { PrimalPreferences } from '../preferences';
-import { primalLayerId, primalPlace } from '../top-layers/place';
+import { primalLayerId, primalPlace, primalSettle } from '../top-layers/place';
 import { primalWhen } from './when';
 
 /** A term as your server has it: what is suggested or agreed, by whom, and the sentence it stands in. */
@@ -99,12 +99,12 @@ const without = <T>(all: Readonly<Record<string, T>>, id: string): Readonly<Reco
     '[attr.data-state]': 'state()',
   },
   template: `
-    <span class="pr-open-term-value" (pointerdown)="down()" (click)="pressed(true)">
+    <span #said class="pr-open-term-value" (pointerdown)="down()" (click)="pressed($event, true)">
       @if (state() !== 'agreed' && before(); as was) {
         <span class="pr-visually-hidden">{{ words().termBefore }}:&ngsp;</span><del><bdi [class.pr-open-term-short]="short(was)">{{ was }}</bdi></del>&ngsp;<span class="pr-visually-hidden">{{ words().termSuggested }}:&ngsp;</span>
       }
       <bdi [class.pr-open-term-short]="short(value())">{{ value() || words().termBlank }}</bdi>
-    </span>&nbsp;<button #turn type="button" class="pr-open-term-turn" aria-haspopup="dialog" [attr.aria-expanded]="open()" [attr.aria-controls]="layerId" (pointerdown)="down()" (click)="pressed()">
+    </span>&nbsp;<button #turn type="button" class="pr-open-term-turn" aria-haspopup="dialog" [attr.aria-expanded]="open()" [attr.aria-controls]="layerId" (pointerdown)="down()" (click)="pressed($event)">
       <span [class.pr-visually-hidden]="state() === 'agreed'">{{ chip() }}</span><span class="pr-visually-hidden">: {{ shown().name }}</span>
     </button>
     <span #layer class="pr-layer pr-open-term-layer" popover="auto" role="dialog" [id]="layerId" [attr.aria-labelledby]="nameId" (toggle)="toggled($event)">
@@ -142,7 +142,7 @@ const without = <T>(all: Readonly<Record<string, T>>, id: string): Readonly<Reco
             <!-- primal-ok disabled-says-why: held for a moment after a change, and the change is said above it -->
             <button primalButton type="button" emphasis="primary" class="pr-open-term-send" [busy]="sending()" [attr.aria-disabled]="held() ? 'true' : null" (click)="sendSuggestion()">{{ words().sendSuggestion(short(ready())) }}</button>
             <!-- primal-ok disabled-says-why: the button beside it is working -->
-            <button primalButton type="button" emphasis="quiet" [attr.aria-disabled]="sending() ? 'true' : null" (click)="stopWriting()">{{ words().keepSuggestion }}</button>
+            <button primalButton type="button" emphasis="quiet" [attr.aria-disabled]="sending() ? 'true' : null" (click)="stopWriting($event)">{{ words().keepSuggestion }}</button>
           </div>
         } @else if (state() === 'yours' || state() === 'waiting') {
           <div class="pr-open-term-actions">
@@ -166,6 +166,7 @@ export class PrimalOpenTerm {
   private readonly injector = inject(Injector);
   private readonly announcer = inject(PrimalAnnouncer);
   private readonly turnButton = viewChild.required<ElementRef<HTMLElement>>('turn');
+  private readonly saidWords = viewChild.required<ElementRef<HTMLElement>>('said');
   private readonly layer = viewChild.required<ElementRef<HTMLElement>>('layer');
 
   /** The term as your app has it. Keep it current: the other side answers while the page is open. */
@@ -280,6 +281,7 @@ export class PrimalOpenTerm {
   /** Whether it was open when the pointer came down on its words or button. */
   private openAtDown = false;
   private holding?: ReturnType<typeof setTimeout>;
+  private place?: () => void;
   private stopPlacing?: () => void;
 
   constructor() {
@@ -435,11 +437,14 @@ export class PrimalOpenTerm {
   }
 
   /** Back to the answers. What was typed is kept. */
-  protected stopWriting(): void {
+  protected stopWriting(pressed?: MouseEvent): void {
     if (this.sending()) return;
+    const from = pressed?.detail ? (pressed.currentTarget as HTMLElement).getBoundingClientRect() : null;
     if (tidy(this.draft()) === this.value()) this.draft.set(null);
     this.writing.set(false);
     this.focus('.pr-open-term-other');
+    // "Accept" may stand now where "Go Back" was.
+    if (from) this.settle(from);
   }
 
   protected typed(words: string): void {
@@ -464,21 +469,25 @@ export class PrimalOpenTerm {
     this.openAtDown = this.open();
   }
 
-  protected pressed(onWords = false): void {
+  protected pressed(event: MouseEvent, onWords = false): void {
     // A pointer that comes down outside the layer closes it by itself; the click after it must not open it again.
     const closing = this.openAtDown;
     this.openAtDown = false;
     // Someone selecting the words to copy them isn't asking for anything.
     if (onWords && !document.getSelection()?.isCollapsed) return;
     if (closing || this.open()) this.hide();
-    else this.show();
+    else this.show(!event.detail ? null : onWords ? this.saidWords().nativeElement : this.turnButton().nativeElement);
   }
 
-  private show(): void {
+  private show(pressed: HTMLElement | null): void {
     this.made.set(true);
     afterNextRender(
       () => {
         const layer = this.layer().nativeElement;
+        // The ring is for the keyboard.
+        const quietly: FocusOptions & { focusVisible?: boolean } = pressed ? { preventScroll: true, focusVisible: false } : { preventScroll: true };
+        // Closing goes back to where the focus was: here, also when the words were pressed, or in Safari, which doesn't focus a pressed button.
+        this.turnButton().nativeElement.focus(quietly);
         if (!layer.matches(':popover-open')) layer.showPopover();
         const place = () => primalPlace(this.turnButton().nativeElement, layer);
         const watch = new AbortController();
@@ -489,9 +498,24 @@ export class PrimalOpenTerm {
         for (const el of [layer, this.host.parentElement]) if (el) sizes?.observe(el);
         this.stopPlacing?.();
         this.stopPlacing = () => (watch.abort(), sizes?.disconnect());
+        this.place = place;
         place();
+        primalSettle(layer, pressed);
         // Never on a button: a second press on the way in would answer.
-        layer.querySelector<HTMLElement>(this.writing() ? 'textarea' : '.pr-open-term-stand')?.focus({ preventScroll: true });
+        if (this.writing()) layer.querySelector('textarea')?.focus({ preventScroll: true });
+        else layer.querySelector<HTMLElement>('.pr-open-term-stand')?.focus(quietly);
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** Once its new content is there and it stands where it will: a second press at `from` waits. */
+  private settle(from: DOMRect): void {
+    afterNextRender(
+      () => {
+        if (!this.open()) return;
+        this.place?.();
+        primalSettle(this.layer().nativeElement, from);
       },
       { injector: this.injector },
     );

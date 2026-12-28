@@ -19,6 +19,7 @@
     "What someone types belongs to their side. When [side] changes, the other side starts without it.",
     "[check] turns what was typed into the exact words, and the button shows them before they are sent. New lines and double spaces become one space.",
     "What someone has typed stays when they close it, and goes once their suggestion is in.",
+    "It opens in the room above or below its button, and scrolls when that is short. Where it has to lie over what was pressed, presses in it wait a second, so a double click never answers.",
     "With [side] null it can be read by anyone and answered by nobody.",
     "With an empty value nobody has suggested anything yet, and either side may."
   ],

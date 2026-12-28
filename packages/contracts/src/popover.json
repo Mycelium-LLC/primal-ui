@@ -9,7 +9,7 @@
   "evidence": "Focus moves into it if it holds something to press, and returns to the button on close.",
   "behaviour": [
     "Opens and closes from its button; Escape and a press outside close it.",
-    "Placed against its button, flipped when there is no room, in either direction."
+    "Placed against its button, flipped when there is no room, in either direction. In a short window it scrolls in the room there is. With hardly any, it lies over its button, and presses in it wait a second, so a double click runs nothing."
   ],
   "context": "Small details or a small form about one thing.",
   "relationships": [
