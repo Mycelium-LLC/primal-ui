@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://primal.myceliumllc.dev"><img src="https://primal.myceliumllc.dev/brand/primal-mark.png" width="96" height="96" alt="Mycelium Primal"></a>
+  <a href="https://primal.myceliumllc.dev"><img src="https://primal.myceliumllc.dev/brand/primal-mark.png?v=2" width="96" height="96" alt="Mycelium Primal"></a>
 </p>
 
 <h1 align="center">@myceliumllc/primal-contracts</h1>

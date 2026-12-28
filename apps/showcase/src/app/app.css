@@ -187,6 +187,11 @@
 /* ---------------------------------------------------------------- footer */
 
 .pr-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pr-gap-component) var(--pr-gap-group);
   max-inline-size: calc(var(--pr-container-reading) - 15rem);
   padding-block: var(--pr-gap-group) var(--pr-gap-section);
   border-block-start: var(--pr-border-width) solid var(--pr-color-border);

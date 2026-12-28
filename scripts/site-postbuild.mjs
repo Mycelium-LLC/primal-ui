@@ -403,7 +403,7 @@ function writeHead(html, head) {
   meta('property', 'og:description', head.description);
   meta('property', 'og:url', head.canonical);
   // The wide card a shared link shows: the headline beside real parts, drawn with Primal's own CSS.
-  meta('property', 'og:image', `${SITE}/brand/primal-share.png`);
+  meta('property', 'og:image', `${SITE}/brand/primal-share.png?v=2`);
   meta('property', 'og:image:width', '1200');
   meta('property', 'og:image:height', '630');
   meta('property', 'og:image:alt', 'Design from first principles. A list with a person and an agent, and a Send Reminders button, drawn with Primal.');

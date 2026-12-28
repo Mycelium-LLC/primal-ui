@@ -36,7 +36,8 @@ Addresses are `primal/<feature>/<requirement>`. Statements never name a screen, 
 | 1.5.0 | It says why (a button that can't be pressed yet answers with the reason) | shipped 2026-12-27 (#21 → 31b23d4) |
 | 1.6.0 | The build checks it (an app's build stops when a button can be disabled and doesn't say why) | shipped 2026-12-28 (#22 → 5beaec2) |
 | 1.6.1 | The check commands name their package | shipped 2026-12-28 (#23 → 43968df) |
-| 1.7.0 | The open term (a value two sides settle inside its sentence) | in QA 2026-12-28 |
+| 1.7.0 | The open term (a value two sides settle inside its sentence) | shipped 2026-12-28 (#24 → 9a0f9cb) |
+| 1.8.0 | A Mycelium product (the footer badge for Mycelium's products, and Primal's new icon) | in QA 2026-12-28 |
 
 ## Checking
 

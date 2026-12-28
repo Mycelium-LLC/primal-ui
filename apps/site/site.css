@@ -442,8 +442,9 @@ main > .site-section:first-child {
 .site-footer {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--pr-gap-component);
+  gap: var(--pr-gap-component) var(--pr-gap-group);
   padding-block: var(--pr-gap-group) var(--pr-gap-section);
   font-size: var(--pr-text-small);
   color: var(--pr-color-text-muted);

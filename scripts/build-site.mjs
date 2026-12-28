@@ -28,6 +28,7 @@ mkdirSync(primal);
 cpSync(join(root, 'packages/tokens/primal-tokens.css'), join(primal, 'primal-tokens.css'));
 cpSync(join(root, 'packages/tokens/src/colour-model.mjs'), join(primal, 'colour-model.mjs'));
 cpSync(join(root, 'packages/css/src/primal.css'), join(primal, 'primal.css'));
+cpSync(join(root, 'packages/css/src/mycelium-badge.css'), join(primal, 'mycelium-badge.css'));
 cpSync(join(root, 'packages/css/src/fonts'), join(primal, 'fonts'), { recursive: true });
 cpSync(join(root, 'packages/contracts/contracts.json'), join(primal, 'contracts.json'));
 mkdirSync(join(out, 'character'));
