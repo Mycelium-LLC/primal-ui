@@ -184,9 +184,53 @@ describe('PrimalOpenTerm', () => {
     expect(box().value).toBe('60  days\n');
     key('Enter', { isComposing: true });
     expect(host.sent).toEqual([]);
+    await settle(1000);
     key('Enter');
     await settle(60);
     expect(host.sent.map(([value]) => value)).toEqual(['60 days']);
+  });
+
+  it('never sends or loses kept words with the second Enter or space of the press that opened the field', async () => {
+    const { host, part, open, turn, press, type, settle } = await start();
+    const box = () => part.querySelector('textarea')!;
+    /** Whether the browser may do with the key what it does. In a browser both clocks are one; jsdom's events have their own. */
+    const key = (name: string) => {
+      const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'timeStamp', { value: performance.now() });
+      return box().dispatchEvent(event);
+    };
+    await open();
+    press('Suggest Something Else');
+    await settle();
+    // Someone who types is there: Enter is theirs at once, and here it says what is wrong.
+    type('');
+    key('Enter');
+    await settle();
+    expect(box().getAttribute('aria-invalid')).toBe('true');
+    type('60 days');
+    key('Escape');
+    await settle();
+    press('Suggest Something Else');
+    await settle();
+    key('Enter');
+    expect(key(' ')).toBe(false);
+    await settle(60);
+    expect(host.sent).toEqual([]);
+    // Closed while writing, it opens on the field again.
+    await settle(1000);
+    turn().click();
+    await settle();
+    turn().click();
+    await settle();
+    expect(document.activeElement).toBe(box());
+    key('Enter');
+    await settle(60);
+    expect(host.sent).toEqual([]);
+    expect(box().value).toBe('60 days');
+    type('61 days');
+    key('Enter');
+    await settle(60);
+    expect(host.sent.map(([value]) => value)).toEqual(['61 days']);
   });
 
   it('says that it changed when the other side was first, and holds a press already on its way', async () => {

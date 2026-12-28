@@ -51,7 +51,7 @@ interface Flight {
   readonly value: string | null;
 }
 
-/** How long the buttons wait after the term changes under someone, so a press already on its way doesn't answer it. */
+/** How long the buttons wait after the term changes under someone, and Enter in a field that was just opened, so a press already on its way doesn't answer. */
 const HOLD = 1000;
 /** The longest value a button still says in full. */
 const ON_BUTTON = 24;
@@ -151,7 +151,7 @@ const without = <T>(all: Readonly<Record<string, T>>, id: string): Readonly<Reco
               <button primalButton type="button" emphasis="primary" [busy]="sending()" [attr.aria-disabled]="held() ? 'true' : null" [run]="sendAccept">{{ words().acceptTerm(short(value())) }}</button>
             }
             <!-- primal-ok disabled-says-why: held for a moment after a change, or the button beside it is working -->
-            <button primalButton type="button" class="pr-open-term-other" [attr.aria-disabled]="sending() || held() ? 'true' : null" (click)="startWriting()">{{ !value() ? words().suggestFirst : state() === 'yours' ? words().suggestOther : words().changeSuggestion }}</button>
+            <button primalButton type="button" class="pr-open-term-other" [attr.aria-disabled]="sending() || held() ? 'true' : null" (click)="startWriting($event)">{{ !value() ? words().suggestFirst : state() === 'yours' ? words().suggestOther : words().changeSuggestion }}</button>
           </div>
         }
       }
@@ -281,6 +281,8 @@ export class PrimalOpenTerm {
   /** Whether it was open when the pointer came down on its words or button. */
   private openAtDown = false;
   private holding?: ReturnType<typeof setTimeout>;
+  /** Until when Enter in the field may still be the second press of the one that opened it. */
+  private enterFrom = 0;
   private place?: () => void;
   private stopPlacing?: () => void;
 
@@ -421,7 +423,8 @@ export class PrimalOpenTerm {
     if (!here || !this.open()) this.announcer.announce(`${seen.name}: ${refused ? this.words().termRefused : this.words().decisionFailed}`);
   }
 
-  protected startWriting(): void {
+  protected startWriting(pressed?: MouseEvent): void {
+    const from = pressed?.detail ? (pressed.currentTarget as HTMLElement).getBoundingClientRect() : null;
     if (this.draft() === null) this.draft.set(this.value());
     this.tried.set(false);
     this.change.set(null);
@@ -431,9 +434,12 @@ export class PrimalOpenTerm {
         const field = this.host.querySelector('textarea');
         field?.focus();
         field?.select();
+        this.enterFrom = performance.now() + HOLD;
       },
       { injector: this.injector },
     );
+    // "Send Suggestion" may stand now where this button was, with words kept from before.
+    if (from) this.settle(from);
   }
 
   /** Back to the answers. What was typed is kept. */
@@ -450,11 +456,18 @@ export class PrimalOpenTerm {
   protected typed(words: string): void {
     this.draft.set(words);
     this.tried.set(false);
+    // Whoever types is there, and Enter is theirs.
+    this.enterFrom = 0;
   }
 
   protected keyed(event: KeyboardEvent): void {
     // While a word is being composed, Enter and Escape are for the keyboard, not for us.
     if (event.isComposing) return;
+    // The second Enter or space on the button that opened the field: it would send words nobody has looked at again, or write over them.
+    if ((event.key === 'Enter' || event.key === ' ') && event.timeStamp < this.enterFrom) {
+      event.preventDefault();
+      return;
+    }
     if (event.key === 'Escape') {
       event.preventDefault();
       this.stopWriting();
@@ -502,8 +515,10 @@ export class PrimalOpenTerm {
         place();
         primalSettle(layer, pressed);
         // Never on a button: a second press on the way in would answer.
-        if (this.writing()) layer.querySelector('textarea')?.focus({ preventScroll: true });
-        else layer.querySelector<HTMLElement>('.pr-open-term-stand')?.focus(quietly);
+        if (this.writing()) {
+          layer.querySelector('textarea')?.focus({ preventScroll: true });
+          this.enterFrom = performance.now() + HOLD;
+        } else layer.querySelector<HTMLElement>('.pr-open-term-stand')?.focus(quietly);
       },
       { injector: this.injector },
     );

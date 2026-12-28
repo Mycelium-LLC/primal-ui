@@ -525,6 +525,63 @@ async function second(engine, browser, [width, height]) {
     await page.evaluate(() => document.querySelector('#short :popover-open')?.hidePopover());
     await page.waitForTimeout(30);
   }
+  // In to write again, with words kept from before: twice in the same place, or Enter twice, sends nothing.
+  const writing = () => page.waitForFunction(() => document.activeElement?.matches('textarea'));
+  const close = () => page.evaluate(() => new Promise((r) => (document.querySelector(':popover-open')?.hidePopover(), setTimeout(r, 30))));
+  const sent = async (what, where) => {
+    const did = await page.evaluate(() => new Promise((r) => setTimeout(() => r(globalThis.did.splice(0)), 20)));
+    must(`${what} did "${did[0]}"`, !did.length, where);
+    presses++;
+  };
+  for (const shown of ['short', 'long']) {
+    const turn = page.locator(`#${shown} .pr-open-term-turn`);
+    const other = page.locator(`#${shown} .pr-open-term-other`);
+    const stand = () => page.waitForFunction((shown) => document.activeElement?.matches(`#${shown} .pr-open-term-stand`), shown);
+    for (let step = 0; step <= 12; step += 2) {
+      const where = `${shown}, step ${step}`;
+      await page.evaluate(([shown, step]) => {
+        for (const el of document.querySelectorAll('section[id]')) el.hidden = el.id !== shown;
+        const section = document.getElementById(shown);
+        section.style.top = '0';
+        section.style.top = `${Math.max(0, ((innerHeight - section.offsetHeight) * step) / 12)}px`;
+      }, [shown, step]);
+      await turn.press('Enter');
+      await stand();
+      if (!step) {
+        await other.press('Enter');
+        await writing();
+        await page.keyboard.type('60 days');
+        await page.keyboard.press('Escape');
+        await other.waitFor();
+      }
+      await other.scrollIntoViewIfNeeded();
+      const box = await other.boundingBox();
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      await page.mouse.click(x, y);
+      await writing();
+      if (step % 4) await page.waitForTimeout(700);
+      await page.mouse.click(x, y);
+      await sent('a second press on Suggest Something Else', where);
+      // Back to the answers, from wherever that press left it.
+      await close();
+      await turn.press('Enter');
+      await page.waitForFunction(() => document.activeElement?.closest(':popover-open'));
+      if (await page.locator(`#${shown} textarea`).count()) {
+        await page.keyboard.press('Enter');
+        await sent('a second Enter on the button of the term', where);
+        await page.keyboard.press('Escape');
+        await other.waitFor();
+      }
+      await other.press('Enter');
+      await writing();
+      await page.keyboard.press('Enter');
+      await sent('a second Enter on Suggest Something Else', where);
+      must('the words someone kept are gone', (await page.locator(`#${shown} textarea`).inputValue()) === '60 days', where);
+      await page.locator(`#${shown} textarea`).press('Escape');
+      await other.waitFor();
+      await close();
+    }
+  }
   // Read, and then pressed: it works.
   for (const [shown, opener, item, does] of [['short', '.pr-open-term-turn', '.pr-open-term-actions button', 'accept short'], ['menu', '[primalMenuTrigger]', '[role=menuitem]:last-of-type', 'Delete Report']]) {
     await page.evaluate((shown) => {
@@ -536,6 +593,22 @@ async function second(engine, browser, [width, height]) {
     await page.locator(`#${shown} ${item}`).first().click();
     await page.waitForTimeout(50);
     must(`"${does}" can't be pressed once it is read`, (await page.evaluate(() => globalThis.did.splice(0))).join() === does, '');
+    await close();
+  }
+  for (const typed of [false, true]) {
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll('section[id]')) el.hidden = el.id !== 'long';
+    });
+    await page.locator('#long .pr-open-term-turn').press('Enter');
+    await page.waitForFunction(() => document.activeElement?.matches('#long .pr-open-term-stand, #long textarea'));
+    if (!(await page.locator('#long textarea').count())) await page.locator('#long .pr-open-term-other').press('Enter');
+    await writing();
+    if (typed) await page.keyboard.type('61 days');
+    else await page.waitForTimeout(1050);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(50);
+    must(`Enter doesn't send ${typed ? 'what was just typed' : 'kept words once they are read'}`, (await page.evaluate(() => globalThis.did.splice(0))).join() === 'suggest long', '');
+    await close();
   }
   await context.close();
   for (const [what, { where, times }] of found) problems.push(`${engine}, pressed twice at ${width} × ${height}: ${what} (${times} times; first: ${where})`);
