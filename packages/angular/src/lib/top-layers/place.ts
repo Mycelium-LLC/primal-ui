@@ -28,7 +28,8 @@ export function primalPlace(trigger: HTMLElement, layer: HTMLElement, side: Prim
   const top = below ? t.bottom + GAP : t.top - GAP - height;
 
   layer.style.left = `${Math.round(left)}px`;
-  layer.style.top = `${Math.round(Math.max(EDGE, top))}px`;
+  // With too little room on both sides it covers its trigger rather than run off the window.
+  layer.style.top = `${Math.round(Math.max(EDGE, Math.min(top, vh - height - EDGE)))}px`;
   layer.toggleAttribute('data-above', !below);
 }
 

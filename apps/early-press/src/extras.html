@@ -1,6 +1,8 @@
 <!-- For scripts/check-early-press.mjs: the rest of [unavailable], on a page that is ready. -->
 <button type="button" data-extra="photo" (click)="photo.set(!photo())">Add Photo</button>
+<!-- primal-ok disabled-says-why: both are written on purpose, to test just that -->
 <button primalButton type="button" data-extra="own" [attr.aria-disabled]="!photo()" [unavailable]="missing()" (click)="did('own')">Send Post</button>
+<!-- primal-ok disabled-says-why: both are written on purpose, to test just that -->
 <button primalButton type="button" data-extra="ownafter" [unavailable]="missing()" [attr.aria-disabled]="photo() ? null : 'true'" (click)="did('ownafter')">Send Post</button>
 <button primalIconButton type="button" label="Copy Link" primalTooltip="Copies the address of the post" data-extra="tooltip" [unavailable]="missing()" (click)="did('tooltip')">+</button>
 <a primalButton href="#went" target="_blank" data-extra="link" [unavailable]="missing()">Open Post</a>

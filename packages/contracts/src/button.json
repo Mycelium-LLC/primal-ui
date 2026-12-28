@@ -52,7 +52,7 @@
     "In a block that hydrates on interaction or on hover, or never, use disabled and write the reason beside it. [unavailable] does no harm there, but it can't promise to say why: a press on it doesn't wake the block."
   ],
   "dont": [
-    "Your own aria-disabled beside [unavailable]. It writes that itself while there is a reason, and takes it off after.",
+    "Your own aria-disabled beside [unavailable]. It writes that itself while there is a reason, and takes it off after. primal-ux-check stops on both together.",
     "aria-disabled without [unavailable] on a page made on the server: a press before the scripts are ready still does the work.",
     "Two primary buttons in one place.",
     "A Delete beside Save at the same weight.",

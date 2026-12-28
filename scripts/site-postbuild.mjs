@@ -301,6 +301,8 @@ function convert(node, base) {
       }
       default: {
         const inner = inline(n);
+        // An open term is words in a sentence.
+        if (tag === 'PRIMAL-OPEN-TERM') return inner.trim();
         return BLOCK.has(tag) || tag.includes('-') ? `\n\n${inner}\n\n` : inner;
       }
     }

@@ -1,6 +1,6 @@
 {
   "name": "@myceliumllc/primal-contracts",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "Every Mycelium Primal component's contract as framework-independent JSON (promise, states, keys, accessibility, failures), its schema, primal-ux-check to test an Angular app's templates against their UX rules, and primal-contracts-check for your own.",
   "keywords": [
     "design-system",

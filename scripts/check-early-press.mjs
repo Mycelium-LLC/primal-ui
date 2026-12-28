@@ -16,6 +16,9 @@
  * The page `extras` holds what else [unavailable] does: tabs, a tooltip, a middle click, and the
  * app's own aria-disabled beside it.
  *
+ * The page `term` holds an open term in a paragraph the server wrote: pressed before the scripts are
+ * ready, then settled from both sides, by keyboard and by pointer, at phone width and in Hebrew.
+ *
  *   node apps/early-press/cells.mjs && npx ng build early-press && node scripts/check-early-press.mjs [chromium|firefox|webkit …]
  *
  * Chromium is the Chrome on this machine, or CHROMIUM_PATH; the others are Playwright's own.
@@ -308,6 +311,97 @@ async function extras(engine, browser) {
   console.log(`${engine}: the extras are pressed too`);
 }
 
+/** The page `term`. */
+async function term(engine, browser) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  const must = (what, is) => is || problems.push(`${engine}, term: ${what}`);
+  page.on('pageerror', (e) => must(e.message.split('\n')[0], false));
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && must(m.text().split('\n')[0], false));
+  let release;
+  const waiting = new Promise((r) => (release = r));
+  await page.route('**/*.js', async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  await page.goto(`${address}term`, { waitUntil: 'commit' });
+  const side = (name) => {
+    const at = page.locator(`#${name} primal-open-term`);
+    const turn = at.locator('.pr-open-term-turn');
+    return {
+      at,
+      turn,
+      state: (state) => page.locator(`#${name} primal-open-term[data-state="${state}"]`).waitFor().then(() => true, () => false),
+      open: (open) => page.locator(`#${name} .pr-open-term-turn[aria-expanded="${open}"]`).waitFor().then(() => true, () => false),
+      button: (label) => at.locator('.pr-open-term-actions button', { hasText: label }),
+      focused: (selector) => page.waitForFunction(([name, selector]) => document.activeElement?.matches(`#${name} ${selector}`), [name, selector]).then(() => true, () => false),
+    };
+  };
+  const ada = side('studio');
+  const dana = side('client');
+  await ada.turn.waitFor();
+  must('the server broke the sentence out of its paragraph', (await page.locator('#studio').innerText()).replace(/\s+/g, ' ').includes('of receiving it.'));
+  // Before the scripts are ready: kept, and answered once they are.
+  await ada.turn.click();
+  release();
+  must('a press before the scripts are ready is lost', await ada.open(true));
+  must('focus is not on what is suggested', await ada.focused('.pr-open-term-stand'));
+  await page.keyboard.press('Enter');
+  must('a second Enter answered', await ada.state('yours'));
+  await page.keyboard.press('Escape');
+  must('Escape does not close it, or loses the focus', (await ada.open(false)) && (await ada.focused('.pr-open-term-turn')));
+
+  // By keyboard: suggest, refused by the check, back, again, sent.
+  await page.keyboard.press('Enter');
+  must('Enter does not open it again at once', await ada.focused('.pr-open-term-stand'));
+  await ada.button('Suggest Something Else').focus();
+  await page.keyboard.press('Enter');
+  must('the field does not get the focus', await ada.focused('textarea'));
+  await page.keyboard.type('soon');
+  await page.keyboard.press('Enter');
+  must('what is wrong is not said', await ada.at.getByText('Write a number of days.').waitFor().then(() => true, () => false));
+  await page.keyboard.press('Escape');
+  must('Escape in the field closes everything', (await ada.focused('.pr-open-term-other')) && (await ada.turn.getAttribute('aria-expanded')) === 'true');
+  await page.keyboard.press('Enter');
+  await ada.focused('textarea');
+  must('what was typed is gone', (await ada.at.locator('textarea').inputValue()) === 'soon');
+  await ada.at.locator('textarea').fill('60');
+  await ada.button('Suggest “60 days”').waitFor().catch(() => must('the button does not say the exact words', false));
+  await page.keyboard.press('Enter');
+  must('the suggestion does not reach both sides', (await ada.state('waiting')) && (await dana.state('yours')));
+  must('focus is lost after sending', await ada.focused('.pr-open-term-stand'));
+
+  // By pointer: the words open it, its button closes it and opens it again, a press outside closes it.
+  await page.mouse.click(380, 800);
+  await ada.open(false);
+  await dana.at.locator('.pr-open-term-value > bdi').click();
+  must('a press on the words does not open it', await dana.open(true));
+  const box = await dana.at.locator('.pr-open-term-layer').boundingBox();
+  must('it runs off a phone', box.x >= 0 && box.x + box.width <= 390 && (await page.evaluate(() => document.documentElement.scrollWidth)) <= 390);
+  await dana.turn.click({ force: true });
+  must('its button does not close it', await dana.open(false));
+  await page.waitForTimeout(150);
+  must('its button closes it and opens it again', (await dana.turn.getAttribute('aria-expanded')) === 'false');
+  await dana.turn.click();
+  must('its button does not open it again', await dana.open(true));
+
+  // Lost, then sent again, in Hebrew.
+  await page.locator('#lose').evaluate((el) => el.click());
+  await page.locator('#hebrew').evaluate((el) => el.click());
+  await dana.button('הסכמה').click();
+  must('a lost answer is not said', await dana.at.locator('[role=alert]').waitFor().then(() => true, () => false));
+  must('a lost answer counts', await dana.state('yours'));
+  await page.locator('#lose').evaluate((el) => el.click());
+  // A button is busy for half a second at least, however fast the answer is.
+  await dana.at.locator('.pr-open-term-actions [aria-busy]').waitFor({ state: 'detached' });
+  await dana.button('הסכמה').click();
+  must('accepting does not settle it for both', (await dana.state('agreed')) && (await ada.state('agreed')));
+  must('the earlier value stays beside an agreed one', (await page.locator('del').count()) === 0);
+  await context.close();
+  console.log(`${engine}: a term is settled from both sides`);
+}
+
 try {
   for (const engine of process.argv.length > 2 ? process.argv.slice(2) : ['chromium']) {
     const options = engine !== 'chromium' ? {} : process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' };
@@ -327,6 +421,7 @@ try {
       for (let run; (run = runs.shift()); ) await check(engine, browser, ...run);
     };
     await extras(engine, browser);
+    await term(engine, browser);
     if (!process.env.EXTRAS_ONLY) await Promise.all(Array.from({ length: 6 }, worker));
     await browser.close();
     console.log(`${engine}: ${problems.length} problem(s) so far`);

@@ -41,7 +41,9 @@ function disables(el, off) {
 const BUTTON_INPUT = new Set(['button', 'submit', 'reset', 'image']);
 const isButton = (el) => el.name === 'button' || (el.name === 'input' && BUTTON_INPUT.has(value(el, 'type'))) || (el.name === 'a' && ['primalButton', 'primalIconButton'].some((name) => value(el, name) !== undefined));
 
-/** How each rule is tested on one element: true when the element breaks it. */
+const BOTH = 'This button has [unavailable] and an aria-disabled of its own, so it can look ready while it is held. Take the aria-disabled off: [unavailable] writes it while there is a reason.';
+
+/** How each rule is tested on one element: true when the element breaks it, or the words for this way of breaking it. */
 export const tests = {
   'disabled-says-why'(el) {
     if (!isButton(el)) return false;
@@ -50,6 +52,8 @@ export const tests = {
     const off = (v) => v === undefined || v === 'false' || (typeof busy === 'string' && v === busy);
     // A native disabled button takes no press, so nothing written beside it can be shown.
     if (el.name !== 'a' && disables(el, off)) return true;
+    // The button writes aria-disabled itself while there is a reason. The app's own beside it can make a held button look ready.
+    if (value(el, 'unavailable') !== undefined && ['aria-disabled', 'ariaDisabled'].some((name) => value(el, name) !== undefined)) return BOTH;
     // Bare, it gives no words and holds nothing back.
     if (value(el, 'unavailable') === true) return true;
     const reason = value(el, 'unavailable') !== undefined || (value(el, 'popovertarget') !== undefined && value(el, 'aria-describedby') !== undefined);
@@ -112,10 +116,11 @@ export function checkTemplate(template, file, compiler) {
   for (const el of elements(parsed.nodes)) {
     const { line, col } = el.startSourceSpan.start;
     for (const rule of rules) {
-      if (!tests[rule.id]?.(el)) continue;
+      const broken = tests[rule.id]?.(el);
+      if (!broken) continue;
       const ok = allowed.find((a) => a.rule === rule.id && (a.line === line || a.line === line - 1));
       if (ok) ok.used = true;
-      else problems.push({ ...place(line, col), rule: rule.id, message: `${rule.says} ${rule.fix}` });
+      else problems.push({ ...place(line, col), rule: rule.id, message: broken === true ? `${rule.says} ${rule.fix}` : broken });
     }
   }
   for (const a of allowed) if (!a.used) problems.push({ ...place(a.line, 0), rule: a.rule, message: `"primal-ok ${a.rule}" isn't needed here. It counts for the element right under it, so move it there or take it off` });

@@ -12,12 +12,12 @@
     "It always says whether the step can be undone: [undo] is required, and null means it can't.",
     "Declining asks what to do instead. Writing it is optional, and going back keeps what was typed.",
     "One answer at a time: while one is being sent, the words stay as they were pressed and the other can't be pressed.",
-    "A question is decided once. Its record keeps the words it was given to, and nothing opens it again: not an undo time that ends, not new facts, not data that is behind.",
-    "Another request is another question. An answer to the last one stays with the last one, and the new question says so.",
-    "When the words change before an answer, it says so, and its buttons wait a second, so a press already on its way doesn't answer what nobody has read.",
+    "A question is decided once. Its record keeps the words it was given to, and nothing opens it again: not an undo time that ends, not new facts, not data that is behind, and not data that loses the decision.",
+    "Another request is another question. An answer to the last one stays with the last one, and the new question says so: what it was, that it is still on its way, or that it never was confirmed.",
+    "When the words change before an answer, or another agent asks, it says so, and its buttons wait a second, so a press already on its way doesn't answer what nobody has read.",
     "A decision counts only when it says which question it answers: its asked has this request. Any other reply is unknown, and said to be.",
     "A decision from someone else, or the agent's own withdrawal, replaces the buttons where it stands. The app's decision goes before the one given here.",
-    "A decision without a readable time still shows, with \"time unknown\"."
+    "A decision without a readable time still shows, with \"time unknown\". One whose asked lacks the agent or the action shows the step's own, and leaves out facts it doesn't have."
   ],
   "context": "An agent about to send, spend, publish, delete or change something that matters to a person.",
   "relationships": [
@@ -53,7 +53,8 @@
     "Word the approving button as the action, in your app's code. Never take it from the agent: it could say the opposite of what the button does. Empty, or worded like Decline, it says \"Approve Step\".",
     "Give each question a request of its own, never used for another. When the step comes to ask for something else, that is a new question.",
     "On your server: keep each answer with its asked and hand both back; decide a question once, and hand the first decision back when asked again, with the asked it was given to; refuse an answer whose asked isn't what the question says now.",
-    "Save the decision in your app's data before approve or decline hands it back. Then the question stays decided when someone leaves the page and returns."
+    "Save the decision in your app's data before approve or decline hands it back. Then the question stays decided when someone leaves the page and returns.",
+    "Hand over in [decision] only what your server recorded. It stands from then on, even when your data loses it."
   ],
   "dont": [
     "Asking for every step: ask for what matters, and let the rest run.",

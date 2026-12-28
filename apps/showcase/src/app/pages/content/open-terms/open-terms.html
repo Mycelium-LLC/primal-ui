@@ -1,0 +1,51 @@
+<h1>Open terms</h1>
+<p>
+  Two people agree on almost everything in a contract, an order or a quote, and on one number they don't. The open term lets them settle
+  that number inside its own sentence, with no side messages and no second copy of the document.
+</p>
+
+<h2>Settle a price or a date between two people</h2>
+<p>
+  This is one sentence, as each side sees it. Answer as Ada, then as Dana. The line is dashed while the value is open and solid once
+  both agree. Nothing is saved anywhere.
+</p>
+<div class="pr-open-terms-sides">
+  @for (person of people; track person.side) {
+    <section [attr.aria-label]="'As ' + person.name + ' sees it'">
+      <h3>{{ person.name }}, the {{ person.side }}</h3>
+      <p>
+        {{ sentence[0] }}<primal-open-term [term]="payment()" [side]="person.side" [other]="person.other" [check]="days" hint="A number of days, from 1 to 120." inputMode="numeric"
+          [accept]="acceptAs(person)" [suggest]="suggestAs(person)" />{{ sentence[1] }}
+      </p>
+    </section>
+  }
+</div>
+<div class="pr-inline" data-gap="component">
+  <primal-field label="Lose answers on their way"><input primalControl type="checkbox" [checked]="losing()" (change)="losing.set(!losing())" /></primal-field>
+  <button primalButton type="button" emphasis="quiet" (click)="again()">Open It Again</button>
+</div>
+
+<h2>What each side can do</h2>
+<ul>
+  <li><strong>Accept these exact words.</strong> The button says them, so nobody agrees to something they didn't read.</li>
+  <li><strong>Suggest something else.</strong> What was suggested before stays beside it, struck through. Typing “60” offers “60 days”, because the app says how the value is written.</li>
+  <li><strong>Change a suggestion</strong> while the other side hasn't answered.</li>
+</ul>
+<p>If the other side answers first, the part shows where the term stands now and says that it changed. Every answer goes to your server with the words that were on the screen, so it can refuse one to older words.</p>
+
+<h2>Prices, dates, quantities and what is included</h2>
+<p>The value is words, so anything that fits in a sentence can be settled. These four show how it looks, and an answer to them is never confirmed.</p>
+<ul class="pr-stack">
+  @for (term of others; track term.id) {
+    @let parts = term.clause.split('…');
+    <li>{{ parts[0] }}<primal-open-term [term]="term" side="studio" other="Dana" [accept]="refuse" [suggest]="refuse" />{{ parts[1] }}</li>
+  }
+</ul>
+
+<h2>When to use it</h2>
+<ul>
+  <li><strong>Use it</strong> for the few values that are really open. When everything is, the document isn't ready to send.</li>
+  <li><strong>Use an <a routerLink="/content/agent-work">approval</a></strong> when one person says yes or no to a step, with nothing to negotiate.</li>
+  <li><strong>Agreed isn't signed.</strong> A newer suggestion can open a term again, until your app stops taking them.</li>
+</ul>
+<p>The page to copy, with its data left to you and what your server has to check, is on the <a routerLink="/contracts/catalog/open-term">Open term contract</a>.</p>

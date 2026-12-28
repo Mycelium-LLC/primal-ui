@@ -6,13 +6,14 @@ import { PrimalAsked, PrimalDecision } from './approval';
 @Component({
   imports: [PRIMAL_CELLS],
   template: `
-    <primal-approval [request]="request()" [facts]="facts()" agent="Desk" [action]="action()" [undo]="undo()" [approveLabel]="label()" [approve]="approve" [decline]="decline" [decision]="decision()" (decisionChange)="took($event)">
+    <primal-approval [request]="request()" [facts]="facts()" [agent]="agent()" [action]="action()" [undo]="undo()" [approveLabel]="label()" [approve]="approve" [decline]="decline" [decision]="decision()" (decisionChange)="took($event)">
       <p>Sent: {{ sent() }}</p>
     </primal-approval>
   `,
 })
 class Host {
   readonly request = signal('r1/2');
+  readonly agent = signal('Desk');
   readonly facts = signal([{ name: 'To', value: '14 customers' }]);
   readonly action = signal('Send 14 reminders');
   readonly label = signal<string | undefined>('Send Reminders');
@@ -22,7 +23,7 @@ class Host {
   reply: Partial<PrimalDecision> | undefined;
   readonly decision = signal<PrimalDecision | null>(null);
   answers: string[] = [];
-  now = (): PrimalAsked => ({ request: this.request(), agent: 'Desk', action: this.action(), facts: this.facts(), undo: this.undo() });
+  now = (): PrimalAsked => ({ request: this.request(), agent: this.agent(), action: this.action(), facts: this.facts(), undo: this.undo() });
   fail = false;
   /** Whether the app keeps a decision as it comes. */
   keep = true;
@@ -316,6 +317,93 @@ describe('PrimalApproval', () => {
     }
   });
 
+  it('stays decided when the data loses a decision someone else gave', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { host, root, settle } = await start();
+    host.decision.set({ outcome: 'approved', by: 'Noa', at: Date.now(), asked: host.now() });
+    await settle();
+    host.decision.set(null);
+    host.action.set('Send 1,400 reminders');
+    await settle();
+    expect(buttons(root)).toEqual([]);
+    expect(root.querySelector('.pr-approval-record')!.textContent).toContain('Approved by Noa');
+    expect(root.querySelector('.pr-approval-action')!.textContent).toBe('Send 14 reminders');
+    expect(warn.mock.calls.some(([said]) => String(said).includes('is gone from [decision]'))).toBe(true);
+    // It is still only for the question it was given to.
+    host.request.set('r2/2');
+    await settle();
+    expect(buttons(root)).toHaveLength(2);
+    warn.mockRestore();
+  });
+
+  it('says so when the answer to the question before never was confirmed', async () => {
+    const { host, root, settle, press } = await start();
+    host.fail = true;
+    press('Send Reminders');
+    await settle();
+    host.request.set('r2/2');
+    host.action.set('Delete 2,300 customers');
+    await settle();
+    expect(root.textContent).toContain('is still on its way');
+    await settle(500);
+    const said = () => root.querySelector('[role="alert"]')?.textContent ?? '';
+    expect(said()).toContain("We couldn't confirm your answer");
+    expect(said()).toContain('It was to “Send 14 reminders”');
+    expect(root.textContent).not.toContain('is still on its way');
+    // Also once the new question is answered.
+    host.fail = false;
+    await settle(700);
+    press('Send Reminders');
+    await settle(500);
+    expect(root.querySelector('.pr-approval-record')!.textContent).toContain('Approved by Ada');
+    expect(said()).toContain('It was to “Send 14 reminders”');
+    // The question after that one starts without it.
+    host.request.set('r3/2');
+    await settle();
+    expect(said()).toBe('');
+  });
+
+  it('warns while developing about a decision to a question that was never here, not about one a step behind', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { host, root, settle } = await start();
+    const warned = () => warn.mock.calls.some(([said]) => String(said).includes('was never here'));
+    host.decision.set({ outcome: 'approved', by: 'Noa', at: Date.now(), asked: host.now() });
+    await settle();
+    host.request.set('r2/2');
+    await settle();
+    expect(warned()).toBe(false);
+    host.decision.set({ outcome: 'approved', by: 'Noa', at: Date.now(), asked: { ...host.now(), request: 'r2-2' } });
+    await settle();
+    expect(warned()).toBe(true);
+    expect(buttons(root)).toHaveLength(2);
+    warn.mockRestore();
+  });
+
+  it('shows a decision that came with only part of what was asked', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { host, root, settle } = await start();
+    for (const asked of [{ request: 'r1/2' }, { request: 'r1/2', agent: null, action: 'Send 12 reminders' }]) {
+      host.decision.set({ outcome: 'approved', by: 'Noa', at: Date.now(), asked: asked as unknown as PrimalAsked });
+      await settle();
+      expect(root.textContent).toContain('Desk asked for approval');
+      expect(root.textContent).not.toMatch(/undefined|null/);
+      expect(root.querySelector('.pr-approval-action')!.textContent).toBe(asked.action ?? 'Send 14 reminders');
+      expect(root.querySelector('dl')).toBeNull();
+    }
+    expect(warn.mock.calls.some(([said]) => String(said).includes('has no agent, action, facts, undo'))).toBe(true);
+    warn.mockRestore();
+  });
+
+  it('counts another agent as a change', async () => {
+    const { host, root, settle, press } = await start();
+    host.agent.set('Ledger');
+    await settle();
+    expect(root.textContent).toContain('The question has changed');
+    press('Send Reminders');
+    await settle(100);
+    expect(host.answers).toEqual([]);
+  });
+
   // Every state against every change, in many orders, with a server that decides a question once.
   // What is on screen must always be true of that server.
   it('is never wrong about the server, whatever comes in whatever order', async () => {
@@ -348,7 +436,7 @@ describe('PrimalApproval', () => {
             ['facts', () => host.facts.set([{ name: 'To', value: `${pick(4)} customers` }])],
             ['inside', () => host.sent.update((v) => v + 1)],
             ['next question', () => { host.request.set(`q${++q}`); host.action.set(`Send ${pick(4)} reminders`); }],
-            ['data arrives', () => host.decision.set(server.get(host.request()) ?? null)],
+            ['data arrives', () => { const known = server.get(host.request()) ?? null; host.decision.set(known); if (known) host.told.add(host.request()); }],
             ['data is behind', () => host.decision.set(null)],
             ['wait', () => undefined],
           ] as [string, () => void][]
@@ -369,7 +457,7 @@ describe('PrimalApproval', () => {
           expect(buttons(root), where).toEqual([]);
         } else {
           expect(buttons(root), where).toHaveLength(2);
-          // It may not know of a decision, but it never forgets one it was given here.
+          // It may not know of a decision, but it never forgets one it was given or shown here.
           expect(seenHere.has(now) && host.told.has(now), where).toBe(false);
           if (!root.querySelector('[aria-busy]')) expect([action, facts], where).toEqual([host.action(), host.facts()[0].value]);
         }

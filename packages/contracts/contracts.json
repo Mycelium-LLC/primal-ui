@@ -600,7 +600,7 @@
         "In a block that hydrates on interaction or on hover, or never, use disabled and write the reason beside it. [unavailable] does no harm there, but it can't promise to say why: a press on it doesn't wake the block."
       ],
       "dont": [
-        "Your own aria-disabled beside [unavailable]. It writes that itself while there is a reason, and takes it off after.",
+        "Your own aria-disabled beside [unavailable]. It writes that itself while there is a reason, and takes it off after. primal-ux-check stops on both together.",
         "aria-disabled without [unavailable] on a page made on the server: a press before the scripts are ready still does the work.",
         "Two primary buttons in one place.",
         "A Delete beside Save at the same weight.",
@@ -3389,12 +3389,12 @@
         "It always says whether the step can be undone: [undo] is required, and null means it can't.",
         "Declining asks what to do instead. Writing it is optional, and going back keeps what was typed.",
         "One answer at a time: while one is being sent, the words stay as they were pressed and the other can't be pressed.",
-        "A question is decided once. Its record keeps the words it was given to, and nothing opens it again: not an undo time that ends, not new facts, not data that is behind.",
-        "Another request is another question. An answer to the last one stays with the last one, and the new question says so.",
-        "When the words change before an answer, it says so, and its buttons wait a second, so a press already on its way doesn't answer what nobody has read.",
+        "A question is decided once. Its record keeps the words it was given to, and nothing opens it again: not an undo time that ends, not new facts, not data that is behind, and not data that loses the decision.",
+        "Another request is another question. An answer to the last one stays with the last one, and the new question says so: what it was, that it is still on its way, or that it never was confirmed.",
+        "When the words change before an answer, or another agent asks, it says so, and its buttons wait a second, so a press already on its way doesn't answer what nobody has read.",
         "A decision counts only when it says which question it answers: its asked has this request. Any other reply is unknown, and said to be.",
         "A decision from someone else, or the agent's own withdrawal, replaces the buttons where it stands. The app's decision goes before the one given here.",
-        "A decision without a readable time still shows, with \"time unknown\"."
+        "A decision without a readable time still shows, with \"time unknown\". One whose asked lacks the agent or the action shows the step's own, and leaves out facts it doesn't have."
       ],
       "context": "An agent about to send, spend, publish, delete or change something that matters to a person.",
       "relationships": [
@@ -3430,7 +3430,8 @@
         "Word the approving button as the action, in your app's code. Never take it from the agent: it could say the opposite of what the button does. Empty, or worded like Decline, it says \"Approve Step\".",
         "Give each question a request of its own, never used for another. When the step comes to ask for something else, that is a new question.",
         "On your server: keep each answer with its asked and hand both back; decide a question once, and hand the first decision back when asked again, with the asked it was given to; refuse an answer whose asked isn't what the question says now.",
-        "Save the decision in your app's data before approve or decline hands it back. Then the question stays decided when someone leaves the page and returns."
+        "Save the decision in your app's data before approve or decline hands it back. Then the question stays decided when someone leaves the page and returns.",
+        "Hand over in [decision] only what your server recorded. It stands from then on, even when your data loses it."
       ],
       "dont": [
         "Asking for every step: ask for what matters, and let the rest run.",
@@ -3560,7 +3561,7 @@
                 "kind": "input",
                 "type": "PrimalDecision | null",
                 "default": "null",
-                "about": "The decision your app has: from here, from someone else, or from an earlier visit. It always stands."
+                "about": "The decision your server recorded: from here, from someone else, or from an earlier visit. It always stands, so never hand over one that isn't recorded yet."
               },
               {
                 "name": "decisionChange",
@@ -3605,7 +3606,7 @@
                 "kind": "option",
                 "type": "PrimalAsked",
                 "required": true,
-                "about": "The question it answers, as your server kept it. The record shows these words, whatever the step says by now."
+                "about": "The question it answers, as your server kept it: all of it. The record shows these words, whatever the step says by now."
               }
             ]
           },
@@ -3676,6 +3677,308 @@
         "component": "// An agent's run, with the step that waits for a person. One run at its own address, so the link in a\n// message opens it, before or after it was decided:\n//   { path: 'runs/:id', component: RunPage },   // the router needs withComponentInputBinding()\n// And your own data: { provide: Runs, useClass: YourRuns }\nimport { Component, Signal, computed, inject, input, signal } from '@angular/core';\nimport { PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PrimalAsked, PrimalDecision, PrimalFact, PrimalStepState } from '@myceliumllc/primal-angular';\n\nexport interface RunStep {\n  readonly id: string;\n  readonly state: PrimalStepState;\n  readonly words: string;\n  /** Only on a step that asks a person. It stays after the answer, as the record. */\n  readonly ask?: {\n    /** The question's own id. When the step comes to ask for something else, it is a new question with a new id. */\n    readonly id: string;\n    /** What kind of step it is. The page words the approving button by it, so the agent can't. */\n    readonly kind: string;\n    readonly action: string;\n    readonly facts: readonly PrimalFact[];\n    /** How it can be undone, or null when it can't. */\n    readonly undo: string | null;\n    readonly decision: PrimalDecision | null;\n  };\n}\n\nexport interface Run {\n  readonly id: string;\n  readonly agent: string;\n  readonly goal: string;\n  readonly steps: readonly RunStep[];\n}\n\n/** The approving button for each kind of step your agents take. A kind that isn't here gets \"Approve Step\". */\nconst APPROVE: Readonly<Record<string, string>> = {\n  'send-reminders': 'Send Reminders',\n  'delete-customers': 'Delete Customers',\n};\n\n/**\n * What the page needs from your app. On your server:\n * - Check who may decide.\n * - Keep each answer with its `asked`, and hand both back, here and in the run's data.\n * - Decide a question once. Asked again, hand back the first decision, with the `asked` it was given to.\n * - Refuse an answer whose `asked` isn't what the question says now.\n */\nexport abstract class Runs {\n  /** Undefined until the first answer arrives, null when there is no such run. Keep it current: steps move while the page is open. */\n  abstract run(id: string): Signal<Run | null | undefined>;\n  /**\n   * Each resolves with the decision your server recorded, and rejects when it wasn't recorded or you can't tell. Save it in the run before you\n   * hand it back, so the question stays decided when someone leaves the page and returns.\n   */\n  abstract approve(asked: PrimalAsked): Promise<PrimalDecision>;\n  abstract decline(reason: string, asked: PrimalAsked): Promise<PrimalDecision>;\n}\n\n@Component({\n  selector: 'app-run',\n  imports: [PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FEEDBACK],\n  template: `\n    @if (run(); as current) {\n      <!-- Another run is another page: nothing of the last one stays on it. -->\n      @for (r of [current]; track r.id) {\n        <h1>{{ r.goal }}</h1>\n        <p>{{ status() }}</p>\n        <ol class=\"pr-work\">\n          @for (step of r.steps; track step.id) {\n            <li primalStep [state]=\"step.state\">\n              {{ step.words }}\n              @if (step.ask; as ask) {\n                <primal-approval [request]=\"ask.id\" [agent]=\"r.agent\" [action]=\"ask.action\" [facts]=\"ask.facts\" [undo]=\"ask.undo\"\n                  [approveLabel]=\"labels[ask.kind]\" [decision]=\"ask.decision\" (decisionChange)=\"answered.set($event.asked.request)\"\n                  [approve]=\"approve\" [decline]=\"decline\" />\n              }\n            </li>\n          }\n        </ol>\n      }\n    } @else if (run() === null) {\n      <primal-empty title=\"This run isn't here\" reason=\"It may have been deleted, or the link has a typo.\" />\n    } @else {\n      <div class=\"pr-stack\" role=\"group\" aria-busy=\"true\" aria-label=\"Loading the run\">\n        <primal-skeleton shape=\"text\" />\n        <primal-skeleton shape=\"text\" />\n        <primal-skeleton shape=\"text\" />\n      </div>\n    }\n  `,\n})\nexport class RunPage {\n  private readonly runs = inject(Runs);\n  readonly id = input.required<string>();\n  private readonly source = computed(() => this.runs.run(this.id()));\n  protected readonly run = computed(() => this.source()());\n\n  protected readonly labels = APPROVE;\n  /** The question answered here last, until your data has the answer. */\n  protected readonly answered = signal<string | null>(null);\n\n  protected readonly status = computed(() => {\n    const { agent, steps } = this.run()!;\n    const open = steps.find((step) => step.state === 'waiting' && !step.ask?.decision);\n    if (open) return open.ask && open.ask.id === this.answered() ? `${agent} has the answer.` : `${agent} is waiting for an answer.`;\n    if (steps.some((step) => step.state === 'now')) return `${agent} is working on this.`;\n    if (steps.some((step) => step.state === 'failed')) return `${agent} stopped: a step failed.`;\n    return steps.every((step) => step.state === 'done' || step.state === 'skipped') ? `${agent} has finished.` : `${agent} isn't working on this right now.`;\n  });\n\n  protected readonly approve = (asked: PrimalAsked) => this.runs.approve(asked);\n  protected readonly decline = (reason: string, asked: PrimalAsked) => this.runs.decline(reason, asked);\n}\n"
       },
       "example": "/content/agent-work"
+    },
+    {
+      "id": "open-term",
+      "name": "Open term",
+      "layer": "cell",
+      "layerWhy": "It does one whole job, letting two sides settle one value in a sentence, from the first suggestion to the record of who accepted it.",
+      "promise": "You can answer the one thing that is still open right where it stands, and you agree only to the words you read.",
+      "expectation": "This value isn't final yet, and the button beside it says who has to answer.",
+      "evidence": "The line under it is dashed while it is open and solid once both agree. The button says \"Your turn\", \"Waiting\" or shows a check, and opens who suggested what and who accepted it. When nothing comes back after an answer, it says that it couldn't confirm it.",
+      "behaviour": [
+        "The value stands in the sentence, with what it was before struck through beside it while it is open. Pressing the value or its button opens the answers beside it.",
+        "On this side's turn: accept the exact words, which the button says, or suggest others. While waiting, this side can still change its own suggestion.",
+        "A term only moves forward: the highest version seen is what stands. Data that is behind, or an old reply that comes late, changes nothing.",
+        "An answer is handed over with the term exactly as it was on screen. While it is on its way the words stay as they were pressed.",
+        "When the other side was first, it shows where the term stands now, says that it changed, and its buttons wait a second, so a press already on its way doesn't answer what nobody has read.",
+        "When no reply comes, or one without this term's id, version and value, the answer is unknown and said to be. It can be sent again.",
+        "A reply with the same version means that your server heard the answer and changed nothing, and it says that the answer wasn't taken.",
+        "Suggesting what is suggested already isn't sent: it asks for something else.",
+        "What someone types belongs to their side. When [side] changes, the other side starts without it.",
+        "[check] turns what was typed into the exact words, and the button shows them before they are sent. New lines and double spaces become one space.",
+        "What someone has typed stays when they close it, and goes once their suggestion is in.",
+        "With [side] null it can be read by anyone and answered by nobody.",
+        "With an empty value nobody has suggested anything yet, and either side may."
+      ],
+      "context": "The few values two sides haven't settled in something they otherwise agree on: a price, a date, a number of days, what is included. In a contract, a quote, an order or a brief.",
+      "relationships": [
+        "Stands inside a paragraph, a list item or a table cell, on a page made on the server too.",
+        "For one person's yes or no to a step, with nothing to negotiate, use an approval.",
+        "Hold back what needs every term settled with [unavailable] and its reason: \"Settle every open term first.\""
+      ],
+      "states": [
+        "Your turn",
+        "Waiting",
+        "Nothing suggested yet",
+        "Writing a suggestion",
+        "Sending",
+        "Not confirmed",
+        "Not taken",
+        "Changed",
+        "Agreed",
+        "Only reading"
+      ],
+      "accessibility": [
+        "In the sentence, \"Before\" and \"Suggested\" are read ahead of the two values, so they don't sound like one.",
+        "The button is named by its state and the term: \"Your turn: Payment time\". It opens a dialog named by the term.",
+        "Focus never lands on an answer by itself. It goes to what is suggested, and back to the button on closing.",
+        "Enter sends what is written. Escape goes back to the answers first, then closes.",
+        "A change that comes while someone is elsewhere on the page is announced.",
+        "Whose turn it is, is said in words and by the mark's shape, never by colour alone."
+      ],
+      "failures": [
+        "Never agrees to words that weren't on the screen.",
+        "Never shows a value as agreed when only one side has said so.",
+        "Never goes back to an older suggestion.",
+        "Never says an answer wasn't sent when nobody knows.",
+        "Never loses what someone typed when sending fails."
+      ],
+      "do": [
+        "Settle the exact words, with the unit in them: \"45 days\", \"$4,800\", \"March 1, 2027\". Not a bare 45.",
+        "Draw the sentence from the term's own clause, split at the …, as the page to copy does. Then what people read is what they settle.",
+        "On your server: count version up by one with every change to the term, its sentence included. Changing the sentence of an agreed term opens it again.",
+        "On your server: when the version handed over isn't the version now, change nothing and hand back the term as it stands. Take the side from who is signed in, and refuse to let a side accept its own suggestion.",
+        "To refuse for good, because the document is signed or the value isn't allowed, hand back the term unchanged, with the same version. Reject only when you can't tell what happened. Check the value on your server as [check] does on the page.",
+        "An agreed term has no answers. To let people open one again, offer that in your app, and send the term with a higher version and agreed null.",
+        "Use [(term)] when a signal of your own holds the term, and [term] when your data brings the new version by itself.",
+        "Save the answer in your app's data before accept or suggest hands it back, so the rest of the page counts it.",
+        "Give the value's format in [check]: \"60\" becomes \"60 days\", and \"soon\" gets the words for what is wrong.",
+        "Keep each term in a part of its own: track the list by the term's id."
+      ],
+      "dont": [
+        "A term for every value: when everything is open, the document isn't ready to send.",
+        "A placeholder such as \"TBD\" as the value. Leave the value empty, and it says that nobody has suggested one.",
+        "Treating agreed as signed. A newer version can open a term again, so stop taking suggestions on your server once the document is signed."
+      ],
+      "api": {
+        "css": [
+          ".pr-open-term",
+          ".pr-open-term-value",
+          ".pr-open-term-short",
+          ".pr-open-term-turn",
+          ".pr-open-term-layer",
+          ".pr-open-term-name",
+          ".pr-open-term-stand",
+          ".pr-open-term-by",
+          ".pr-open-term-actions"
+        ],
+        "attributes": [
+          {
+            "name": "data-state",
+            "on": ".pr-open-term",
+            "value": "yours",
+            "means": "Open, and this side has to answer: a dashed line, highlighted."
+          },
+          {
+            "name": "data-state",
+            "on": ".pr-open-term",
+            "value": "waiting",
+            "means": "Open, and the other side has to answer: a dashed line."
+          },
+          {
+            "name": "data-state",
+            "on": ".pr-open-term",
+            "value": "open",
+            "means": "Open, for someone who only reads: a dashed line."
+          },
+          {
+            "name": "data-state",
+            "on": ".pr-open-term",
+            "value": "agreed",
+            "means": "Both sides agree: a solid line."
+          }
+        ],
+        "angular": [
+          "primal-open-term"
+        ],
+        "services": [
+          {
+            "call": "[term], what accept and suggest are handed, and what they resolve with",
+            "options": [
+              "PrimalTerm"
+            ]
+          },
+          {
+            "call": "agreed",
+            "options": [
+              "PrimalAgreed"
+            ]
+          }
+        ],
+        "notes": [
+          "[check] is a function from what was typed to { value: '60 days' }, the exact words, or { problem: 'Write a number of days, from 1 to 120.' }, what is wrong.",
+          "A [check] for a price: (typed) => { const n = Number(typed.replace(/[$,\\s]/g, '')); return n > 0 ? { value: '$' + n.toLocaleString('en-US') } : { problem: 'Write a price, such as $4,800.' }; }",
+          "A date is typed as words. Read it in [check] and hand back one way of writing it, such as \"March 1, 2027\"."
+        ],
+        "reference": [
+          {
+            "of": "primal-open-term",
+            "members": [
+              {
+                "name": "term",
+                "kind": "input",
+                "type": "PrimalTerm",
+                "required": true,
+                "about": "The term as your app has it. Keep it current: the other side answers while the page is open."
+              },
+              {
+                "name": "termChange",
+                "kind": "output",
+                "type": "PrimalTerm",
+                "about": "A newer version that came back from an answer given here, for [(term)]."
+              },
+              {
+                "name": "side",
+                "kind": "input",
+                "type": "string | null",
+                "required": true,
+                "about": "The side this person answers for, as in the term's `side`. Null for someone who only looks on."
+              },
+              {
+                "name": "other",
+                "kind": "input",
+                "type": "string",
+                "required": true,
+                "about": "The other side's name, for \"Waiting for an answer from Dana\"."
+              },
+              {
+                "name": "accept",
+                "kind": "input",
+                "type": "(seen: PrimalTerm) => Promise<PrimalTerm>",
+                "required": true,
+                "about": "Accepts the term exactly as handed over, and hands back the term as your server has it now: the same version when it refuses, and the part says that the answer wasn't taken. Reject only when you can't tell."
+              },
+              {
+                "name": "suggest",
+                "kind": "input",
+                "type": "(value: string, seen: PrimalTerm) => Promise<PrimalTerm>",
+                "required": true,
+                "about": "Suggests these exact words in place of the term handed over, and hands back the term as your server has it now."
+              },
+              {
+                "name": "check",
+                "kind": "input",
+                "type": "(typed: string) => PrimalTermCheck",
+                "about": "Turns what someone typed into the exact words to suggest, or says what is wrong: \"60\" becomes \"60 days\". The button shows those words before they are sent. Without it, the words stand as typed. It helps the person; your server checks the value too."
+              },
+              {
+                "name": "hint",
+                "kind": "input",
+                "type": "string",
+                "about": "What to write, under the question, before anyone gets it wrong: \"A number of days, from 1 to 120.\""
+              },
+              {
+                "name": "inputMode",
+                "kind": "input",
+                "type": "'text' | 'numeric' | 'decimal'",
+                "default": "'text'",
+                "about": "Which keys a phone shows: \"numeric\" for days, \"decimal\" for a price."
+              }
+            ]
+          },
+          {
+            "of": "PrimalTerm",
+            "members": [
+              {
+                "name": "id",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "Its own id, never used for another term."
+              },
+              {
+                "name": "version",
+                "kind": "option",
+                "type": "number",
+                "required": true,
+                "about": "Goes up every time your server changes anything here, the sentence included. The highest one seen is what stands."
+              },
+              {
+                "name": "name",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "What is being settled: \"Payment time\"."
+              },
+              {
+                "name": "clause",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "The whole sentence, with … where the value goes: \"The client pays each invoice within … of receiving it.\""
+              },
+              {
+                "name": "value",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "The exact words suggested, or agreed: \"45 days\". Empty while nobody has suggested any."
+              },
+              {
+                "name": "was",
+                "kind": "option",
+                "type": "string | null",
+                "required": true,
+                "about": "The value this suggestion replaces: what stood just before it, whoever suggested that. Null when there was none. Keep it when the term is accepted."
+              },
+              {
+                "name": "side",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "Which side suggested it. The other side answers. Empty while the value is."
+              },
+              {
+                "name": "by",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "The person who suggested it, by name. Empty while the value is."
+              },
+              {
+                "name": "at",
+                "kind": "option",
+                "type": "Date | string | number",
+                "required": true,
+                "about": "When: a Date, or what your server sends for one (an ISO string, or milliseconds)."
+              },
+              {
+                "name": "agreed",
+                "kind": "option",
+                "type": "PrimalAgreed | null",
+                "required": true,
+                "about": "Who accepted it and when, or null while it is open."
+              }
+            ]
+          },
+          {
+            "of": "PrimalAgreed",
+            "members": [
+              {
+                "name": "by",
+                "kind": "option",
+                "type": "string",
+                "required": true,
+                "about": "The person who accepted it, by name."
+              },
+              {
+                "name": "at",
+                "kind": "option",
+                "type": "Date | string | number",
+                "required": true,
+                "about": "When: a Date, or what your server sends for one."
+              }
+            ]
+          }
+        ]
+      },
+      "usage": {
+        "import": "import { PRIMAL_CELLS, PrimalTerm } from '@myceliumllc/primal-angular';",
+        "markup": "<p>The client pays each invoice within\n  <primal-open-term [(term)]=\"payment\" side=\"studio\" other=\"Dana\" [check]=\"days\" inputMode=\"numeric\"\n    [accept]=\"accept\" [suggest]=\"suggest\" />\n  of receiving it.</p>",
+        "component": "// An agreement two sides settle on the page: each open value is answered in its own sentence, and it\n// can be signed once nothing is open. One agreement at its own address, for both sides:\n//   { path: 'agreements/:id', component: AgreementPage },   // provideRouter(routes, withComponentInputBinding())\n// And your own data: { provide: Agreements, useClass: YourAgreements }\nimport { Component, Signal, computed, inject, input, signal } from '@angular/core';\nimport { PRIMAL_ACTIONS, PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FEEDBACK, PrimalTerm, PrimalTermCheck } from '@myceliumllc/primal-angular';\n\nexport interface Agreement {\n  readonly id: string;\n  readonly title: string;\n  /** The side this person answers for, or null when they may only read it. */\n  readonly side: string | null;\n  /** The other side, by name. */\n  readonly other: string;\n  readonly paragraphs: readonly Paragraph[];\n}\nexport interface Paragraph {\n  readonly id: string;\n  /** A paragraph with nothing to settle. */\n  readonly text?: string;\n  /** One with an open or agreed term. The sentence is the term's own clause, so what people read is what they settle. */\n  readonly term?: PrimalTerm;\n  /** What kind of value it is, for the check below. */\n  readonly kind?: 'days' | 'words';\n}\n\n/**\n * What the page needs from your app. On your server, for accept and for suggest alike:\n * - Take the side from who is signed in, never from the page. Only the side that didn't suggest a value may accept it.\n * - When `seen.version` isn't the term's version now, change nothing and hand back the term as it stands. The page says that it changed.\n * - When it can't be done at all (signed, or a value you don't allow), hand back the term unchanged. The page says that it wasn't taken.\n * - Otherwise save it with a version one higher, and hand that back. Changing the sentence counts too, and opens an agreed term again.\n */\nexport abstract class Agreements {\n  /** Undefined until the first answer arrives, null when there is no such agreement. Keep it current: the other side answers while the page is open. */\n  abstract agreement(id: string): Signal<Agreement | null | undefined>;\n  /**\n   * Each resolves with the term as your server has it now, and rejects when you can't tell. Save it in the agreement before you hand it\n   * back, so the page counts it.\n   */\n  abstract accept(seen: PrimalTerm): Promise<PrimalTerm>;\n  abstract suggest(value: string, seen: PrimalTerm): Promise<PrimalTerm>;\n  /** Goes on to signing. Check on your server that every term is agreed. */\n  abstract sign(id: string): Promise<void>;\n}\n\n/** Turns \"60\" or \"60 days\" into exactly \"60 days\". */\nconst days = (typed: string): PrimalTermCheck => {\n  const n = Number(typed.match(/^(\\d+)( days?)?$/i)?.[1]);\n  return n >= 1 && n <= 120 ? { value: n === 1 ? '1 day' : `${n} days` } : { problem: 'Write a number of days, from 1 to 120.' };\n};\n\n@Component({\n  selector: 'app-agreement',\n  imports: [PRIMAL_ACTIONS, PRIMAL_CELLS, PRIMAL_CONTENT, PRIMAL_FEEDBACK],\n  template: `\n    @if (agreement(); as a) {\n      <h1>{{ a.title }}</h1>\n      <p role=\"status\">{{ status() }}</p>\n      @for (p of a.paragraphs; track p.id) {\n        @if (p.term; as term) {\n          @let sentence = term.clause.split('…');\n          <p>\n            {{ sentence[0] }}<primal-open-term [term]=\"term\" [side]=\"a.side\" [other]=\"a.other\" [check]=\"p.kind === 'days' ? days : undefined\"\n              [hint]=\"p.kind === 'days' ? 'A number of days, from 1 to 120.' : undefined\" [inputMode]=\"p.kind === 'days' ? 'numeric' : 'text'\" [accept]=\"accept\" [suggest]=\"suggest\" />{{ sentence[1] }}\n          </p>\n        } @else {\n          <p>{{ p.text }}</p>\n        }\n      }\n      @if (a.side !== null) {\n        @if (failed()) {\n          <primal-alert tone=\"danger\" title=\"Signing didn't open\" [live]=\"true\"><p>Nothing was signed. Try again in a moment.</p></primal-alert>\n        }\n        <button primalButton type=\"button\" emphasis=\"primary\" [unavailable]=\"open() ? 'Settle every open term first.' : null\" [run]=\"sign\" (failed)=\"failed.set(true)\">Go to Signing</button>\n      }\n    } @else if (agreement() === null) {\n      <primal-empty title=\"This agreement isn't here\" reason=\"It may have been deleted, or the link has a typo.\" />\n    } @else {\n      <div class=\"pr-stack\" role=\"group\" aria-busy=\"true\" aria-label=\"Loading the agreement\">\n        <primal-skeleton shape=\"text\" />\n        <primal-skeleton shape=\"text\" />\n        <primal-skeleton shape=\"text\" />\n      </div>\n    }\n  `,\n})\nexport class AgreementPage {\n  private readonly agreements = inject(Agreements);\n  readonly id = input.required<string>();\n  private readonly source = computed(() => this.agreements.agreement(this.id()));\n  protected readonly agreement = computed(() => this.source()());\n\n  private readonly terms = computed(() => this.agreement()?.paragraphs.flatMap((p) => p.term ?? []) ?? []);\n  protected readonly open = computed(() => this.terms().filter((term) => !term.agreed).length);\n  protected readonly status = computed(() => {\n    const { side, other } = this.agreement()!;\n    const open = this.open();\n    if (!open) return 'Everything is agreed.';\n    const said = open === 1 ? '1 term is open.' : `${open} terms are open.`;\n    if (side === null) return said;\n    const yours = this.terms().filter((term) => !term.agreed && (term.side !== side || !term.value)).length;\n    return `${said} ${yours ? `${yours} ${yours === 1 ? 'waits' : 'wait'} for you.` : `Waiting for ${other}.`}`;\n  });\n\n  protected readonly days = days;\n  protected readonly accept = (seen: PrimalTerm) => this.agreements.accept(seen);\n  protected readonly suggest = (value: string, seen: PrimalTerm) => this.agreements.suggest(value, seen);\n  protected readonly failed = signal(false);\n  protected readonly sign = () => {\n    this.failed.set(false);\n    return this.agreements.sign(this.id());\n  };\n}\n"
+      },
+      "example": "/content/open-terms"
     },
     {
       "id": "search",

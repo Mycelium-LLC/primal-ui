@@ -2276,7 +2276,7 @@
       "version": "1.6.1",
       "name": "The check commands name their package",
       "track": "Distribution",
-      "status": "In QA 2026-12-28.",
+      "status": "Shipped 2026-12-28. QA passed it (A).",
       "dependsOn": [
         "1.6.0"
       ],
@@ -2291,6 +2291,42 @@
       ],
       "rollout": "Merge, then tag 1.6.1. The tag publishes to npm and updates the site.",
       "doneWhen": "npm shows 1.6.1 for all four packages, and the contracts README there and the live Getting started page show the new commands.",
+      "mutations": []
+    },
+    {
+      "kind": "release",
+      "state": "approved",
+      "pending": null,
+      "plannedFor": null,
+      "makesTrue": [],
+      "globalOrIrreversible": false,
+      "businessMeasure": "Two people settle a price, a date or a number in the document itself, and nobody is held to words they didn't read.",
+      "version": "1.7.0",
+      "name": "The open term",
+      "track": "Distribution",
+      "status": "In QA 2026-12-28.",
+      "dependsOn": [
+        "1.6.1"
+      ],
+      "goal": "A value two sides settle inside its own sentence.",
+      "usersSee": "A sentence with 30 days struck through, 45 days beside it on a dashed line, and Your turn. Accept it, and the line turns solid for both.",
+      "size": "M",
+      "items": [
+        {
+          "text": "*Done 2026-12-28:* primal-open-term, its contract, its page and a whole page to copy.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-28:* QA's notes on 1.4.0: a decision that disappears from the data, a lost answer to an earlier question, a decision to another question, one with only part of what was asked, and another agent asking.",
+          "state": "done"
+        },
+        {
+          "text": "*Done 2026-12-28:* QA's note on 1.6.0: primal-ux-check stops on an aria-disabled beside [unavailable].",
+          "state": "done"
+        }
+      ],
+      "rollout": "Merge, then tag 1.7.0. The tag publishes to npm and updates the site.",
+      "doneWhen": "npm shows 1.7.0 for all four packages, and both sides can settle the term on the live Open terms page.",
       "mutations": []
     }
   ],

@@ -3401,6 +3401,167 @@ summary {
 }
 
 /*
+ * A value two sides settle, inside its sentence. Its line is dashed while it is open and solid once
+ * both agree. The one this person has to answer is highlighted, and the button beside it says so.
+ *
+ *   <span class="pr-open-term" data-state="yours">
+ *     <span class="pr-open-term-value"><del>30 days</del> 45 days</span>
+ *     <button type="button" class="pr-open-term-turn">Your turn</button>
+ *   </span>
+ */
+.pr-open-term-value {
+  padding-inline: 0.1em;
+  border-block-end: var(--pr-border-width-choice) dashed var(--pr-color-border-control);
+  font-weight: var(--pr-weight-strong);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.pr-open-term-value > del {
+  font-weight: var(--pr-weight-regular);
+}
+
+/* A number stays with its unit. What is longer wraps like the rest of the sentence. */
+.pr-open-term-short {
+  white-space: nowrap;
+}
+
+.pr-open-term[data-state='yours'] > .pr-open-term-value {
+  border-block-end-color: var(--pr-color-primary-text);
+  background-color: var(--pr-color-primary-surface);
+}
+
+.pr-open-term[data-state='agreed'] > .pr-open-term-value {
+  border-block-end: var(--pr-border-width-choice) solid var(--pr-color-success);
+}
+
+/* Small enough to stand in a line of text, and still big enough to press. */
+.pr-open-term-turn {
+  gap: 0.35em;
+  min-block-size: var(--pr-target-min);
+  padding-block: 0;
+  padding-inline: 0.55em;
+  border-radius: var(--pr-radius-round);
+  font-size: var(--pr-text-small);
+  line-height: var(--pr-leading-tight);
+  vertical-align: middle;
+}
+
+/* The mark: a full dot asks for you, a ring waits for someone else, a check is settled. */
+.pr-open-term-turn:not([aria-busy='true'])::before {
+  content: '';
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 0.6em;
+  block-size: 0.6em;
+  border: 0.12em solid currentcolor;
+  border-radius: var(--pr-radius-round);
+}
+
+.pr-open-term[data-state='yours'] > .pr-open-term-turn {
+  background-color: var(--pr-color-primary);
+  color: var(--pr-color-on-primary);
+}
+
+.pr-open-term[data-state='yours'] > .pr-open-term-turn:hover {
+  background-color: var(--pr-color-primary-hover);
+}
+
+.pr-open-term[data-state='yours'] > .pr-open-term-turn::before {
+  background-color: currentcolor;
+}
+
+.pr-open-term:is([data-state='waiting'], [data-state='open']) > .pr-open-term-turn {
+  color: var(--pr-color-text-muted);
+}
+
+/* Settled, it reads as part of the sentence again. The mark still opens who and when. */
+.pr-open-term[data-state='agreed'] > .pr-open-term-turn {
+  min-inline-size: var(--pr-target-min);
+  padding-inline: 0;
+  margin-inline: -0.35em;
+  background-color: transparent;
+  color: var(--pr-color-success);
+}
+
+.pr-open-term[data-state='agreed'] > .pr-open-term-turn::before {
+  inline-size: 0.45em;
+  block-size: 0.8em;
+  border-width: 0 0.15em 0.15em 0;
+  border-radius: 0;
+  rotate: 45deg;
+  translate: 0 -0.1em;
+}
+
+/* What opens beside it speaks in its own voice, whatever the sentence around it looks like. */
+.pr-open-term-layer {
+  inline-size: min(var(--pr-field-width), 100vw - 2 * var(--pr-gutter));
+  font-size: var(--pr-text-body);
+  font-style: normal;
+  font-weight: var(--pr-weight-regular);
+  line-height: var(--pr-leading-body);
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: auto;
+}
+
+.pr-open-term-layer:popover-open,
+.pr-open-term-stand {
+  display: grid;
+  gap: var(--pr-gap-component);
+}
+
+.pr-open-term-layer :is(p, dl, .pr-field, .pr-alert) {
+  margin: 0;
+}
+
+/* Two short words and their values: side by side on a phone too. */
+.pr-open-term-layer .pr-details {
+  grid-template-columns: minmax(min-content, max-content) 1fr;
+  row-gap: calc(var(--pr-gap-component) / 2);
+}
+
+.pr-open-term-layer .pr-details > dd {
+  margin: 0;
+}
+
+.pr-open-term-name {
+  font-size: var(--pr-text-large);
+  font-weight: var(--pr-weight-strong);
+  line-height: var(--pr-leading-tight);
+}
+
+.pr-open-term-by {
+  color: var(--pr-color-text-muted);
+  font-size: var(--pr-text-small);
+}
+
+.pr-open-term-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pr-gap-component);
+  margin-block-start: var(--pr-gap-component);
+}
+
+/* High contrast takes the fill away, so the full dot keeps its own. */
+@media (forced-colors: active) {
+  .pr-open-term[data-state='yours'] > .pr-open-term-turn:not([aria-busy='true'])::before {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background-color: ButtonText;
+  }
+}
+
+@media print {
+  .pr-open-term-turn {
+    display: none;
+  }
+}
+
+/*
  * Work, step by step: what was done, what happens now, what waits for a person, what comes next.
  * The line is solid as far as the work has come and dashed from there.
  *
