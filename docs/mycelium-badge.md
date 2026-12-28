@@ -31,4 +31,6 @@ Use these words as they are, with no full stop. They live in your page, so a cha
 - **The mark is Mycelium's red**, on light and on dark. On a coloured footer, add `data-mark="text"` and the mark takes the colour of the words.
 - It is 44 pixels high, so a finger can press it. It opens in the same tab.
 
+Your site's own link styles stay out of it, unless they are more specific than the badge's, as an Angular component's own styles can be. Then your link colour, weight or padding shows on it, and padding makes it taller. If that isn't what you want, leave `.mycelium-badge` out of that rule.
+
 If your site sends a Content-Security-Policy, `img-src` has to allow `data:`. Without it the words show and the mark doesn't.

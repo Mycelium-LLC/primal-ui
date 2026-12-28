@@ -16,6 +16,7 @@ a.mycelium-badge:any-link {
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
+  inline-size: fit-content; /* In a footer that stacks its items, only the badge is the link, not its whole row. */
   min-block-size: 44px; /* allow-literal: a finger's size, whatever the size of the words */
   color: inherit;
   font-weight: 500;
