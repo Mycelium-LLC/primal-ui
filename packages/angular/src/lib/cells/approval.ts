@@ -7,6 +7,7 @@ import { PrimalControl } from '../forms/control';
 import { PrimalField } from '../forms/field';
 import { PrimalPreferences } from '../preferences';
 import { primalEnglish } from '../words';
+import { primalWhen } from './when';
 
 /** One thing the person needs to judge the step: "To", "14 customers". */
 export interface PrimalFact {
@@ -40,7 +41,7 @@ export interface PrimalDecision {
   readonly at: Date | string | number;
   /** What the person wrote when they declined. */
   readonly reason?: string;
-  /** The question it answers, as your server kept it. The record shows these words, whatever the step says by now. */
+  /** The question it answers, as your server kept it: all of it. The record shows these words, whatever the step says by now. */
   readonly asked: PrimalAsked;
 }
 
@@ -50,7 +51,7 @@ const HOLD = 1000;
 /** A label by its letters and digits alone, so "Decline  step!" is still "Decline Step". */
 const plain = (label: string) => label.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 /** What is being decided, without who asks and how long it can be undone. */
-const matter = (asked: PrimalAsked) => JSON.stringify([asked.request, asked.action, (asked.facts ?? []).map((f) => [f.name, f.value])]);
+const matter = (asked: Partial<PrimalAsked>) => JSON.stringify([asked.request, asked.action, (asked.facts ?? []).map((f) => [f.name, f.value])]);
 
 /**
  * A cell: an agent stops before a step and asks a person. It says what will happen, whether it can
@@ -66,7 +67,8 @@ const matter = (asked: PrimalAsked) => JSON.stringify([asked.request, asked.acti
  *   open      The words are the inputs'. When they change, it says so, and the buttons wait a second.
  *   sending   The words stay as they were pressed.
  *   settled   The words are the decision's own. Nothing opens it again: not a new undo time, not new
- *             facts, not data that is behind. The app's decision goes before the one given here.
+ *             facts, not data that is behind, and not data that loses the decision, whoever gave it.
+ *             The app's decision goes before the one given here.
  *
  * Only another request is another question. An answer to the last one stays with the last one.
  */
@@ -92,6 +94,9 @@ const matter = (asked: PrimalAsked) => JSON.stringify([asked.request, asked.acti
     }
     <div class="pr-approval-details"><ng-content /></div>
 
+    @if (lost(); as earlier) {
+      <primal-alert tone="danger" [title]="words().earlierAnswerFailed" [live]="true"><p>{{ words().earlierAnswerLost(earlier.action) }}</p></primal-alert>
+    }
     @if (settled(); as made) {
       <div class="pr-approval-record" tabindex="-1">
         <p class="pr-status" [attr.data-state]="mark()"><span>{{ record() }}</span></p>
@@ -160,7 +165,7 @@ export class PrimalApproval {
   readonly approve = input.required<(asked: PrimalAsked) => Promise<PrimalDecision>>();
   /** Stops the step, with what the person wrote (empty when they wrote nothing), and hands back the decision. */
   readonly decline = input.required<(reason: string, asked: PrimalAsked) => Promise<PrimalDecision>>();
-  /** The decision your app has: from here, from someone else, or from an earlier visit. It always stands. */
+  /** The decision your server recorded: from here, from someone else, or from an earlier visit. It always stands, so never hand over one that isn't recorded yet. */
   readonly decision = input<PrimalDecision | null>(null);
   /** A decision given here, for [(decision)]. */
   readonly decisionChange = output<PrimalDecision>();
@@ -178,18 +183,32 @@ export class PrimalApproval {
   /** Decisions given here, and answers on their way, each kept under the question it belongs to. */
   private readonly given = signal<Readonly<Record<string, PrimalDecision>>>({});
   private readonly flights = signal<Readonly<Record<string, PrimalAsked | undefined>>>({});
+  /** Decisions the app has shown here, each under its question, so data that loses one doesn't open it again. */
+  private readonly seen = signal<Readonly<Record<string, PrimalDecision>>>({});
+  /** An answer to an earlier question that never was confirmed. It is said until yet another question comes, or until that answer turns up. */
+  private readonly unconfirmed = signal<PrimalAsked | null>(null);
+  protected readonly lost = computed(() => {
+    const lost = this.unconfirmed();
+    if (!lost || lost.request === this.request() || this.given()[lost.request] || this.seen()[lost.request] || this.decision()?.asked?.request === lost.request) return null;
+    return lost;
+  });
   protected readonly sending = computed(() => !!this.flights()[this.request()]);
 
   protected readonly settled = computed<PrimalDecision | null>(() => {
     const app = this.decision();
     // A decision to another question isn't one to this. The app may be a step behind.
     if (app && (!app.asked || app.asked.request === this.request())) return app;
-    return this.given()[this.request()] ?? null;
+    return this.seen()[this.request()] ?? this.given()[this.request()] ?? null;
   });
   /** The words on screen: the decision's own, else those just pressed, else the inputs'. */
   protected readonly shown = computed<PrimalAsked>(() => {
+    const asks = this.asks();
     const settled = this.settled();
-    return settled ? (settled.asked ?? this.asks()) : (this.flights()[this.request()] ?? this.asks());
+    if (!settled) return this.flights()[this.request()] ?? asks;
+    const asked: Partial<PrimalAsked> | undefined = settled.asked;
+    if (!asked) return asks;
+    // A server may keep only part of it. The agent and the step still have a name here; facts nobody kept are left out, not made up.
+    return { request: asks.request, agent: asked.agent || asks.agent, action: asked.action || asks.action, facts: asked.facts ?? [], undo: asked.undo ?? null };
   });
 
   // What the person has begun belongs to the question, and stays behind with it.
@@ -228,15 +247,22 @@ export class PrimalApproval {
       this.gone = true;
       clearTimeout(this.holding);
     });
+    effect(() => {
+      const app = this.decision();
+      const request = this.request();
+      if (app && (!app.asked || app.asked.request === request)) untracked(() => this.seen.update((all) => (all[request] === app ? all : { ...all, [request]: app })));
+    });
     let last: { asked: PrimalAsked; words: string; settled: boolean } | undefined;
     effect(() => {
       const asked = this.shown();
-      const now = { asked, words: matter(asked) + asked.undo, settled: !!this.settled() };
+      const now = { asked, words: JSON.stringify([matter(asked), asked.agent, asked.undo]), settled: !!this.settled() };
       const before = last;
       last = now;
       if (!before) return;
       untracked(() => {
         const another = before.asked.request !== now.asked.request;
+        // Said while one new question was here. By the next, it is no longer news.
+        if (another && this.unconfirmed()?.request !== before.asked.request) this.unconfirmed.set(null);
         if (now.settled) {
           this.change.set(null);
           if (!before.settled && !another) this.arrived();
@@ -252,20 +278,28 @@ export class PrimalApproval {
         here.set(this, [request, words]);
         onCleanup(() => here.delete(this));
       });
+      const requests = new Set<string>();
+      effect(() => {
+        const request = this.request();
+        const app = this.decision();
+        requests.add(request);
+        // A decision to the question before this one is only data that is a step behind.
+        if (app?.asked && !requests.has(app.asked.request)) console.warn(`primal-approval "${request}": [decision] answers "${app.asked.request}", a question that was never here, so this one stays open. If they are the same question, give both the same request.`);
+        else if (!app && this.seen()[request]) console.warn(`primal-approval "${request}": its decision is gone from [decision]. The question stays decided. Keep the decision in your data, and hand over only what your server recorded.`);
+      });
       effect(() => {
         const settled = this.settled();
-        if (settled && !settled.asked) console.warn(`primal-approval "${this.request()}": its decision has no \`asked\`, so the record can't show what was decided. Keep \`asked\` with each answer.`);
+        const asked: Partial<PrimalAsked> | undefined = settled?.asked;
+        const missing = (['agent', 'action', 'facts', 'undo'] as const).filter((part) => (part === 'undo' ? asked?.undo === undefined : asked?.[part] == null));
+        if (settled && !asked) console.warn(`primal-approval "${this.request()}": its decision has no \`asked\`, so the record can't show what was decided. Keep \`asked\` with each answer.`);
+        else if (settled && missing.length) console.warn(`primal-approval "${this.request()}": its decision's \`asked\` has no ${missing.join(', ')}, so the record can't show all of what was decided. Keep the whole \`asked\` with each answer.`);
         else if (settled && !this.decision() && matter(settled.asked) !== matter(this.asks())) console.warn(`primal-approval "${this.request()}": the step asks for something else since it was decided. Give the new question a new request.`);
       });
     }
   }
 
   private recordOf(d: PrimalDecision): string {
-    const at = new Date(d.at ?? NaN);
-    const today = at.toDateString() === new Date().toDateString();
-    const when = Number.isNaN(at.getTime())
-      ? this.words().timeUnknown
-      : new Intl.DateTimeFormat(this.preferences.language().code, today ? { timeStyle: 'short' } : { dateStyle: 'medium', timeStyle: 'short' }).format(at);
+    const when = primalWhen(d.at, this.preferences);
     if (d.outcome === 'withdrawn') return this.words().withdrawn(d.by, when);
     return d.outcome === 'approved' ? this.words().approvedBy(d.by, when) : this.words().declinedBy(d.by, when);
   }
@@ -310,6 +344,8 @@ export class PrimalApproval {
     const open = this.request() === request && !this.settled();
     if (counts) this.given.update((all) => ({ ...all, [request]: made! }));
     this.flights.update((all) => ({ ...all, [request]: undefined }));
+    // Another question took its place on the way, so the news has to be told there.
+    if (!counts && this.request() !== request) this.unconfirmed.set(asked);
     if (!open) return;
     if (counts) this.decisionChange.emit(made!);
     else this.problem.set(true);

@@ -1,6 +1,6 @@
 {
   "name": "@myceliumllc/primal-angular",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "Mycelium Primal for Angular 22+: fields, actions, feedback, navigation, dialogs, tables and cells as standalone, signal-based components and directives. Needs @myceliumllc/primal-tokens and @myceliumllc/primal-css.",
   "keywords": [
     "angular",
@@ -32,7 +32,7 @@
     "@angular/core": "^22.2.0",
     "@angular/router": "^22.2.0",
     "rxjs": "^7.8.0",
-    "@myceliumllc/primal-css": "^1.5.0",
+    "@myceliumllc/primal-css": "^1.7.0",
     "@myceliumllc/primal-tokens": "^1.0.0"
   },
   "dependencies": {

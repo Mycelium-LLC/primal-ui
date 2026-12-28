@@ -11,7 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { PrimalSide, primalFocusables, primalLayerId, primalPlace } from './place';
+import { PrimalSide, primalFocusables, primalLayerId, primalPlace, primalSettle } from './place';
 
 /** The button that opens a popover. */
 @Directive({ selector: '[primalPopoverTrigger]' })
@@ -66,11 +66,11 @@ export class PrimalPopover {
       button.setAttribute('aria-haspopup', 'dialog');
       button.setAttribute('aria-controls', this.id);
       button.setAttribute('aria-expanded', 'false');
-      const click = () => {
+      const click = (e: MouseEvent) => {
         // A press on the button while open closes it first (light dismiss); it must not reopen it.
         if (Date.now() - this.closedAt < 300) return;
         if (this.open()) this.hide();
-        else this.show();
+        else this.show(e.detail > 0);
       };
       const place = () => this.open() && primalPlace(button, this.layer().nativeElement, this.side());
       button.addEventListener('click', click);
@@ -84,10 +84,12 @@ export class PrimalPopover {
     });
   }
 
-  show(): void {
+  /** Opens it. `pointed` false says that no pointer did, so nothing in it has to wait for a second press. */
+  show(pointed = true): void {
     const layer = this.layer().nativeElement;
     if (!layer.matches(':popover-open')) layer.showPopover();
     primalPlace(this.trigger().element, layer, this.side());
+    primalSettle(layer, pointed ? this.trigger().element : null);
     primalFocusables(layer)[0]?.focus();
   }
 

@@ -1,0 +1,143 @@
+{
+  "$schema": "../schema.json",
+  "id": "open-term",
+  "name": "Open term",
+  "layer": "cell",
+  "layerWhy": "It does one whole job, letting two sides settle one value in a sentence, from the first suggestion to the record of who accepted it.",
+  "promise": "You can answer the one thing that is still open right where it stands, and you agree only to the words you read.",
+  "expectation": "This value isn't final yet, and the button beside it says who has to answer.",
+  "evidence": "The line under it is dashed while it is open and solid once both agree. The button says \"Your turn\", \"Waiting\" or shows a check, and opens who suggested what and who accepted it. When nothing comes back after an answer, it says that it couldn't confirm it.",
+  "behaviour": [
+    "The value stands in the sentence, with what it was before struck through beside it while it is open. Pressing the value or its button opens the answers beside it.",
+    "On this side's turn: accept the exact words, which the button says, or suggest others. While waiting, this side can still change its own suggestion.",
+    "A term only moves forward: the highest version seen is what stands. Data that is behind, or an old reply that comes late, changes nothing.",
+    "An answer is handed over with the term exactly as it was on screen. While it is on its way the words stay as they were pressed.",
+    "When the other side was first, it shows where the term stands now, says that it changed, and its buttons wait a second, so a press already on its way doesn't answer what nobody has read.",
+    "When no reply comes, or one without this term's id, version and value, the answer is unknown and said to be. It can be sent again.",
+    "A reply with the same version means that your server heard the answer and changed nothing, and it says that the answer wasn't taken.",
+    "Suggesting what is suggested already isn't sent: it asks for something else.",
+    "What someone types belongs to their side. When [side] changes, the other side starts without it.",
+    "[check] turns what was typed into the exact words, and the button shows them before they are sent. New lines and double spaces become one space.",
+    "What someone has typed stays when they close it, and goes once their suggestion is in.",
+    "It opens in the room above or below its button, and scrolls when that is short. Where it has to lie over what was pressed, presses in it wait a second, so a double click never answers.",
+    "What someone typed and kept is never sent by the press that brings it back: a second press in the same place waits a second, and so does a second Enter, until they type.",
+    "With [side] null it can be read by anyone and answered by nobody.",
+    "With an empty value nobody has suggested anything yet, and either side may."
+  ],
+  "context": "The few values two sides haven't settled in something they otherwise agree on: a price, a date, a number of days, what is included. In a contract, a quote, an order or a brief.",
+  "relationships": [
+    "Stands inside a paragraph, a list item or a table cell, on a page made on the server too.",
+    "For one person's yes or no to a step, with nothing to negotiate, use an approval.",
+    "Hold back what needs every term settled with [unavailable] and its reason: \"Settle every open term first.\""
+  ],
+  "states": [
+    "Your turn",
+    "Waiting",
+    "Nothing suggested yet",
+    "Writing a suggestion",
+    "Sending",
+    "Not confirmed",
+    "Not taken",
+    "Changed",
+    "Agreed",
+    "Only reading"
+  ],
+  "accessibility": [
+    "In the sentence, \"Before\" and \"Suggested\" are read ahead of the two values, so they don't sound like one.",
+    "The button is named by its state and the term: \"Your turn: Payment time\". It opens a dialog named by the term.",
+    "Focus never lands on an answer by itself. It goes to what is suggested, and back to the button on closing.",
+    "Enter sends what is written. Escape goes back to the answers first, then closes.",
+    "A change that comes while someone is elsewhere on the page is announced.",
+    "Whose turn it is, is said in words and by the mark's shape, never by colour alone."
+  ],
+  "failures": [
+    "Never agrees to words that weren't on the screen.",
+    "Never shows a value as agreed when only one side has said so.",
+    "Never goes back to an older suggestion.",
+    "Never says an answer wasn't sent when nobody knows.",
+    "Never loses what someone typed when sending fails."
+  ],
+  "do": [
+    "Settle the exact words, with the unit in them: \"45 days\", \"$4,800\", \"March 1, 2027\". Not a bare 45.",
+    "Draw the sentence from the term's own clause, split at the …, as the page to copy does. Then what people read is what they settle.",
+    "On your server: count version up by one with every change to the term, its sentence included. Changing the sentence of an agreed term opens it again.",
+    "On your server: when the version handed over isn't the version now, change nothing and hand back the term as it stands. Take the side from who is signed in, and refuse to let a side accept its own suggestion.",
+    "To refuse for good, because the document is signed or the value isn't allowed, hand back the term unchanged, with the same version. Reject only when you can't tell what happened. Check the value on your server as [check] does on the page.",
+    "An agreed term has no answers. To let people open one again, offer that in your app, and send the term with a higher version and agreed null.",
+    "Use [(term)] when a signal of your own holds the term, and [term] when your data brings the new version by itself.",
+    "Save the answer in your app's data before accept or suggest hands it back, so the rest of the page counts it.",
+    "Give the value's format in [check]: \"60\" becomes \"60 days\", and \"soon\" gets the words for what is wrong.",
+    "Keep each term in a part of its own: track the list by the term's id."
+  ],
+  "dont": [
+    "A term for every value: when everything is open, the document isn't ready to send.",
+    "A placeholder such as \"TBD\" as the value. Leave the value empty, and it says that nobody has suggested one.",
+    "Treating agreed as signed. A newer version can open a term again, so stop taking suggestions on your server once the document is signed."
+  ],
+  "api": {
+    "css": [
+      ".pr-open-term",
+      ".pr-open-term-value",
+      ".pr-open-term-short",
+      ".pr-open-term-turn",
+      ".pr-open-term-layer",
+      ".pr-open-term-name",
+      ".pr-open-term-stand",
+      ".pr-open-term-by",
+      ".pr-open-term-actions"
+    ],
+    "attributes": [
+      {
+        "name": "data-state",
+        "on": ".pr-open-term",
+        "value": "yours",
+        "means": "Open, and this side has to answer: a dashed line, highlighted."
+      },
+      {
+        "name": "data-state",
+        "on": ".pr-open-term",
+        "value": "waiting",
+        "means": "Open, and the other side has to answer: a dashed line."
+      },
+      {
+        "name": "data-state",
+        "on": ".pr-open-term",
+        "value": "open",
+        "means": "Open, for someone who only reads: a dashed line."
+      },
+      {
+        "name": "data-state",
+        "on": ".pr-open-term",
+        "value": "agreed",
+        "means": "Both sides agree: a solid line."
+      }
+    ],
+    "angular": [
+      "primal-open-term"
+    ],
+    "services": [
+      {
+        "call": "[term], what accept and suggest are handed, and what they resolve with",
+        "options": [
+          "PrimalTerm"
+        ]
+      },
+      {
+        "call": "agreed",
+        "options": [
+          "PrimalAgreed"
+        ]
+      }
+    ],
+    "notes": [
+      "[check] is a function from what was typed to { value: '60 days' }, the exact words, or { problem: 'Write a number of days, from 1 to 120.' }, what is wrong.",
+      "A [check] for a price: (typed) => { const n = Number(typed.replace(/[$,\\s]/g, '')); return n > 0 ? { value: '$' + n.toLocaleString('en-US') } : { problem: 'Write a price, such as $4,800.' }; }",
+      "A date is typed as words. Read it in [check] and hand back one way of writing it, such as \"March 1, 2027\"."
+    ]
+  },
+  "usage": {
+    "import": "import { PRIMAL_CELLS, PrimalTerm } from '@myceliumllc/primal-angular';",
+    "markup": "<p>The client pays each invoice within\n  <primal-open-term [(term)]=\"payment\" side=\"studio\" other=\"Dana\" [check]=\"days\" inputMode=\"numeric\"\n    [accept]=\"accept\" [suggest]=\"suggest\" />\n  of receiving it.</p>"
+  },
+  "example": "/content/open-terms"
+}

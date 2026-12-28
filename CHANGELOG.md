@@ -2,6 +2,17 @@
 
 Every release of Mycelium Primal, newest first. Each one's full plan is in [`.folio/`](.folio/README.md), and its QA record in [`docs/qa/`](docs/qa/).
 
+## 1.7.0 — The open term (2026-12-28)
+
+- **Open term** (`primal-open-term`): a value two sides settle where it stands, inside its sentence. A price, a date, a number of days, what is included. The line under it is dashed while it is open and solid once both agree. A small button beside it says whose turn it is, and opens who suggested what, what it was before, and the answers: accept these exact words, or suggest others.
+- **You agree only to the words you read.** Every answer carries the term as it was on screen, with its sentence and its version. When the other side was first, the part shows where the term stands now and says that it changed. An old reply or data that is behind never takes it back. An answer nobody confirmed is said to be unconfirmed.
+- `[check]` turns what someone types into the exact words, so "60" is sent as "60 days", and the button shows them first. It works from the keyboard, on a phone, in Hebrew, and in a paragraph on a page made on the server.
+- **Menus and popovers fit a short window.** They scroll in the room above or below their button. With hardly any room they lie over it, and presses in them wait a second, so a double click never runs what opened under the pointer. A tooltip stays inside the window too.
+- The Open term contract carries a whole page to copy: an agreement that can be signed once nothing is open, and what your server has to check.
+- **Approval** closes five gaps. A decision stays when your data loses it, whoever gave it, so hand over in `[decision]` only what your server recorded. A new question says when the answer to the one before never was confirmed. Another agent asking counts as a change. A decision with only part of `asked` no longer shows "undefined". While you develop, the console names a decision whose `request` was never on the page.
+- **`primal-ux-check` stops on an `aria-disabled` of your own beside `[unavailable]`.** The two together can make a held button look ready. Take yours off: `[unavailable]` writes it.
+- `@myceliumllc/primal-angular` asks for `@myceliumllc/primal-css` 1.7.0 or later. Update both. A language of your own needs the new words in `PrimalWords`: the compiler names them.
+
 ## 1.6.1 — The check commands name their package (2026-12-28)
 
 - **The `npx` commands now name the package they come from**: `npx -p @myceliumllc/primal-contracts primal-ux-check src`, and the same for `primal-contracts-check`. Use these instead of the shorter ones in earlier versions' docs. A `prebuild` script stays as it is, with the package installed.

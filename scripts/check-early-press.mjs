@@ -16,6 +16,12 @@
  * The page `extras` holds what else [unavailable] does: tabs, a tooltip, a middle click, and the
  * app's own aria-disabled beside it.
  *
+ * The page `term` holds an open term in a paragraph the server wrote: pressed before the scripts are
+ * ready, then settled from both sides, by keyboard and by pointer, at phone width and in Hebrew.
+ *
+ * The page `second` holds what opens a layer: a term, a menu and a popover. Each is pressed twice in the
+ * same place, at every height of phones and short windows, and the second press must run nothing.
+ *
  *   node apps/early-press/cells.mjs && npx ng build early-press && node scripts/check-early-press.mjs [chromium|firefox|webkit …]
  *
  * Chromium is the Chrome on this machine, or CHROMIUM_PATH; the others are Playwright's own.
@@ -308,6 +314,307 @@ async function extras(engine, browser) {
   console.log(`${engine}: the extras are pressed too`);
 }
 
+/** The page `term`. */
+async function term(engine, browser) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  const must = (what, is) => is || problems.push(`${engine}, term: ${what}`);
+  page.on('pageerror', (e) => must(e.message.split('\n')[0], false));
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && must(m.text().split('\n')[0], false));
+  let release;
+  const waiting = new Promise((r) => (release = r));
+  await page.route('**/*.js', async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  await page.goto(`${address}term`, { waitUntil: 'commit' });
+  const side = (name) => {
+    const at = page.locator(`#${name} primal-open-term`);
+    const turn = at.locator('.pr-open-term-turn');
+    return {
+      at,
+      turn,
+      state: (state) => page.locator(`#${name} primal-open-term[data-state="${state}"]`).waitFor().then(() => true, () => false),
+      open: (open) => page.locator(`#${name} .pr-open-term-turn[aria-expanded="${open}"]`).waitFor().then(() => true, () => false),
+      button: (label) => at.locator('.pr-open-term-actions button', { hasText: label }),
+      focused: (selector) => page.waitForFunction(([name, selector]) => document.activeElement?.matches(`#${name} ${selector}`), [name, selector]).then(() => true, () => false),
+    };
+  };
+  const ada = side('studio');
+  const dana = side('client');
+  await ada.turn.waitFor();
+  must('the server broke the sentence out of its paragraph', (await page.locator('#studio').innerText()).replace(/\s+/g, ' ').includes('of receiving it.'));
+  // Before the scripts are ready: kept, and answered once they are.
+  // Pressed by place: WebKit draws no frames while the scripts are held, and Playwright's own click waits for one.
+  const { x, y } = await find(ada.turn);
+  await page.mouse.click(x, y);
+  release();
+  must('a press before the scripts are ready is lost', await ada.open(true));
+  must('focus is not on what is suggested', await ada.focused('.pr-open-term-stand'));
+  await page.keyboard.press('Enter');
+  must('a second Enter answered', await ada.state('yours'));
+  await page.keyboard.press('Escape');
+  must('Escape does not close it, or loses the focus', (await ada.open(false)) && (await ada.focused('.pr-open-term-turn')));
+
+  // By keyboard: suggest, refused by the check, back, again, sent.
+  await page.keyboard.press('Enter');
+  must('Enter does not open it again at once', await ada.focused('.pr-open-term-stand'));
+  await ada.button('Suggest Something Else').focus();
+  await page.keyboard.press('Enter');
+  must('the field does not get the focus', await ada.focused('textarea'));
+  await page.keyboard.type('soon');
+  await page.keyboard.press('Enter');
+  must('what is wrong is not said', await ada.at.getByText('Write a number of days.').waitFor().then(() => true, () => false));
+  await page.keyboard.press('Escape');
+  must('Escape in the field closes everything', (await ada.focused('.pr-open-term-other')) && (await ada.turn.getAttribute('aria-expanded')) === 'true');
+  await page.keyboard.press('Enter');
+  await ada.focused('textarea');
+  must('what was typed is gone', (await ada.at.locator('textarea').inputValue()) === 'soon');
+  await ada.at.locator('textarea').fill('60');
+  await ada.button('Suggest “60 days”').waitFor().catch(() => must('the button does not say the exact words', false));
+  await page.keyboard.press('Enter');
+  must('the suggestion does not reach both sides', (await ada.state('waiting')) && (await dana.state('yours')));
+  must('focus is lost after sending', await ada.focused('.pr-open-term-stand'));
+
+  // By pointer: the words open it, its button closes it and opens it again, a press outside closes it.
+  await page.mouse.click(380, 800);
+  await ada.open(false);
+  await dana.at.locator('.pr-open-term-value > bdi').click();
+  must('a press on the words does not open it', await dana.open(true));
+  const box = await dana.at.locator('.pr-open-term-layer').boundingBox();
+  must('it runs off a phone', box.x >= 0 && box.x + box.width <= 390 && (await page.evaluate(() => document.documentElement.scrollWidth)) <= 390);
+  await dana.turn.click({ force: true });
+  must('its button does not close it', await dana.open(false));
+  await page.waitForTimeout(150);
+  must('its button closes it and opens it again', (await dana.turn.getAttribute('aria-expanded')) === 'false');
+  await dana.turn.click();
+  must('its button does not open it again', await dana.open(true));
+
+  // Opened by its words, it goes back to its button too.
+  await page.keyboard.press('Escape');
+  await dana.open(false);
+  await dana.at.locator('.pr-open-term-value > bdi').click();
+  await dana.open(true);
+  await dana.focused('.pr-open-term-stand');
+  await page.keyboard.press('Escape');
+  must('opened by its words, closing loses the focus', (await dana.open(false)) && (await dana.focused('.pr-open-term-turn')));
+  await dana.turn.click();
+  await dana.open(true);
+
+  // Lost, then sent again, in Hebrew.
+  await page.locator('#lose').evaluate((el) => el.click());
+  await page.locator('#hebrew').evaluate((el) => el.click());
+  await dana.button('הסכמה').click();
+  must('a lost answer is not said', await dana.at.locator('[role=alert]').waitFor().then(() => true, () => false));
+  must('a lost answer counts', await dana.state('yours'));
+  await page.locator('#lose').evaluate((el) => el.click());
+  // A button is busy for half a second at least, however fast the answer is.
+  await dana.at.locator('.pr-open-term-actions [aria-busy]').waitFor({ state: 'detached' });
+  await dana.button('הסכמה').click();
+  must('accepting does not settle it for both', (await dana.state('agreed')) && (await ada.state('agreed')));
+  must('the earlier value stays beside an agreed one', (await page.locator('del').count()) === 0);
+  await context.close();
+  console.log(`${engine}: a term is settled from both sides`);
+}
+
+/** The page `second`: [what is shown, what is pressed in it]. */
+const OPENERS = [
+  ['short', '.pr-open-term-turn'],
+  ['short', '.pr-open-term-value > bdi'],
+  ['hundred', '.pr-open-term-turn'],
+  ['hundred', '.pr-open-term-value > bdi'],
+  ['long', '.pr-open-term-turn'],
+  ['long', '.pr-open-term-value > bdi'],
+  ['menu', '[primalMenuTrigger]'],
+  ['popover', '[primalPopoverTrigger]'],
+];
+/** Phones upright and on their side, a laptop at 200%, and windows with hardly any height. */
+const WINDOWS = [[390, 664], [412, 780], [360, 640], [740, 340], [640, 360], [1000, 420], [1000, 320], [1000, 220], [600, 120]];
+
+async function second(engine, browser, [width, height]) {
+  const context = await browser.newContext({ viewport: { width, height } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  // Every kind of problem once, with how often.
+  const found = new Map();
+  const must = (what, is, where) => {
+    if (is) return;
+    const seen = found.get(what) ?? { where, times: 0 };
+    seen.times++;
+    found.set(what, seen);
+  };
+  page.on('pageerror', (e) => must(e.message.split('\n')[0], false, ''));
+  await page.goto(`${address}second`);
+  await page.waitForFunction(() => document.querySelector('#menu [aria-haspopup=menu]'));
+  let presses = 0;
+  for (const [shown, opener] of OPENERS) {
+    for (let step = 0; step <= 12; step++) {
+      // Where to press: the middle of the first and of the last line of what opens it.
+      const points = await page.evaluate(([shown, opener, step]) => {
+        globalThis.did.length = 0;
+        for (const el of document.querySelectorAll('section[id]')) el.hidden = el.id !== shown;
+        const section = document.getElementById(shown);
+        section.style.top = '0';
+        section.style.top = `${Math.max(0, ((innerHeight - section.offsetHeight) * step) / 12)}px`;
+        const lines = [...section.querySelector(opener).getClientRects()].filter((r) => r.width > 4);
+        return [lines[0], lines.at(-1)].slice(0, lines.length).map((r) => [r.x + r.width / 2, r.y + r.height / 2]).filter(([, y]) => y < innerHeight - 1);
+      }, [shown, opener, step]);
+      for (const [x, y] of points) {
+        const where = `${shown} ${opener}, pressed at ${Math.round(x)}, ${Math.round(y)}`;
+        // A double click, and now and then someone slower.
+        await page.mouse.click(x, y);
+        const layer = await page.evaluate(async ([shown, opener]) => {
+          const open = () => document.querySelector(`#${shown} :popover-open`);
+          for (const until = performance.now() + 500; !open() && performance.now() < until; ) await new Promise(requestAnimationFrame);
+          const layer = open();
+          if (!layer) return null;
+          const l = layer.getBoundingClientRect();
+          const t = document.querySelector(`#${shown} ${opener.includes('open-term') ? '.pr-open-term-turn' : opener}`).getBoundingClientRect();
+          const buttons = [...layer.querySelectorAll('button')].map((b) => b.getBoundingClientRect().height);
+          const accept = layer.querySelector('.pr-open-term-actions button')?.getBoundingClientRect();
+          return {
+            inside: l.top >= 0 && l.left >= 0 && l.bottom <= innerHeight + 0.5 && l.right <= innerWidth + 0.5,
+            covers: l.top < t.bottom && l.bottom > t.top && Math.max(t.top, innerHeight - t.bottom) >= 140,
+            button: Math.max(...buttons),
+            height: l.height,
+            // With room for the words above them, the answers are in sight without scrolling.
+            answers: innerHeight < 600 || !accept || (accept.top >= l.top && accept.bottom <= l.bottom),
+          };
+        }, [shown, opener]);
+        must('it does not open', layer, where);
+        if (layer) {
+          must('it leaves the window', layer.inside, where);
+          must('it covers its button, and there is room beside it', !layer.covers, where);
+          must(`a button in it is ${Math.round(layer.button)}px high`, layer.button <= 72, where);
+          must('its answers are out of sight', layer.answers, where);
+          if (shown === 'short') must(`it is ${Math.round(layer.height)}px high`, layer.height <= 300, where);
+        }
+        if (step % 6 === 3) await page.waitForTimeout(700);
+        await page.mouse.click(x, y);
+        presses++;
+        const did = await page.evaluate(() => new Promise((r) => setTimeout(() => r(globalThis.did.splice(0)), 20)));
+        must(`the second press did "${did[0]}"`, !did.length, where);
+        await page.keyboard.press('Escape');
+        // A menu's button waits this long after the menu closes.
+        await page.evaluate((shown) => new Promise((r) => {
+          const layer = document.querySelector(`#${shown} :popover-open`);
+          layer?.hidePopover();
+          setTimeout(r, shown === 'menu' || shown === 'popover' ? 400 : 30);
+        }), shown);
+      }
+    }
+  }
+  // Back from writing, "Accept" may stand where "Go Back" was.
+  for (let step = 0; step <= 12; step += 3) {
+    await page.evaluate((step) => {
+      for (const el of document.querySelectorAll('section[id]')) el.hidden = el.id !== 'short';
+      const section = document.getElementById('short');
+      section.style.top = `${((innerHeight - section.offsetHeight) * step) / 12}px`;
+    }, step);
+    await page.locator('#short .pr-open-term-turn').press('Enter');
+    await page.waitForFunction(() => document.activeElement?.matches('#short .pr-open-term-stand'));
+    await page.locator('#short .pr-open-term-other').press('Enter');
+    const back = page.locator('#short .pr-open-term-actions button').last();
+    await page.locator('#short textarea').waitFor();
+    await back.scrollIntoViewIfNeeded();
+    const box = await back.boundingBox();
+    await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
+    const did = await page.evaluate(() => new Promise((r) => setTimeout(() => r(globalThis.did.splice(0)), 20)));
+    must(`a double click on Go Back did "${did[0]}"`, !did.length, `step ${step}`);
+    await page.evaluate(() => document.querySelector('#short :popover-open')?.hidePopover());
+    await page.waitForTimeout(30);
+  }
+  // In to write again, with words kept from before: twice in the same place, or Enter twice, sends nothing.
+  const writing = () => page.waitForFunction(() => document.activeElement?.matches('textarea'));
+  const close = () => page.evaluate(() => new Promise((r) => (document.querySelector(':popover-open')?.hidePopover(), setTimeout(r, 30))));
+  const sent = async (what, where) => {
+    const did = await page.evaluate(() => new Promise((r) => setTimeout(() => r(globalThis.did.splice(0)), 20)));
+    must(`${what} did "${did[0]}"`, !did.length, where);
+    presses++;
+  };
+  for (const shown of ['short', 'long']) {
+    const turn = page.locator(`#${shown} .pr-open-term-turn`);
+    const other = page.locator(`#${shown} .pr-open-term-other`);
+    const stand = () => page.waitForFunction((shown) => document.activeElement?.matches(`#${shown} .pr-open-term-stand`), shown);
+    for (let step = 0; step <= 12; step += 2) {
+      const where = `${shown}, step ${step}`;
+      await page.evaluate(([shown, step]) => {
+        for (const el of document.querySelectorAll('section[id]')) el.hidden = el.id !== shown;
+        const section = document.getElementById(shown);
+        section.style.top = '0';
+        section.style.top = `${Math.max(0, ((innerHeight - section.offsetHeight) * step) / 12)}px`;
+      }, [shown, step]);
+      await turn.press('Enter');
+      await stand();
+      if (!step) {
+        await other.press('Enter');
+        await writing();
+        await page.keyboard.type('60 days');
+        await page.keyboard.press('Escape');
+        await other.waitFor();
+      }
+      await other.scrollIntoViewIfNeeded();
+      const box = await other.boundingBox();
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      await page.mouse.click(x, y);
+      await writing();
+      if (step % 4) await page.waitForTimeout(700);
+      await page.mouse.click(x, y);
+      await sent('a second press on Suggest Something Else', where);
+      // Back to the answers, from wherever that press left it.
+      await close();
+      await turn.press('Enter');
+      await page.waitForFunction(() => document.activeElement?.closest(':popover-open'));
+      if (await page.locator(`#${shown} textarea`).count()) {
+        await page.keyboard.press('Enter');
+        await sent('a second Enter on the button of the term', where);
+        await page.keyboard.press('Escape');
+        await other.waitFor();
+      }
+      await other.press('Enter');
+      await writing();
+      await page.keyboard.press('Enter');
+      await sent('a second Enter on Suggest Something Else', where);
+      must('the words someone kept are gone', (await page.locator(`#${shown} textarea`).inputValue()) === '60 days', where);
+      await page.locator(`#${shown} textarea`).press('Escape');
+      await other.waitFor();
+      await close();
+    }
+  }
+  // Read, and then pressed: it works.
+  for (const [shown, opener, item, does] of [['short', '.pr-open-term-turn', '.pr-open-term-actions button', 'accept short'], ['menu', '[primalMenuTrigger]', '[role=menuitem]:last-of-type', 'Delete Report']]) {
+    await page.evaluate((shown) => {
+      for (const el of document.querySelectorAll('section[id]')) el.hidden = el.id !== shown;
+      document.getElementById(shown).style.top = '40%';
+    }, shown);
+    await page.locator(`#${shown} ${opener}`).click();
+    await page.waitForTimeout(1050);
+    await page.locator(`#${shown} ${item}`).first().click();
+    await page.waitForTimeout(50);
+    must(`"${does}" can't be pressed once it is read`, (await page.evaluate(() => globalThis.did.splice(0))).join() === does, '');
+    await close();
+  }
+  for (const typed of [false, true]) {
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll('section[id]')) el.hidden = el.id !== 'long';
+    });
+    await page.locator('#long .pr-open-term-turn').press('Enter');
+    await page.waitForFunction(() => document.activeElement?.matches('#long .pr-open-term-stand, #long textarea'));
+    if (!(await page.locator('#long textarea').count())) await page.locator('#long .pr-open-term-other').press('Enter');
+    await writing();
+    if (typed) await page.keyboard.type('61 days');
+    else await page.waitForTimeout(1050);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(50);
+    must(`Enter doesn't send ${typed ? 'what was just typed' : 'kept words once they are read'}`, (await page.evaluate(() => globalThis.did.splice(0))).join() === 'suggest long', '');
+    await close();
+  }
+  await context.close();
+  for (const [what, { where, times }] of found) problems.push(`${engine}, pressed twice at ${width} × ${height}: ${what} (${times} times; first: ${where})`);
+  return presses;
+}
+
 try {
   for (const engine of process.argv.length > 2 ? process.argv.slice(2) : ['chromium']) {
     const options = engine !== 'chromium' ? {} : process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' };
@@ -327,6 +634,9 @@ try {
       for (let run; (run = runs.shift()); ) await check(engine, browser, ...run);
     };
     await extras(engine, browser);
+    await term(engine, browser);
+    const twice = await Promise.all(WINDOWS.map((size) => second(engine, browser, size)));
+    console.log(`${engine}: ${twice.reduce((a, b) => a + b, 0)} pressed twice, at ${WINDOWS.length} sizes`);
     if (!process.env.EXTRAS_ONLY) await Promise.all(Array.from({ length: 6 }, worker));
     await browser.close();
     console.log(`${engine}: ${problems.length} problem(s) so far`);

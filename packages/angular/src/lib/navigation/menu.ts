@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { primalUnavailable } from '../actions/unavailable';
 import type { PrimalActionKind } from '../behaviour/model';
-import { primalLayerId, primalPlace } from '../top-layers/place';
+import { primalLayerId, primalPlace, primalSettle } from '../top-layers/place';
 
 /** The button that opens a menu. */
 @Directive({ selector: '[primalMenuTrigger]' })
@@ -99,10 +99,10 @@ export class PrimalMenu {
       button.setAttribute('aria-controls', this.id);
       button.setAttribute('aria-expanded', 'false');
       // A press on the button while open closes the popover first (light dismiss); it must not reopen it.
-      const click = () => {
+      const click = (e: MouseEvent) => {
         if (Date.now() - this.closedAt < 300 || button.getAttribute('aria-disabled') === 'true') return;
         if (this.open()) this.close(true);
-        else this.show(0);
+        else this.show(0, e.detail > 0);
       };
       const keydown = (e: KeyboardEvent) => {
         if (button.getAttribute('aria-disabled') === 'true') {
@@ -134,11 +134,12 @@ export class PrimalMenu {
     });
   }
 
-  /** Opens on the command at `at` (-1 is the last). */
-  private show(at: number): void {
+  /** Opens on the command at `at` (-1 is the last). `pointed`: with a pointer, which may press again. */
+  private show(at: number, pointed = false): void {
     const menu = this.menu().nativeElement;
     if (!menu.matches(':popover-open')) menu.showPopover();
     primalPlace(this.trigger().element, menu);
+    primalSettle(menu, pointed ? this.trigger().element : null);
     const items = this.enabled();
     items.at(at)?.focus();
   }

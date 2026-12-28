@@ -67,7 +67,7 @@ for (const { file, c } of contracts)
     if (!drawn.has(key) && !a.default && !inScript) problems.push(`${file}: ${key} is not in primal.css`);
   }
 // Primal's own, or a site's: nobody writes them on a part.
-const SITE_ONLY = new Set(['data-theme', 'data-above', 'data-early']);
+const SITE_ONLY = new Set(['data-theme', 'data-above', 'data-early', 'data-scrolls', 'data-settling']);
 for (const key of drawn) if (!written.has(key) && !SITE_ONLY.has(key)) problems.push(`primal.css draws ${key}, which no contract writes down`);
 
 // Every UX rule a contract carries is one the checker tests, and the other way round.

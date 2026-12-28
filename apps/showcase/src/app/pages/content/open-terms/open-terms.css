@@ -1,0 +1,22 @@
+/* Showcase only: the two sides next to each other, or under each other on a phone. */
+.pr-open-terms-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--pr-card-min), 100%), 1fr));
+  gap: var(--pr-gap-group);
+  margin-block: var(--pr-gap-group);
+}
+
+.pr-open-terms-sides > section {
+  padding: var(--pr-gap-group);
+  border: var(--pr-border-width) solid var(--pr-color-border);
+  border-radius: var(--pr-radius-control);
+}
+
+.pr-open-terms-sides h3 {
+  margin-block-start: 0;
+}
+
+.pr-open-terms-sides p {
+  margin-block-end: 0;
+  font-size: var(--pr-text-large);
+}

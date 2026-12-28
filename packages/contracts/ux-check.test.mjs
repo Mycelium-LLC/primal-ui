@@ -42,6 +42,18 @@ test('a button that says why, or never is disabled, passes', () => {
     assert.deepEqual(broken(html), [], html);
 });
 
+test("the app's own aria-disabled beside a reason stops it, and says what to take off", () => {
+  for (const html of [
+    '<button primalButton aria-disabled="true" [unavailable]="why()">Send Post</button>',
+    '<button primalButton [attr.aria-disabled]="!photo()" [unavailable]="why()">Send Post</button>',
+    '<button primalIconButton label="Send Post" [ariaDisabled]="!photo()" unavailable="Add a photo first.">+</button>',
+    '<a primalButton href="/send" [attr.aria-disabled]="!photo()" [unavailable]="why()">Send Post</a>',
+  ]) {
+    assert.deepEqual(broken(html), ['disabled-says-why'], html);
+    assert.match(check(html)[0].message, /Take the aria-disabled off/, html);
+  }
+});
+
 test('a tab that can be disabled must say why', () => {
   assert.deepEqual(broken('<primal-tab label="Forecast" [disabled]="true" />'), ['tab-says-why']);
   assert.deepEqual(broken('<primal-tab label="Forecast" unavailable="Forecast needs three months of data." />'), []);

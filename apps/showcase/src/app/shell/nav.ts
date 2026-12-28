@@ -72,6 +72,7 @@ export const NAV: NavSection[] = [
       { path: '/content/layout', title: 'Layout', release: '0.7.0' },
       { path: '/content/search', title: 'Search', release: '0.7.0' },
       { path: '/content/agent-work', title: 'Agent work', release: '1.4.0' },
+      { path: '/content/open-terms', title: 'Open terms', release: '1.7.0' },
     ],
   },
   {

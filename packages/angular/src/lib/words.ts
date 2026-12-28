@@ -73,6 +73,46 @@ export interface PrimalWords {
   readonly stepChangedHelp: string;
   /** In a question that took the place of one just answered: what that answer was to, and how it was recorded (null while it is on its way). */
   readonly earlierAnswer: (action: string, record: string | null) => string;
+  /** In a question that took the place of one whose answer never was confirmed: that it is about the earlier one, and what that answer was to. */
+  readonly earlierAnswerFailed: string;
+  readonly earlierAnswerLost: (action: string) => string;
+  /** Beside an open term: this person has to answer it. */
+  readonly termYours: string;
+  /** Beside an open term: the other side has to answer it. */
+  readonly termWaiting: string;
+  /** Beside an open term, for someone who can only look on. */
+  readonly termOpen: string;
+  readonly termAgreed: string;
+  readonly termSending: string;
+  readonly termNotConfirmed: string;
+  /** In place of a value nobody has suggested yet. */
+  readonly termBlank: string;
+  /** Before a value that is only suggested, and before the one it would replace. */
+  readonly termSuggested: string;
+  readonly termBefore: string;
+  readonly suggestedBy: (person: string, when: string) => string;
+  readonly acceptedBy: (person: string, when: string) => string;
+  readonly waitingFor: (side: string) => string;
+  /** The accepting button: with the value, or without one too long for a button. */
+  readonly acceptTerm: (value: string | null) => string;
+  readonly suggestFirst: string;
+  readonly suggestOther: string;
+  readonly changeSuggestion: string;
+  readonly suggestQuestion: string;
+  /** The sending button, with exactly what will be sent, or without. */
+  readonly sendSuggestion: (value: string | null) => string;
+  readonly keepSuggestion: string;
+  readonly suggestionMissing: string;
+  readonly suggestionSame: string;
+  readonly termChanged: string;
+  readonly termChangedHelp: string;
+  /** It changed after the person answered, and before the answer was in. */
+  readonly termChangedMeanwhile: string;
+  /** With what was suggested, or null for accepting. */
+  readonly termFailedHelp: (value: string | null) => string;
+  /** The server heard the answer and changed nothing. */
+  readonly termRefused: string;
+  readonly termRefusedHelp: string;
   /** Where a step of work stands: "Done". */
   readonly step: (state: PrimalStepState) => string;
 }
@@ -153,6 +193,35 @@ export const primalEnglish: PrimalLanguage = {
     stepChanged: 'The question has changed',
     stepChangedHelp: 'Read it again before you decide.',
     earlierAnswer: (action, record) => `Your last answer was to “${action}”${record ? `: ${record}` : ', and is still on its way'}. This is a new question.`,
+    earlierAnswerFailed: "We couldn't confirm your earlier answer",
+    earlierAnswerLost: (action) => `It was to “${action}”, and it may not have arrived. Reload the page to see where that step stands.`,
+    termYours: 'Your turn',
+    termWaiting: 'Waiting',
+    termOpen: 'Open',
+    termAgreed: 'Agreed',
+    termSending: 'Sending',
+    termNotConfirmed: 'Not confirmed',
+    termBlank: 'not suggested yet',
+    termSuggested: 'Suggested',
+    termBefore: 'Before',
+    suggestedBy: (person, when) => `Suggested by ${person}, ${when}`,
+    acceptedBy: (person, when) => `Accepted by ${person}, ${when}`,
+    waitingFor: (side) => `Waiting for an answer from ${side}`,
+    acceptTerm: (value) => (value === null ? 'Accept Suggestion' : `Accept “${value}”`),
+    suggestFirst: 'Make a Suggestion',
+    suggestOther: 'Suggest Something Else',
+    changeSuggestion: 'Change Suggestion',
+    suggestQuestion: 'What do you suggest?',
+    sendSuggestion: (value) => (value === null ? 'Send Suggestion' : `Suggest “${value}”`),
+    keepSuggestion: 'Go Back',
+    suggestionMissing: 'Write what you suggest.',
+    suggestionSame: 'This is what is suggested already. Write something else, or go back.',
+    termChanged: 'This has changed',
+    termChangedHelp: 'Read it again before you answer.',
+    termChangedMeanwhile: 'It changed while your answer was on its way. This is where it stands now.',
+    termFailedHelp: (value) => `${value === null ? 'It' : `“${value}”`} may not have arrived. Try again in a moment, or reload the page to see where this stands.`,
+    termRefused: "Your answer wasn't taken",
+    termRefusedHelp: 'Nothing has changed here.',
     step: (state) => ({ done: 'Done', now: 'Now', waiting: 'Waiting for a person', next: 'Next', failed: 'Failed', skipped: 'Skipped' })[state],
   },
 };
@@ -222,6 +291,35 @@ export const primalHebrew: PrimalLanguage = {
     stepChanged: 'השאלה השתנתה',
     stepChangedHelp: 'כדאי לקרוא אותה שוב לפני שמחליטים.',
     earlierAnswer: (action, record) => `התשובה הקודמת שלך הייתה ל„${action}”${record ? `: ${record}` : ', והיא עדיין בדרך'}. זאת שאלה חדשה.`,
+    earlierAnswerFailed: 'לא ברור אם התשובה הקודמת התקבלה',
+    earlierAnswerLost: (action) => `היא הייתה ל„${action}”, וייתכן שלא הגיעה. טעינה מחדש של הדף תראה מה מצב הצעד ההוא.`,
+    termYours: 'תורך',
+    termWaiting: 'בהמתנה',
+    termOpen: 'פתוח',
+    termAgreed: 'הוסכם',
+    termSending: 'בשליחה',
+    termNotConfirmed: 'לא ברור אם התקבל',
+    termBlank: 'עוד אין הצעה',
+    termSuggested: 'ההצעה',
+    termBefore: 'לפני כן',
+    suggestedBy: (person, when) => `הצעה של ${person}, ${when}`,
+    acceptedBy: (person, when) => `התקבל על ידי ${person}, ${when}`,
+    waitingFor: (side) => `ממתין לתשובה של ${side}`,
+    acceptTerm: (value) => (value === null ? 'קבלת ההצעה' : `הסכמה ל„${value}”`),
+    suggestFirst: 'הצעה ראשונה',
+    suggestOther: 'הצעה אחרת',
+    changeSuggestion: 'שינוי ההצעה',
+    suggestQuestion: 'מה ההצעה שלך?',
+    sendSuggestion: (value) => (value === null ? 'שליחת ההצעה' : `להציע „${value}”`),
+    keepSuggestion: 'חזרה',
+    suggestionMissing: 'צריך לכתוב מה ההצעה.',
+    suggestionSame: 'זאת כבר ההצעה. אפשר לכתוב משהו אחר, או לחזור.',
+    termChanged: 'יש כאן שינוי',
+    termChangedHelp: 'כדאי לקרוא שוב לפני שעונים.',
+    termChangedMeanwhile: 'זה השתנה בזמן שהתשובה שלך הייתה בדרך. זה המצב עכשיו.',
+    termFailedHelp: (value) => `ייתכן ש${value === null ? 'התשובה' : `ההצעה „${value}”`} לא הגיעה. אפשר לנסות שוב בעוד רגע, או לטעון את הדף מחדש ולראות מה המצב.`,
+    termRefused: 'התשובה שלך לא התקבלה',
+    termRefusedHelp: 'שום דבר לא השתנה כאן.',
     step: (state) => ({ done: 'בוצע', now: 'עכשיו', waiting: 'ממתין לתשובה', next: 'בהמשך', failed: 'נכשל', skipped: 'דולג' })[state],
   },
 };
