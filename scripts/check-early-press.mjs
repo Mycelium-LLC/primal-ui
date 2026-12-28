@@ -343,7 +343,9 @@ async function term(engine, browser) {
   await ada.turn.waitFor();
   must('the server broke the sentence out of its paragraph', (await page.locator('#studio').innerText()).replace(/\s+/g, ' ').includes('of receiving it.'));
   // Before the scripts are ready: kept, and answered once they are.
-  await ada.turn.click();
+  // Pressed by place: WebKit draws no frames while the scripts are held, and Playwright's own click waits for one.
+  const { x, y } = await find(ada.turn);
+  await page.mouse.click(x, y);
   release();
   must('a press before the scripts are ready is lost', await ada.open(true));
   must('focus is not on what is suggested', await ada.focused('.pr-open-term-stand'));
