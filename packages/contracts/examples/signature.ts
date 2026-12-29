@@ -12,7 +12,7 @@ export interface Signing {
   readonly paragraphs: readonly string[];
   /** One for each person who signs. Every line carries the version of the words above. */
   readonly lines: readonly PrimalSignatureLine[];
-  /** The id of the line that belongs to whoever is signed in, or null when they may only read. */
+  /** The id of the line that belongs to whoever is signed in, or null when they may only read. It can stay after they signed. */
   readonly mine: string | null;
   /** Set by your server when it closed the agreement to changes, or null. */
   readonly sealed: PrimalSealed | null;
@@ -24,6 +24,7 @@ export interface Signing {
  * - When `seen.version` isn't the version of the words now, sign nothing and hand back the line as it stands. The page says that it changed.
  * - When they have signed this version already, hand back that signature.
  * - Check the mark: a drawn path of at most 16,000 characters that matches ^(M\d+ \d+(Q\d+ \d+ \d+ \d+)*L\d+ \d+)+$, or a typed name of 1 to 80.
+ * - Anything you refuse, someone else's line and a closed agreement too: hand back the line unchanged. The page says that nothing was signed.
  * - Keep it with the exact words, who signed, and your own clock's time, and hand the line back.
  * - With the last signature, in the same step, close the agreement and record `sealed`. From then on refuse every change to it.
  * When the words change before that, count the version up and clear every signature.

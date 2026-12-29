@@ -91,7 +91,11 @@ describe('PrimalSignature', () => {
     return { fixture, host, part, settle, pad, pointer, draw, button, press, type, ink, says: () => part.textContent!.replace(/\s+/g, ' ') };
   };
   const SIGN = 'Sign “Website agreement”';
-  afterEach(() => document.body.replaceChildren());
+  afterEach(() => {
+    document.body.replaceChildren();
+    // Hebrew turned the page around, and other tests share it.
+    for (const name of ['dir', 'lang']) document.documentElement.removeAttribute(name);
+  });
 
   it('signs by hand: exactly the words on screen, with a path the docs describe, and focus on the record', async () => {
     const { host, part, settle, draw, press, says } = await start();
@@ -335,10 +339,11 @@ describe('PrimalSignature', () => {
     expect(pressed).toBe(2);
   });
 
-  it('gives nothing to sign with to anyone else, and lets go of what was drawn', async () => {
+  it('gives nothing to sign with to anyone else, and keeps what was drawn for whoever signs there', async () => {
     const { host, part, settle, draw, says, ink } = await start();
     draw();
     await settle();
+    const drawn = ink();
     host.mine.set(false);
     await settle();
     expect(part.dataset['state']).toBe('waiting');
@@ -346,7 +351,16 @@ describe('PrimalSignature', () => {
     expect(part.querySelector('button, input, svg')).toBeNull();
     host.mine.set(true);
     await settle();
-    expect(ink()).toBe('');
+    expect(ink()).toBe(drawn);
+    // Changed while they were away: they are told when they come back.
+    host.mine.set(false);
+    await settle();
+    host.line.set(host.server.reword('I agree to the new price.'));
+    await settle();
+    expect(says()).not.toContain('The document has changed');
+    host.mine.set(true);
+    await settle();
+    expect(says()).toContain('The document has changed');
   });
 
   it('shows what it has when the server left something out', async () => {

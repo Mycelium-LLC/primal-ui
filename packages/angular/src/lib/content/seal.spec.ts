@@ -19,7 +19,11 @@ describe('PrimalSeal', () => {
     await fixture.whenStable();
     return { fixture, host: fixture.componentInstance, seal: (fixture.nativeElement as HTMLElement).querySelector('primal-seal') as HTMLElement };
   };
-  afterEach(() => document.body.replaceChildren());
+  afterEach(() => {
+    document.body.replaceChildren();
+    // Hebrew turned the page around, and other tests share it.
+    for (const name of ['dir', 'lang']) document.documentElement.removeAttribute(name);
+  });
 
   it('shows nothing at all until it is sealed, then lands and is announced', async () => {
     const { fixture, host, seal } = await start(null);

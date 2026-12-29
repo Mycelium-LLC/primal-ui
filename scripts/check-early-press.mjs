@@ -467,12 +467,19 @@ async function sign(engine, browser) {
       ink: () => pad.locator('path').getAttribute('d'),
       state: (state) => page.locator(`#${who} primal-signature[data-state="${state}"]`).waitFor().then(() => true, () => false),
       says: (words) => at.getByText(words).first().waitFor().then(() => true, () => false),
-      draw: async () => {
+      draw: async (asleep = false) => {
         const { x, y, width, height } = await box();
         await page.mouse.move(x + width * 0.1, y + height * 0.8);
         await page.mouse.down();
         for (const [across, down] of [[0.3, 0.2], [0.5, 0.8], [0.7, 0.2], [0.9, 0.8]]) await page.mouse.move(x + width * across, y + height * down, { steps: 6 });
         await page.mouse.up();
+        if (asleep) return;
+        // WebKit hands over the last moves a frame later. All of them have to arrive: the line ends where the pointer let go.
+        const arrived = await page.waitForFunction((who) => {
+          const end = document.querySelector(`#${who} .pr-signature-ink path`)?.getAttribute('d')?.match(/L(\d+) (\d+)$/);
+          return end && Math.hypot(end[1] - 810, end[2] - 240) < 20;
+        }, who).then(() => true, () => false);
+        must('the line stops before the pointer did', arrived);
       },
     };
   };
@@ -481,8 +488,17 @@ async function sign(engine, browser) {
   const dana = signs('dana');
   await ada.button.waitFor();
   must('Sign can be pressed before the scripts are ready', await ada.button.evaluate((el) => el.disabled));
+  // Beside a taller neighbour, as in the page to copy, a line keeps to its column.
+  const wide = await page.locator('#ada').evaluate((el) => {
+    const part = el.querySelector('primal-signature');
+    el.style.cssText = 'display: grid; block-size: 700px; inline-size: 300px';
+    const width = part.querySelector('.pr-signature-line').getBoundingClientRect().width;
+    el.style.cssText = '';
+    return width;
+  });
+  must(`a stretched line is ${wide} wide in a column of 300`, wide <= 300);
   must('there is a seal before anyone signed', !(await page.locator('.pr-seal').count()));
-  await ada.draw();
+  await ada.draw(true);
   release();
   await page.waitForFunction(() => document.querySelector('#ada .pr-signature-sign')?.disabled === false);
 

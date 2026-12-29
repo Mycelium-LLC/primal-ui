@@ -3613,6 +3613,8 @@ summary {
  */
 .pr-signature {
   display: grid;
+  /* Beside a taller one it keeps its own height: a stretched line would grow wide too. */
+  align-content: start;
   justify-items: start;
   gap: var(--pr-gap-component);
   max-inline-size: var(--pr-field-width);
@@ -3630,6 +3632,11 @@ summary {
   inline-size: 100%;
   aspect-ratio: 3;
   border-block-end: var(--pr-border-width-choice) solid var(--pr-color-text);
+}
+
+/* Not said yet. */
+.pr-signature[data-state='waiting'] > .pr-signature-statement {
+  color: var(--pr-color-text-muted);
 }
 
 /* Someone else's, still to come. */
@@ -3725,6 +3732,7 @@ input.pr-signature-typed {
  */
 .pr-seal {
   display: flex;
+  margin-block-start: var(--pr-gap-group);
   align-items: center;
   gap: var(--pr-gap-group);
   color: var(--pr-color-text-muted);

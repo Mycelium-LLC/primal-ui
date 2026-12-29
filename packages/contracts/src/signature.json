@@ -14,6 +14,7 @@
     "The button says why it can't sign yet: nothing drawn, only a dot, or no name.",
     "A signature is handed over with the line exactly as it was on screen: its statement and its version.",
     "A line only moves forward: newer words stand over older ones, and signed stands over unsigned for the same words. Data that is behind, or an old reply that comes late, changes nothing.",
+    "What someone draws or types belongs to their line. When [sign] moves to another person's line it is out of sight, and it is there again when they come back while the page is open.",
     "When the words change while someone is here, it says so, keeps what they drew or typed, and holds its button for a second, so a press already on its way doesn't sign what nobody has read.",
     "When no reply comes, or one without this line's id, version and signed, the signature is unknown and said to be. It can be sent again.",
     "A reply with the same version and no signature means that your server heard it and signed nothing, and it says that the signature wasn't taken.",
@@ -60,8 +61,8 @@
     "On your server: when the version handed over isn't the version now, sign nothing and hand back the line as it stands. When the same person signs the same version again, hand back the signature you already have.",
     "On your server: keep the exact words that were signed with the signature, who signed, and your own clock's time. The part keeps none of it.",
     "On your server: count version up by one with every change to the words, and clear every signature with it. Other people signing doesn't change the version.",
-    "On your server: accept a drawn path only when it is at most 16,000 characters and matches ^(M\\d+ \\d+(Q\\d+ \\d+ \\d+ \\d+)*L\\d+ \\d+)+$, and a typed name of 1 to 80 characters.",
-    "To refuse for good, hand back the line unchanged. Reject only when you can't tell what happened.",
+    "On your server: accept a drawn path only when it is at most 16,000 characters and matches ^(M\\d+ \\d+(Q\\d+ \\d+ \\d+ \\d+)*L\\d+ \\d+)+$, and a typed name of 1 to 80 characters. The part has taken the spaces off its ends.",
+    "To refuse for good, such as a mark you don't accept, someone else's line or a closed document, hand back the line unchanged. Reject only when you can't tell what happened.",
     "Ask someone who knows the law that applies which kind of signature your document needs, and what you have to keep."
   ],
   "dont": [

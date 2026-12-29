@@ -8,7 +8,7 @@
   border-radius: var(--pr-radius-control);
 }
 
-.pr-signatures-sheet > :is(h3, p) {
+.pr-signatures-sheet > :is(h3, p, primal-seal) {
   margin: 0;
 }
 

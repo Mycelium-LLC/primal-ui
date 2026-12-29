@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, input, isDevMode, linkedSignal, output, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, input, isDevMode, output, signal, untracked } from '@angular/core';
 import { PrimalButton } from '../actions/button';
 import { PrimalAnnouncer } from '../behaviour/announcer';
 import { PrimalAlert } from '../feedback/alert';
@@ -42,6 +42,15 @@ interface Flight {
   readonly refused?: boolean;
   readonly seen: PrimalSignatureLine;
 }
+
+/** What someone has drawn and typed, and which of the two is on screen. */
+interface Draft {
+  readonly typing: boolean;
+  readonly name: string;
+  /** Each stroke is its points, x then y. */
+  readonly strokes: readonly (readonly number[])[];
+}
+const EMPTY: Draft = { typing: false, name: '', strokes: [] };
 
 /** How long signing waits after the document changes under someone, so a press already on its way doesn't sign it. */
 const HOLD = 1000;
@@ -91,9 +100,7 @@ const without = <T>(all: Readonly<Record<string, T>>, id: string): Readonly<Reco
     '[attr.data-state]': 'state()',
   },
   template: `
-    @if (state() !== 'waiting') {
-      <p class="pr-signature-statement">{{ shown().statement }}</p>
-    }
+    <p class="pr-signature-statement">{{ shown().statement }}</p>
     <div class="pr-signature-line" tabindex="-1">
       @if (state() === 'signed') {
         @if (typed(); as name) {
@@ -143,6 +150,7 @@ export class PrimalSignature {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly announcer = inject(PrimalAnnouncer);
+  private readonly view = inject(ChangeDetectorRef);
 
   /** The line as your app has it. Keep it current: the words can change, and others sign, while the page is open. */
   readonly line = input.required<PrimalSignatureLine>();
@@ -191,11 +199,12 @@ export class PrimalSignature {
     return title && title.length <= ON_BUTTON ? title : null;
   });
 
-  // What someone has drawn or typed stays behind with its line.
-  protected readonly typing = linkedSignal({ source: this.key, computation: () => false });
-  protected readonly name = linkedSignal({ source: this.key, computation: () => '' });
-  /** Each stroke is its points, x then y. */
-  protected readonly strokes = linkedSignal<string, readonly (readonly number[])[]>({ source: this.key, computation: () => [] });
+  /** What someone has drawn or typed stays with its line, and is there when they come back to it. */
+  private readonly drafts = signal<Readonly<Record<string, Draft>>>({});
+  private readonly draft = computed(() => this.drafts()[this.key()] ?? EMPTY);
+  protected readonly typing = computed(() => this.draft().typing);
+  protected readonly name = computed(() => this.draft().name);
+  protected readonly strokes = computed(() => this.draft().strokes);
   protected readonly path = computed(() => primalInk(this.strokes()));
 
   private readonly held = signal(false);
@@ -225,7 +234,9 @@ export class PrimalSignature {
       const line = this.line();
       untracked(() => this.learn(line));
     });
-    let last: { readonly key: string; readonly line: PrimalSignatureLine } | undefined;
+    /** What each line said when it was last on screen. */
+    const read = new Map<string, PrimalSignatureLine>();
+    let last: string | undefined;
     effect(() => {
       const now = this.latest();
       const key = this.key();
@@ -233,17 +244,17 @@ export class PrimalSignature {
       // Still on its way: it stays as it was pressed.
       if (this.flight()) return;
       untracked(() => {
-        const before = last;
-        last = { key, line: now };
+        const before = read.get(key);
+        read.set(key, now);
         if (flight) this.flights.update((all) => without(all, key));
-        if (before && before.key !== key) {
+        if (last !== undefined && last !== key) {
           this.pen = null;
           this.change.set(null);
           clearTimeout(this.holding);
           this.held.set(false);
-          return;
         }
-        if (before && over(now, before.line)) this.moved(now, !!flight || !!this.unconfirmed()[key]);
+        last = key;
+        if (before && over(now, before)) this.moved(now, !!flight || !!this.unconfirmed()[key]);
       });
     });
     if (isDevMode()) {
@@ -285,9 +296,7 @@ export class PrimalSignature {
     clearTimeout(this.holding);
     this.held.set(false);
     this.change.set(null);
-    this.strokes.set([]);
-    this.name.set('');
-    this.typing.set(false);
+    this.drafts.update((all) => without(all, this.key()));
     this.settle();
     // The button they pressed is gone: they are taken to the record.
     if (this.host.contains(document.activeElement)) this.focus('.pr-signature-line');
@@ -364,13 +373,18 @@ export class PrimalSignature {
   protected clear(): void {
     if (this.sending()) return;
     this.pen = null;
-    this.strokes.set([]);
+    this.edit({ strokes: [] });
     // The button goes with the drawing.
     this.host.querySelector<HTMLElement>('.pr-signature-other')?.focus({ preventScroll: true });
   }
 
   protected write(name: string): void {
-    this.name.set(name);
+    this.edit({ name });
+  }
+
+  private edit(change: Partial<Draft>): void {
+    const key = this.key();
+    this.drafts.update((all) => ({ ...all, [key]: { ...(all[key] ?? EMPTY), ...change } }));
   }
 
   /** Between drawing and typing. What was drawn or typed is kept on both sides. */
@@ -378,8 +392,11 @@ export class PrimalSignature {
     // The second press of a double click would only take it back.
     if (this.sending() || pressed.detail > 1) return;
     this.pen = null;
-    this.typing.update((typing) => !typing);
-    if (this.typing()) this.focus('input');
+    this.edit({ typing: !this.typing() });
+    if (!this.typing()) return;
+    // Within the press itself: an iPhone opens its keyboard only then, and no letter is lost to someone fast.
+    this.view.detectChanges();
+    this.host.querySelector('input')?.focus({ preventScroll: true });
   }
 
   protected down(event: PointerEvent): void {
@@ -392,7 +409,7 @@ export class PrimalSignature {
       return;
     }
     this.pen = event.pointerId;
-    this.strokes.update((all) => primalInkAdd([...all, []], [this.at(event, pad)]));
+    this.edit({ strokes: primalInkAdd([...this.strokes(), []], [this.at(event, pad)]) });
   }
 
   protected move(event: PointerEvent): void {
@@ -401,7 +418,7 @@ export class PrimalSignature {
     // Every point the pen went through since the last frame, where the browser keeps them.
     const all = event.getCoalescedEvents?.() ?? [];
     const points = (all.length ? all : [event]).map((e) => this.at(e, pad));
-    this.strokes.update((strokes) => primalInkAdd(strokes, points));
+    this.edit({ strokes: primalInkAdd(this.strokes(), points) });
   }
 
   protected up(event: PointerEvent): void {
