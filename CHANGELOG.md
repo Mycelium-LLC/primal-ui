@@ -2,6 +2,16 @@
 
 Every release of Mycelium Primal, newest first. Each one's full plan is in [`.folio/`](.folio/README.md), and its QA record in [`docs/qa/`](docs/qa/).
 
+## 1.9.0 — Signature and seal (2026-12-29)
+
+- **Signature** (`primal-signature`): one person's place to sign. They draw with a finger, a pen or the mouse, or type their name, which works from the keyboard. The button names what they sign, and the record says how and when: "Signed by hand" or "Signed by typing". A typed name is never made to look drawn.
+- **You sign only the words you read.** A signature carries the statement and the version that were on screen. When the words change, the part says so, keeps what was drawn and waits a second. When nothing comes back, it says that it couldn't confirm the signature, and it can be sent again.
+- A drawing is an SVG path, not a picture: sharp at any size, in the colour of the text, in dark and on paper.
+- **Seal** (`primal-seal`): a stamp on what can't change any more, with since when, and a reference if you give one. Until your server has closed the document there is nothing at all. When that happens while someone is looking, it lands and is announced.
+- **What they don't do is written down.** They draw a signature and a stamp. They don't make a document legally binding, prove who signed, or stop a change. The contracts and the page to copy say what your server has to check and keep.
+- **Open term:** the button that sends a suggestion answers a press as soon as something is typed. In the first second after the field opened it did nothing.
+- `@myceliumllc/primal-angular` asks for `@myceliumllc/primal-css` 1.9.0 or later. Update both. A language of your own needs the new words in `PrimalWords`: the compiler names them.
+
 ## 1.8.0 — A Mycelium product (2026-12-28)
 
 - **The Mycelium badge**: one line of HTML and one small CSS file, `mycelium-badge.css` in `@myceliumllc/primal-css`, for the footer of a product Mycelium makes. It says "A Mycelium product", or "מבית Mycelium", and works on any page, with or without Angular or the rest of Primal. [How to add it](docs/mycelium-badge.md). Primal doesn't load it by itself: an app of your own never shows it.

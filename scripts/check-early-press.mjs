@@ -22,8 +22,13 @@
  * The page `second` holds what opens a layer: a term, a menu and a popover. Each is pressed twice in the
  * same place, at every height of phones and short windows, and the second press must run nothing.
  *
+ * The page `sign` holds an agreement two people sign: touched before the scripts are ready, then signed
+ * by hand and from the keyboard at phone width, with a signature lost, words that change, and every
+ * button pressed twice.
+ *
  *   node apps/early-press/cells.mjs && npx ng build early-press && node scripts/check-early-press.mjs [chromium|firefox|webkit …]
  *
+ * PART=1/2 and PART=2/2 share the work between two machines; PART=0 presses only the four pages above.
  * Chromium is the Chrome on this machine, or CHROMIUM_PATH; the others are Playwright's own.
  */
 import { createServer } from 'node:http';
@@ -432,6 +437,146 @@ const OPENERS = [
 /** Phones upright and on their side, a laptop at 200%, and windows with hardly any height. */
 const WINDOWS = [[390, 664], [412, 780], [360, 640], [740, 340], [640, 360], [1000, 420], [1000, 320], [1000, 220], [600, 120]];
 
+async function sign(engine, browser) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  const must = (what, is) => is || problems.push(`${engine}, sign: ${what}`);
+  page.on('pageerror', (e) => must(e.message.split('\n')[0], false));
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && must(m.text().split('\n')[0], false));
+  let release;
+  const waiting = new Promise((r) => (release = r));
+  await page.route('**/*.js', async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  await page.goto(`${address}sign`, { waitUntil: 'commit' });
+  const signs = (who) => {
+    const at = page.locator(`#${who} primal-signature`);
+    const pad = at.locator('.pr-signature-pad');
+    const box = () => at.locator('.pr-signature-line').evaluate((el) => {
+      el.scrollIntoView({ block: 'center' });
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return { x, y, width, height };
+    });
+    return {
+      at,
+      box,
+      button: at.locator('.pr-signature-sign'),
+      other: at.locator('.pr-signature-other'),
+      ink: () => pad.locator('path').getAttribute('d'),
+      state: (state) => page.locator(`#${who} primal-signature[data-state="${state}"]`).waitFor().then(() => true, () => false),
+      says: (words) => at.getByText(words).first().waitFor().then(() => true, () => false),
+      draw: async () => {
+        const { x, y, width, height } = await box();
+        await page.mouse.move(x + width * 0.1, y + height * 0.8);
+        await page.mouse.down();
+        for (const [across, down] of [[0.3, 0.2], [0.5, 0.8], [0.7, 0.2], [0.9, 0.8]]) await page.mouse.move(x + width * across, y + height * down, { steps: 6 });
+        await page.mouse.up();
+      },
+    };
+  };
+  const did = () => page.evaluate(() => (globalThis.did ?? []).slice());
+  const ada = signs('ada');
+  const dana = signs('dana');
+  await ada.button.waitFor();
+  must('Sign can be pressed before the scripts are ready', await ada.button.evaluate((el) => el.disabled));
+  must('there is a seal before anyone signed', !(await page.locator('.pr-seal').count()));
+  await ada.draw();
+  release();
+  await page.waitForFunction(() => document.querySelector('#ada .pr-signature-sign')?.disabled === false);
+
+  // By hand: the line is where the pointer went.
+  if (await ada.ink()) await ada.at.getByRole('button', { name: 'Clear Signature' }).click();
+  const empty = await ada.box();
+  await ada.draw();
+  const drawn = await ada.ink();
+  must(`the path isn't what the docs say: ${drawn}`, /^(M\d+ \d+(Q\d+ \d+ \d+ \d+)*L\d+ \d+)+$/.test(drawn ?? ''));
+  const away = await ada.at.evaluate((el) => {
+    const path = el.querySelector('.pr-signature-ink path').getBBox();
+    return Math.max(Math.abs(path.x - 90), Math.abs(path.x + path.width - 810), Math.abs(path.y - 60), Math.abs(path.y + path.height - 240));
+  });
+  must(`the line is ${away} away from where it was drawn`, away < 30);
+  must('drawing signed something', !(await did()).length);
+
+  // Lost, then sent again.
+  await page.locator('#lose').click();
+  await ada.button.dblclick();
+  must("a lost signature isn't said to be unconfirmed", await ada.says("We couldn't confirm your signature"));
+  must('a double click sent it twice', (await did()).length === 1);
+  must('the drawing is gone after it was lost', (await ada.ink()) === drawn);
+  await page.locator('#lose').click();
+
+  // New words: it says so, and holds a press that is already on its way.
+  await page.locator('#reword').click();
+  must("it doesn't say that the document changed", await ada.says('The document has changed'));
+  // By force: Playwright would wait until it can be pressed.
+  await ada.button.click({ force: true });
+  must('it signed words that had just changed', (await did()).length === 1);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(1050);
+  await ada.button.click();
+  must('it is not signed', await ada.state('signed'));
+  must('the focus is not on the record', await page.waitForFunction(() => document.activeElement?.matches('#ada .pr-signature-line')).then(() => true, () => false));
+  must('it was sent more than once', (await did()).length === 2);
+  must('the record shows another line than was drawn', (await ada.at.locator('.pr-signature-ink path').getAttribute('d')) === drawn);
+  const full = await ada.box();
+  must(`the line changed size: ${empty.width} × ${empty.height}, then ${full.width} × ${full.height}`, Math.abs(empty.height - full.height) < 1 && Math.abs(empty.width - full.width) < 1);
+  must('there is a seal after one of two signed', !(await page.locator('.pr-seal').count()));
+
+  // From the keyboard, each key twice.
+  await dana.other.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.activeElement?.matches('#dana input'));
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Dana Levi');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(100);
+  must('Enter in the field signed', (await did()).length === 2);
+  await dana.button.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  must('typing a name does not sign', await dana.state('signed'));
+  must('a typed name was not sent as typed, once', (await did()).slice(2).join() === 'dana typed Dana Levi');
+  must('there is no seal once everyone signed', await page.locator('.pr-seal[data-new]').waitFor().then(() => true, () => false));
+
+  // Again in Hebrew. A double click goes over to typing, and stays there.
+  await page.locator('#hebrew').click();
+  await page.locator('#reword').click();
+  must('the seal stayed on new words', await page.locator('.pr-seal').waitFor({ state: 'detached' }).then(() => true, () => false));
+  await page.waitForTimeout(1050);
+  await ada.other.dblclick();
+  must('a double click went to typing and back', await ada.at.locator('input').waitFor().then(() => true, () => false));
+  await ada.other.click();
+  await ada.draw();
+  must('the page is wider than the phone', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await ada.button.click();
+  must('it is not signed in Hebrew', await ada.state('signed'));
+  await context.close();
+
+  // With a finger, which would otherwise scroll the page. Only Chromium lets a test move one.
+  if (engine === 'chromium') {
+    const phone = await browser.newContext({ viewport: { width: 390, height: 500 }, hasTouch: true, isMobile: true });
+    const touched = await phone.newPage();
+    await touched.goto(`${address}sign`);
+    await touched.waitForFunction(() => document.querySelector('#ada .pr-signature-sign')?.disabled === false);
+    const { x, y, width, height } = await touched.locator('#ada .pr-signature-line').evaluate((el) => (el.scrollIntoView({ block: 'center' }), el.getBoundingClientRect().toJSON()));
+    const before = await touched.evaluate(() => scrollY);
+    const finger = await phone.newCDPSession(touched);
+    const touch = (type, across, down) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + width * across, y: y + height * down }] });
+    await touch('touchStart', 0.2, 0.9);
+    for (let i = 1; i <= 10; i++) await touch('touchMove', 0.2 + i * 0.05, 0.9 - i * 0.07);
+    await touch('touchEnd');
+    const line = await touched.locator('#ada .pr-signature-ink path').getAttribute('d');
+    must(`a finger draws nothing that can be signed: ${line}`, (line ?? '').length > 60);
+    must('a finger scrolled the page while it signed', (await touched.evaluate(() => scrollY)) === before);
+    await touched.locator('#ada .pr-signature-sign').tap();
+    must('it is not signed with a finger', await touched.locator('#ada [data-state="signed"]').waitFor().then(() => true, () => false));
+    await phone.close();
+  }
+  console.log(`${engine}: an agreement is signed by hand and by keyboard`);
+}
+
 async function second(engine, browser, [width, height]) {
   const context = await browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
@@ -616,6 +761,7 @@ async function second(engine, browser, [width, height]) {
 }
 
 try {
+  const [part, of] = (process.env.PART ?? '1/1').split('/').map(Number);
   for (const engine of process.argv.length > 2 ? process.argv.slice(2) : ['chromium']) {
     const options = engine !== 'chromium' ? {} : process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' };
     const browser = await engines[engine].launch(options);
@@ -628,16 +774,19 @@ try {
       ...(path.endsWith('comes') ? [] : [[path, 'clicked', click, 'reloaded'], [path, 'Enter in the field', enterInField, 'reloaded']]),
       // Ready, but these blocks still sleep. The rest are awake by now, and the first run has pressed them awake.
       ...(/^(interaction|hover|viewport)/.test(path) ? [[path, 'clicked', click, 'late'], [path, 'Enter pressed', key('Enter'), 'late'], [path, 'Enter in the field', enterInField, 'late']] : []),
-    ]);
+    ]).filter((_, i) => i % of === part - 1);
     // A few at a time.
     const worker = async () => {
       for (let run; (run = runs.shift()); ) await check(engine, browser, ...run);
     };
-    await extras(engine, browser);
-    await term(engine, browser);
-    const twice = await Promise.all(WINDOWS.map((size) => second(engine, browser, size)));
-    console.log(`${engine}: ${twice.reduce((a, b) => a + b, 0)} pressed twice, at ${WINDOWS.length} sizes`);
-    if (!process.env.EXTRAS_ONLY) await Promise.all(Array.from({ length: 6 }, worker));
+    if (part <= 1) {
+      await extras(engine, browser);
+      await term(engine, browser);
+      await sign(engine, browser);
+      const twice = await Promise.all(WINDOWS.map((size) => second(engine, browser, size)));
+      console.log(`${engine}: ${twice.reduce((a, b) => a + b, 0)} pressed twice, at ${WINDOWS.length} sizes`);
+    }
+    if (part) await Promise.all(Array.from({ length: 6 }, worker));
     await browser.close();
     console.log(`${engine}: ${problems.length} problem(s) so far`);
   }

@@ -3601,6 +3601,219 @@ summary {
 }
 
 /*
+ * A place to sign: what the person says by signing, the line, who signs there, and then how and when
+ * it was signed. The line is the same size empty, being signed and signed, so nothing jumps.
+ *
+ *   <div class="pr-signature" data-state="signed">
+ *     <p class="pr-signature-statement">I agree to this agreement as written above.</p>
+ *     <div class="pr-signature-line"><svg class="pr-signature-ink" viewBox="0 0 900 300" role="img" aria-label="Signature, drawn by hand"><path d="…" /></svg></div>
+ *     <p class="pr-signature-name">Ada Shapiro</p>
+ *     <p class="pr-status" data-state="positive"><span>Signed by hand, Nov 3, 2026, 9:12 AM</span></p>
+ *   </div>
+ */
+.pr-signature {
+  display: grid;
+  justify-items: start;
+  gap: var(--pr-gap-component);
+  max-inline-size: var(--pr-field-width);
+}
+
+.pr-signature > * {
+  margin: 0;
+  max-inline-size: 100%;
+}
+
+.pr-signature-line {
+  position: relative;
+  display: grid;
+  align-items: end;
+  inline-size: 100%;
+  aspect-ratio: 3;
+  border-block-end: var(--pr-border-width-choice) solid var(--pr-color-text);
+}
+
+/* Someone else's, still to come. */
+.pr-signature[data-state='waiting'] > .pr-signature-line {
+  border-block-end-style: dashed;
+  border-block-end-color: var(--pr-color-border-control);
+}
+
+/* Theirs to fill: a sheet to write on. */
+.pr-signature[data-state='yours'] > .pr-signature-line {
+  border-start-start-radius: var(--pr-radius-control);
+  border-start-end-radius: var(--pr-radius-control);
+  background-color: var(--pr-color-surface-sunken);
+}
+
+/* Over the whole line, whatever its size: the path is drawn in a box of its own. */
+.pr-signature-ink {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  overflow: hidden;
+}
+
+.pr-signature-ink > path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A finger here draws, and doesn't scroll, select or zoom. */
+.pr-signature-pad {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.pr-signature-hint {
+  padding: var(--pr-gap-component);
+  color: var(--pr-color-text-muted);
+  font-size: var(--pr-text-small);
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* A typed name is still a name: large and slanted, in your own face, never made to look drawn. */
+.pr-signature-typed {
+  padding: var(--pr-gap-component);
+  font-family: var(--pr-signature-font, var(--pr-font-sans));
+  font-size: var(--pr-text-2xl);
+  font-style: italic;
+  line-height: var(--pr-leading-tight);
+  overflow-wrap: anywhere;
+}
+
+input.pr-signature-typed {
+  inline-size: 100%;
+  block-size: 100%;
+  padding-block-start: 25%;
+  border: 0;
+  background-color: transparent;
+}
+
+.pr-signature-name {
+  font-weight: var(--pr-weight-strong);
+  overflow-wrap: anywhere;
+}
+
+.pr-signature-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pr-gap-component);
+}
+
+/* Nothing drawn, nothing to clear. It keeps its room, so what comes after never moves. */
+.pr-signature-clear[data-empty] {
+  visibility: hidden;
+}
+
+/*
+ * A stamp on something that can't change any more. There is none until then.
+ *
+ *   <div class="pr-seal">
+ *     <svg class="pr-seal-stamp" …></svg>
+ *     <div><p class="pr-seal-word">Sealed</p><p>Closed to changes since Nov 3, 2026, 9:14 AM</p></div>
+ *   </div>
+ */
+.pr-seal {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-gap-group);
+  color: var(--pr-color-text-muted);
+  font-size: var(--pr-text-small);
+}
+
+.pr-seal p {
+  margin: 0;
+}
+
+.pr-seal .pr-seal-word {
+  color: var(--pr-color-text);
+  font-size: var(--pr-text-large);
+  font-weight: var(--pr-weight-strong);
+}
+
+.pr-seal-reference {
+  font-family: var(--pr-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.pr-seal-stamp {
+  flex: none;
+  inline-size: calc(var(--pr-avatar-size) * 2);
+  block-size: auto;
+  rotate: -9deg;
+  fill: var(--pr-color-primary);
+  print-color-adjust: exact;
+}
+
+/* The ribbons, behind the rosette. */
+.pr-seal-stamp > path:first-child {
+  fill: var(--pr-color-primary-pressed);
+}
+
+/* The ring of dots and the check. */
+.pr-seal-stamp > :is(circle + circle, circle ~ path) {
+  fill: none;
+  stroke: var(--pr-color-on-primary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pr-seal-stamp > circle + circle {
+  stroke-width: 3;
+  stroke-dasharray: 3 7;
+}
+
+.pr-seal-stamp > circle ~ path {
+  stroke-width: 9;
+}
+
+/* It lands only when someone sees it being sealed. */
+.pr-seal[data-new] > .pr-seal-stamp {
+  animation: pr-seal-lands var(--pr-duration-slow) var(--pr-ease-enter);
+}
+
+@keyframes pr-seal-lands {
+  from {
+    opacity: 0;
+    rotate: 14deg;
+    scale: 1.8;
+  }
+}
+
+@media (forced-colors: active) {
+  .pr-seal-stamp,
+  .pr-seal-stamp > path:first-child {
+    fill: CanvasText;
+  }
+
+  .pr-seal-stamp > :is(circle + circle, circle ~ path) {
+    fill: none;
+    stroke: Canvas;
+  }
+}
+
+@media print {
+  .pr-signature-actions,
+  .pr-signature-hint {
+    display: none;
+  }
+
+  .pr-signature {
+    break-inside: avoid;
+  }
+}
+
+/*
  * Work, step by step: what was done, what happens now, what waits for a person, what comes next.
  * The line is solid as far as the work has come and dashed from there.
  *

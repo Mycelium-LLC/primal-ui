@@ -78,6 +78,8 @@ export function primalSettle(layer: HTMLElement, pressed: HTMLElement | DOMRect 
     settling.delete(layer);
   });
 }
+/** Ends that wait early: whoever has done something in the layer since is there on purpose. */
+export const primalSettled = (layer: HTMLElement) => settling.get(layer)?.();
 /** How to end the wait of each layer that has had one. */
 const settling = new WeakMap<HTMLElement, () => void>();
 

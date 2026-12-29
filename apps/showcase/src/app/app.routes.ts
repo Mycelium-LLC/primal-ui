@@ -55,6 +55,7 @@ export const routes: Routes = [
   { path: 'content/layout', title: 'Layout · Primal', loadComponent: () => import('./pages/content/layout/layout').then((m) => m.ContentLayoutPage) },
   { path: 'content/agent-work', title: 'Approve an AI agent’s step, and see its work, in Angular · Primal', loadComponent: () => import('./pages/content/agent-work/agent-work').then((m) => m.ContentAgentWorkPage) },
   { path: 'content/open-terms', title: 'Settle a price or a date inside the contract, in Angular · Primal', loadComponent: () => import('./pages/content/open-terms/open-terms').then((m) => m.ContentOpenTermsPage) },
+  { path: 'content/signatures', title: 'Sign an agreement by hand or by typing, in Angular · Primal', loadComponent: () => import('./pages/content/signatures/signatures').then((m) => m.ContentSignaturesPage) },
   { path: 'content/cells', redirectTo: 'content/search' },
   { path: 'content/search', title: 'Search with results for Angular · Primal', loadComponent: () => import('./pages/content/search/search').then((m) => m.ContentSearchPage) },
   { path: 'surfaces/authentication', pathMatch: 'full', redirectTo: 'surfaces/authentication/sign-in' },

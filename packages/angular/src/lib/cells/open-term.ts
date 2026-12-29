@@ -5,7 +5,7 @@ import { PrimalAlert } from '../feedback/alert';
 import { PrimalControl } from '../forms/control';
 import { PrimalField } from '../forms/field';
 import { PrimalPreferences } from '../preferences';
-import { primalLayerId, primalPlace, primalSettle } from '../top-layers/place';
+import { primalLayerId, primalPlace, primalSettle, primalSettled } from '../top-layers/place';
 import { primalWhen } from './when';
 
 /** A term as your server has it: what is suggested or agreed, by whom, and the sentence it stands in. */
@@ -456,8 +456,9 @@ export class PrimalOpenTerm {
   protected typed(words: string): void {
     this.draft.set(words);
     this.tried.set(false);
-    // Whoever types is there, and Enter is theirs.
+    // Whoever types is there: Enter is theirs, and so is the next press.
     this.enterFrom = 0;
+    primalSettled(this.layer().nativeElement);
   }
 
   protected keyed(event: KeyboardEvent): void {
