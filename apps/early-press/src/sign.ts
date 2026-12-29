@@ -9,8 +9,11 @@ import { PRIMAL_CELLS, PRIMAL_CONTENT, PrimalMark, PrimalPreferences, PrimalSeal
     <button type="button" id="hebrew" (click)="hebrew()">Hebrew</button>
     <button type="button" id="lose" (click)="lose.set(!lose())">Lose</button>
     <button type="button" id="reword" (click)="reword()">Reword</button>
+    <button type="button" id="late" (click)="late()">Reword, unheard</button>
+    <button type="button" id="load" (click)="page.set(words)">Load the words</button>
+    <p id="words">Version {{ page() }}</p>
     @for (line of lines(); track line.id) {
-      <section [id]="line.id"><primal-signature [line]="line" [sign]="sign" /></section>
+      <section [id]="line.id"><primal-signature [line]="line" [wordsVersion]="page()" [sign]="sign" /></section>
     }
     <primal-seal [sealed]="sealed()" />
   `,
@@ -18,6 +21,9 @@ import { PRIMAL_CELLS, PRIMAL_CONTENT, PrimalMark, PrimalPreferences, PrimalSeal
 export class EarlySign {
   private readonly preferences = inject(PrimalPreferences);
   protected readonly lose = signal(false);
+  /** The version of the words, on the server and on the page. */
+  protected words = 1;
+  protected readonly page = signal(1);
   protected readonly lines = signal([this.line('ada', 'Ada Shapiro'), this.line('dana', 'Dana Levi')]);
   protected readonly sealed = computed<PrimalSealed | null>(() => (this.lines().every((l) => l.signed) ? { at: '2026-11-03T09:14:00', reference: '7F3A 91C2' } : null));
 
@@ -26,8 +32,8 @@ export class EarlySign {
     await new Promise((r) => setTimeout(r, 50));
     if (this.lose()) throw new Error('lost');
     const now = this.lines().find((l) => l.id === seen.id)!;
-    if (now.signed || now.version !== seen.version) return now;
-    const signed = { ...now, signed: { mark, at: '2026-11-03T09:12:00' } };
+    if (now.signed || this.words !== seen.version) return { ...now, version: this.words };
+    const signed = { ...now, version: this.words, signed: { mark, at: '2026-11-03T09:12:00' } };
     this.lines.update((all) => all.map((l) => (l.id === seen.id ? signed : l)));
     return signed;
   };
@@ -38,7 +44,13 @@ export class EarlySign {
 
   /** New words, which nobody has signed. */
   protected reword(): void {
-    this.lines.update((all) => all.map((l) => ({ ...l, version: l.version + 1, statement: `${l.statement} Again.`, signed: null })));
+    this.page.set(++this.words);
+    this.lines.update((all) => all.map((l) => ({ ...l, version: this.words, statement: `${l.statement} Again.`, signed: null })));
+  }
+
+  /** New words on the server, and the page hasn't heard. The answer to a signature brings only the line. */
+  protected late(): void {
+    this.words++;
   }
 
   private line(id: string, signer: string): PrimalSignatureLine {

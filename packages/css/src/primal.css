@@ -3613,6 +3613,8 @@ summary {
  */
 .pr-signature {
   display: grid;
+  /* Never wider than its place, whatever is written in it. */
+  grid-template-columns: minmax(0, 1fr);
   /* Beside a taller one it keeps its own height: a stretched line would grow wide too. */
   align-content: start;
   justify-items: start;
@@ -3698,12 +3700,34 @@ summary {
   overflow-wrap: anywhere;
 }
 
-input.pr-signature-typed {
+/* The whole sheet is the field. The name stands on the line, and grows upwards when it is long. */
+.pr-signature-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-self: stretch;
+  align-content: end;
+  cursor: text;
+}
+
+.pr-signature-field > * {
+  grid-area: 1 / 1;
+  white-space: pre-wrap;
+}
+
+.pr-signature-field > span {
+  visibility: hidden;
+}
+
+textarea.pr-signature-typed {
   inline-size: 100%;
   block-size: 100%;
-  padding-block-start: 25%;
+  min-block-size: 0;
+  margin: 0;
   border: 0;
   background-color: transparent;
+  color: inherit;
+  overflow: hidden;
+  resize: none;
 }
 
 .pr-signature-name {

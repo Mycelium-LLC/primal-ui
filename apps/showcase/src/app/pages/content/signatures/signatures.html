@@ -8,15 +8,16 @@
 <p>Sign as Ada, then as Dana. Draw, or type a name. Nothing is saved anywhere.</p>
 <section class="pr-signatures-sheet" aria-label="Website agreement">
   <h3>Website agreement</h3>
-  <p>{{ words() }}</p>
+  <p>{{ agreement().words }}</p>
   <div class="pr-grid" style="--pr-grid-min: 18rem">
-    @for (line of lines(); track line.id) {
-      <primal-signature [line]="line" [sign]="sealed() ? null : sign" />
+    @for (line of agreement().lines; track line.id) {
+      <primal-signature [line]="line" [wordsVersion]="agreement().version" [sign]="sealed() ? null : sign" />
     }
   </div>
   <primal-seal [sealed]="sealed()" />
 </section>
 <div class="pr-inline" data-gap="component">
+  <primal-field label="Tell this page late"><input primalControl type="checkbox" [checked]="late()" (change)="late.set(!late())" /></primal-field>
   <primal-field label="Lose signatures on their way"><input primalControl type="checkbox" [checked]="losing()" (change)="losing.set(!losing())" /></primal-field>
   <button primalButton type="button" [unavailable]="sealed() ? 'It is sealed, so its words can\'t change.' : null" (click)="reword()">Change the Agreement</button>
   <button primalButton type="button" emphasis="quiet" (click)="again()">Start Again</button>
@@ -25,14 +26,14 @@
 <h2>What happens when the document changes</h2>
 <ul>
   <li><strong>Before someone signs</strong>, the part says that the document has changed, keeps what they drew, and waits a second before it can be signed.</li>
-  <li><strong>While a signature is on its way</strong>, your server refuses it, because it was to the older words. The part says so.</li>
+  <li><strong>Before the page has heard</strong>, or while a signature is on its way, your server refuses it, because it was to the older words. The part says so. Until the new words are on the page, nobody can sign them.</li>
   <li><strong>After someone signed</strong>, their line opens again. A signature never carries over to words the person hasn't read.</li>
 </ul>
 
 <h2>How each line looks</h2>
 <div class="pr-grid" style="--pr-grid-min: 18rem">
   @for (line of others; track line.id) {
-    <primal-signature [line]="line" />
+    <primal-signature [line]="line" [wordsVersion]="1" />
   }
 </div>
 

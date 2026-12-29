@@ -466,7 +466,7 @@ async function sign(engine, browser) {
       other: at.locator('.pr-signature-other'),
       ink: () => pad.locator('path').getAttribute('d'),
       state: (state) => page.locator(`#${who} primal-signature[data-state="${state}"]`).waitFor().then(() => true, () => false),
-      says: (words) => at.getByText(words).first().waitFor().then(() => true, () => false),
+      says: (words) => at.getByText(words).filter({ visible: true }).first().waitFor().then(() => true, () => false),
       draw: async (asleep = false) => {
         const { x, y, width, height } = await box();
         await page.mouse.move(x + width * 0.1, y + height * 0.8);
@@ -544,7 +544,7 @@ async function sign(engine, browser) {
   // From the keyboard, each key twice.
   await dana.other.focus();
   await page.keyboard.press('Enter');
-  await page.waitForFunction(() => document.activeElement?.matches('#dana input'));
+  await page.waitForFunction(() => document.activeElement?.matches('#dana textarea'));
   await page.keyboard.press('Enter');
   await page.keyboard.type('Dana Levi');
   await page.keyboard.press('Enter');
@@ -557,13 +557,52 @@ async function sign(engine, browser) {
   must('a typed name was not sent as typed, once', (await did()).slice(2).join() === 'dana typed Dana Levi');
   must('there is no seal once everyone signed', await page.locator('.pr-seal[data-new]').waitFor().then(() => true, () => false));
 
+  // The page still shows the old words, and only the answer knows: nothing is signed until the new ones are there and a second has passed.
+  await page.locator('#reword').click();
+  await page.waitForTimeout(1050);
+  await ada.draw();
+  await page.locator('#late').click();
+  let sent = (await did()).length;
+  await ada.button.click();
+  must("it doesn't say that the new words aren't here", await ada.says("The new words aren't on this page yet"));
+  must('it was not sent once', (await did()).length === ++sent);
+  await page.waitForTimeout(1050);
+  await ada.button.click({ force: true });
+  await page.keyboard.press('Escape');
+  must('it sent a signature to words that are not on the page', (await did()).length === sent);
+  await page.locator('#load').click();
+  must("it doesn't ask to read the words that came", await ada.says('Read it again before you sign.'));
+  await ada.button.click({ force: true });
+  await page.keyboard.press('Escape');
+  must('it signed words that had just come', (await did()).length === sent);
+  await page.waitForTimeout(1050);
+  await ada.button.click();
+  must('it is not signed once the words are read', await ada.state('signed'));
+  must('it was not sent once more', (await did()).length === sent + 1);
+
+  // On the narrowest phone, with a long name: all of it is in sight, before and after.
+  await page.locator('#reword').click();
+  await page.waitForTimeout(1050);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await ada.other.click();
+  await page.keyboard.type('Wilhelmina Alexandrovna van der Hoeven-Montgomery Featherstonehaugh the Younger');
+  const cut = () => ada.at.evaluate((el) => {
+    const name = el.querySelector('textarea, bdi.pr-signature-typed');
+    return Math.max(name.scrollHeight - name.clientHeight, name.scrollWidth - name.clientWidth, document.documentElement.scrollWidth - innerWidth);
+  });
+  must(`${await cut()} px of a long name can't be seen while it is typed`, (await cut()) <= 1);
+  await ada.button.click();
+  must('a long name is not signed', await ada.state('signed'));
+  must(`a long name is ${await cut()} px too wide once signed`, (await cut()) <= 1);
+  await page.setViewportSize({ width: 390, height: 844 });
+
   // Again in Hebrew. A double click goes over to typing, and stays there.
   await page.locator('#hebrew').click();
   await page.locator('#reword').click();
   must('the seal stayed on new words', await page.locator('.pr-seal').waitFor({ state: 'detached' }).then(() => true, () => false));
   await page.waitForTimeout(1050);
   await ada.other.dblclick();
-  must('a double click went to typing and back', await ada.at.locator('input').waitFor().then(() => true, () => false));
+  must('a double click went to typing and back', await ada.at.locator('textarea').waitFor().then(() => true, () => false));
   await ada.other.click();
   await ada.draw();
   must('the page is wider than the phone', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -592,6 +631,84 @@ async function sign(engine, browser) {
     await phone.close();
   }
   console.log(`${engine}: an agreement is signed by hand and by keyboard`);
+}
+
+/**
+ * Every button of a signature line, in every state it can be in, pressed once and twice: with the pointer fast and slowly, with Enter and
+ * with the space bar. After two presses the server has what it has after one.
+ */
+async function onceAndTwice(browser) {
+  const states = {
+    empty: async () => {},
+    drawn: async (at) => at.draw(),
+    'typing, empty': async (at) => at.other.click(),
+    typed: async (at) => (await at.other.click(), at.page.keyboard.type('Ada')),
+    lost: async (at) => (await at.draw(), await at.page.locator('#lose').click(), await at.sign.click(), await at.says("We couldn't confirm"), at.page.locator('#lose').click()),
+    'lost, typed': async (at) => (await states.typed(at), await at.page.locator('#lose').click(), await at.sign.click(), await at.says("We couldn't confirm"), at.page.locator('#lose').click()),
+    'just changed': async (at) => (await at.draw(), await at.page.locator('#reword').click(), at.says('has changed')),
+    'changed and read': async (at) => (await states['just changed'](at), at.page.waitForTimeout(1050)),
+    'new words not here': async (at) => (await at.draw(), await at.page.locator('#late').click(), await at.sign.click(), at.says("aren't on this page yet")),
+    'new words just here': async (at) => (await states['new words not here'](at), await at.page.locator('#load').click(), at.says('Read it again before you sign.')),
+  };
+  const ways = {
+    'a double click': async (page, x, y, times) => page.mouse.click(x, y, { clickCount: times, delay: 10 }),
+    'two slow clicks': async (page, x, y, times) => {
+      for (let i = 0; i < times; i++) {
+        await page.mouse.click(x, y);
+        await page.waitForTimeout(350);
+      }
+    },
+    'Enter': async (page, _x, _y, times) => {
+      for (let i = 0; i < times; i++) await page.keyboard.press('Enter');
+    },
+    'the space bar': async (page, _x, _y, times) => {
+      for (let i = 0; i < times; i++) await page.keyboard.press('Space');
+    },
+  };
+  const cases = Object.keys(states).flatMap((state) => ['sign', 'other', 'clear'].flatMap((button) => Object.keys(ways).map((way) => ({ state, button, way }))));
+  let done = 0;
+  const after = async (page, { state, button, way }, times) => {
+    await page.goto(`${address}sign`);
+    await page.waitForFunction(() => document.querySelector('#ada .pr-signature-sign')?.disabled === false);
+    const ada = page.locator('#ada');
+    await states[state]({
+      page,
+      sign: ada.locator('.pr-signature-sign'),
+      other: ada.locator('.pr-signature-other'),
+      says: (words) => ada.getByText(words).filter({ visible: true }).first().waitFor(),
+      draw: async () => {
+        const { x, y, width, height } = await ada.locator('.pr-signature-line').evaluate((el) => (el.scrollIntoView({ block: 'center' }), el.getBoundingClientRect().toJSON()));
+        await page.mouse.move(x + width * 0.1, y + height * 0.8);
+        await page.mouse.down();
+        for (const [across, down] of [[0.3, 0.2], [0.6, 0.8], [0.9, 0.3]]) await page.mouse.move(x + width * across, y + height * down, { steps: 4 });
+        await page.mouse.up();
+      },
+    });
+    // A button stays busy for a moment after its work, and a press then does nothing.
+    await page.waitForFunction(() => !document.querySelector('#ada [aria-busy="true"]'));
+    const target = ada.locator(`.pr-signature-${button}`);
+    if (!(await target.isVisible())) return null;
+    const { x, y, width, height } = await target.evaluate((el) => (el.scrollIntoView({ block: 'center' }), el.focus({ preventScroll: true }), el.getBoundingClientRect().toJSON()));
+    // A press that lands beside the button would leave the same after one as after two, and prove nothing.
+    if (!(await target.evaluate((el, [x, y]) => el.contains(document.elementFromPoint(x, y)), [x + width / 2, y + height / 2]))) problems.push(`chromium, sign, ${state}: ${way} misses ${button}`);
+    await ways[way](page, x + width / 2, y + height / 2, times);
+    await page.waitForTimeout(250);
+    return page.evaluate(() => JSON.stringify([globalThis.did, ...[...document.querySelectorAll('primal-signature')].map((el) => el.dataset.state)]));
+  };
+  await Promise.all([0, 1, 2, 3].map(async () => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    for (let one = cases.shift(); one; one = cases.shift()) {
+      const once = await after(page, one, 1);
+      if (once === null) continue;
+      const again = await after(page, one, 2);
+      done++;
+      if (once !== again) problems.push(`chromium, sign, ${one.state}: ${one.way} on ${one.button} leaves ${again}, and one press ${once}`);
+    }
+    await context.close();
+  }));
+  console.log(`chromium: ${done} presses on a signature line, once and twice`);
 }
 
 async function second(engine, browser, [width, height]) {
@@ -800,6 +917,7 @@ try {
       await extras(engine, browser);
       await term(engine, browser);
       await sign(engine, browser);
+      if (engine === 'chromium') await onceAndTwice(browser);
       const twice = await Promise.all(WINDOWS.map((size) => second(engine, browser, size)));
       console.log(`${engine}: ${twice.reduce((a, b) => a + b, 0)} pressed twice, at ${WINDOWS.length} sizes`);
     }

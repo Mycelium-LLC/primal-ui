@@ -77,11 +77,12 @@ const without = <T>(all: Readonly<Record<string, T>>, id: string): Readonly<Reco
  * pen or the mouse, or type their name, which works from the keyboard. The button names what they
  * sign. Then the line says how and when it was signed.
  *
- *   <primal-signature [(line)]="ada" [sign]="sign" />      this person signs here
- *   <primal-signature [line]="dana" />                     someone else does
+ *   <primal-signature [(line)]="ada" [wordsVersion]="agreement().version" [sign]="sign" />      this person signs here
+ *   <primal-signature [line]="dana()" [wordsVersion]="agreement().version" />                   someone else does
  *
  * One rule holds it together: a line only moves forward. Newer words stand over older ones, and
- * signed stands over unsigned for the same words.
+ * signed stands over unsigned for the same words. And it signs only while the words on the page are
+ * the line's own: an answer can bring a newer line before your page has the newer words.
  *
  *   yours     Theirs to sign. What they draw or type stays theirs until they press.
  *   waiting   Someone else's.
@@ -112,7 +113,11 @@ const without = <T>(all: Readonly<Record<string, T>>, id: string): Readonly<Reco
         }
       } @else if (state() === 'yours') {
         @if (typing()) {
-          <input class="pr-signature-typed" type="text" autocomplete="name" autocapitalize="words" spellcheck="false" dir="auto" [attr.maxlength]="longest" [attr.aria-label]="words().signatureName" [readOnly]="sending()" [value]="name()" (input)="write($any($event.target).value)" (keydown.enter)="$event.preventDefault()" />
+          <!-- A long name goes on to the next line, so all of what is signed is in sight. The copy behind the field gives it its height. -->
+          <label class="pr-signature-field">
+            <span class="pr-signature-typed" dir="auto" aria-hidden="true">{{ name() }}&#8203;</span>
+            <textarea class="pr-signature-typed" rows="1" autocomplete="name" autocapitalize="words" enterkeyhint="done" spellcheck="false" dir="auto" [attr.maxlength]="longest" [attr.aria-label]="words().signatureName" [readOnly]="sending()" [value]="name()" (input)="write($any($event.target))" (keydown.enter)="$event.preventDefault()"></textarea>
+          </label>
         } @else {
           <!-- A press here is only ever a line. Left alone, Chromium takes a fast stroke for a flick of the page and swallows the next tap, on Sign,
                and WebKit drags what is selected somewhere on the page, and the line stops. -->
@@ -127,6 +132,9 @@ const without = <T>(all: Readonly<Record<string, T>>, id: string): Readonly<Reco
     <p class="pr-signature-name"><bdi>{{ shown().signer }}</bdi></p>
     @if (state() === 'signed') {
       <p class="pr-status" data-state="positive"><span>{{ words().signedHow(how(), when()) }}</span></p>
+      @if (apart()) {
+        <primal-alert tone="warning" [title]="words().signedOther" [live]="true"><p>{{ words().signedOtherHelp }}</p></primal-alert>
+      }
     } @else if (state() === 'waiting') {
       <p class="pr-status" data-state="neutral"><span>{{ words().waitingToSign(shown().signer) }}</span></p>
     } @else {
@@ -137,7 +145,9 @@ const without = <T>(all: Readonly<Record<string, T>>, id: string): Readonly<Reco
         <button primalButton type="button" emphasis="quiet" class="pr-signature-clear" [attr.data-empty]="typing() || !strokes().length ? '' : null" [unavailable]="sending() ? words().signSending : null" (click)="clear()">{{ words().clearSignature }}</button>
       </div>
       <!-- Under the buttons, so that nothing moves to where someone is about to press. -->
-      @if (change(); as how) {
+      @if (!sending() && apart(); as which) {
+        <primal-alert tone="warning" [title]="words().signChanged" [live]="true"><p>{{ which === 'words' ? words().signWordsBehind : words().signLineBehind }}</p></primal-alert>
+      } @else if (change(); as how) {
         <primal-alert tone="warning" [title]="words().signChanged" [live]="true"><p>{{ how === 'meanwhile' ? words().signChangedMeanwhile : words().signChangedHelp }}</p></primal-alert>
       }
       @if (problem(); as sent) {
@@ -157,6 +167,11 @@ export class PrimalSignature {
 
   /** The line as your app has it. Keep it current: the words can change, and others sign, while the page is open. */
   readonly line = input.required<PrimalSignatureLine>();
+  /**
+   * The version of the words this page shows: the ones being signed. Take it from the data the words themselves come from, never from the
+   * line. While it isn't the line's version, nothing can be signed here.
+   */
+  readonly wordsVersion = input.required<number>();
   /** The line that came back from signing here, for [(line)]. */
   readonly lineChange = output<PrimalSignatureLine>();
   /**
@@ -192,6 +207,13 @@ export class PrimalSignature {
   protected readonly problem = computed(() => (this.sending() ? undefined : this.unconfirmed()[this.key()]));
   protected readonly state = computed<'yours' | 'waiting' | 'signed'>(() => (this.shown().signed ? 'signed' : this.sign() ? 'yours' : 'waiting'));
 
+  /** What is behind when the words on the page aren't the ones this line is about: the words, or the line. */
+  protected readonly apart = computed<'words' | 'line' | null>(() => {
+    const line = versionOf(this.shown());
+    const words = Number(this.wordsVersion() ?? NaN);
+    return line === words ? null : line < words ? 'line' : 'words';
+  });
+
   private readonly mark = computed(() => this.shown().signed?.mark as Partial<{ how: string; path: string; name: string }> | undefined);
   protected readonly typed = computed(() => (this.mark()?.how === 'typed' ? tidy(this.mark()!.name) : ''));
   protected readonly drawn = computed(() => (this.mark()?.how === 'drawn' ? this.mark()!.path : ''));
@@ -217,6 +239,8 @@ export class PrimalSignature {
   protected readonly missing = computed(() => {
     const words = this.words();
     if (this.sending()) return null;
+    const apart = this.apart();
+    if (apart) return apart === 'words' ? words.signWordsBehind : words.signLineBehind;
     if (this.held()) return words.signChangedHelp;
     if (this.typing()) return tidy(this.name()) ? null : words.nameMissing;
     // A dot or a slip of the finger isn't a signature.
@@ -238,17 +262,18 @@ export class PrimalSignature {
       untracked(() => this.learn(line));
     });
     /** What each line said when it was last on screen. */
-    const read = new Map<string, PrimalSignatureLine>();
+    const read = new Map<string, { readonly line: PrimalSignatureLine; readonly apart: boolean }>();
     let last: string | undefined;
     effect(() => {
       const now = this.latest();
       const key = this.key();
       const flight = this.flights()[key];
+      const apart = !!this.apart();
       // Still on its way: it stays as it was pressed.
       if (this.flight()) return;
       untracked(() => {
         const before = read.get(key);
-        read.set(key, now);
+        read.set(key, { line: now, apart });
         if (flight) this.flights.update((all) => without(all, key));
         if (last !== undefined && last !== key) {
           this.pen = null;
@@ -257,7 +282,9 @@ export class PrimalSignature {
           this.held.set(false);
         }
         last = key;
-        if (before && over(now, before)) this.moved(now, !!flight || !!this.unconfirmed()[key]);
+        if (before && over(now, before.line)) this.moved(now, !!flight || !!this.unconfirmed()[key]);
+        // The words are here now, and nobody has read them yet.
+        else if (before?.apart && !apart && !now.signed && this.sign()) this.hold(this.change() ?? 'changed');
       });
     });
     if (isDevMode()) {
@@ -282,6 +309,14 @@ export class PrimalSignature {
     if (known !== line && !(known && over(known, line))) this.known.update((all) => ({ ...all, [line.id]: line }));
   }
 
+  /** Other words are on the page: a press already on its way signs nothing. */
+  private hold(change: 'changed' | 'meanwhile'): void {
+    this.change.set(change);
+    this.held.set(true);
+    clearTimeout(this.holding);
+    this.holding = setTimeout(() => this.held.set(false), HOLD);
+  }
+
   /** Something newer stands now. `sent` when this person had signed what stood before. */
   private moved(now: PrimalSignatureLine, sent: boolean): void {
     this.pen = null;
@@ -290,10 +325,7 @@ export class PrimalSignature {
     if (!now.signed) {
       // New words. What was drawn or typed stays, and signs nothing until it is pressed again.
       if (!this.sign()) return;
-      this.change.set(sent ? 'meanwhile' : 'changed');
-      this.held.set(true);
-      clearTimeout(this.holding);
-      this.holding = setTimeout(() => this.held.set(false), HOLD);
+      this.hold(sent ? 'meanwhile' : 'changed');
       return;
     }
     clearTimeout(this.holding);
@@ -328,6 +360,9 @@ export class PrimalSignature {
     // `signed` has to be said, null included: a reply without it would read as a refusal.
     const counts = !!now && now.id === id && Number.isFinite(Number(now.version ?? NaN)) && (now.signed === null || !!now.signed?.mark);
     if (now && !counts && isDevMode()) console.error(`primal-signature "${id}": the answer came back without this line's id, version and signed, so nobody can tell what stands. Hand back the whole line.`);
+    if (counts && now!.signed && versionOf(now!) > versionOf(seen) && isDevMode()) {
+      console.error(`primal-signature "${id}": version ${seen.version} was handed over, and version ${now!.version} came back signed, which this person may never have read. On your server, sign nothing when the version handed over isn't the version now.`);
+    }
     const here = this.key() === key;
     if (counts) {
       const newer = over(now!, this.known()[id] ?? seen);
@@ -381,8 +416,10 @@ export class PrimalSignature {
     this.host.querySelector<HTMLElement>('.pr-signature-other')?.focus({ preventScroll: true });
   }
 
-  protected write(name: string): void {
-    this.edit({ name });
+  protected write(field: HTMLTextAreaElement): void {
+    // A name is one line, also when it is pasted, or comes from a keyboard that doesn't say which key was pressed.
+    if (/[\r\n]/.test(field.value)) field.value = field.value.replace(/[\r\n]+/g, ' ');
+    this.edit({ name: field.value });
   }
 
   private edit(change: Partial<Draft>): void {
@@ -399,7 +436,7 @@ export class PrimalSignature {
     if (!this.typing()) return;
     // Within the press itself: an iPhone opens its keyboard only then, and no letter is lost to someone fast.
     this.view.detectChanges();
-    this.host.querySelector('input')?.focus({ preventScroll: true });
+    this.host.querySelector('textarea')?.focus({ preventScroll: true });
   }
 
   protected down(event: PointerEvent): void {

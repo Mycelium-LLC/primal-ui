@@ -138,6 +138,12 @@ export interface PrimalWords {
   readonly signChangedHelp: string;
   /** It changed after the person signed, and before the signature was in. */
   readonly signChangedMeanwhile: string;
+  /** The line is about newer words than the page shows, or about older ones. */
+  readonly signWordsBehind: string;
+  readonly signLineBehind: string;
+  /** A signature that belongs to other words than the page shows. */
+  readonly signedOther: string;
+  readonly signedOtherHelp: string;
   readonly signFailed: string;
   readonly signFailedHelp: string;
   /** The server heard it and signed nothing. */
@@ -271,7 +277,11 @@ export const primalEnglish: PrimalLanguage = {
     waitingToSign: (person) => `Waiting for ${person} to sign`,
     signChanged: 'The document has changed',
     signChangedHelp: 'Read it again before you sign.',
-    signChangedMeanwhile: "It changed while your signature was on its way, and you haven't signed what it says now. Read it again before you sign.",
+    signChangedMeanwhile: "Your signature was for what it said before, and you haven't signed what it says now. Read it again before you sign.",
+    signWordsBehind: "The new words aren't on this page yet, and you haven't signed them. Wait a moment, or reload the page to read them.",
+    signLineBehind: "The words on this page are new, and this place to sign isn't ready for them yet. Wait a moment, or reload the page.",
+    signedOther: 'This signature is for another version',
+    signedOtherHelp: "It wasn't given to the words on this page. Reload the page to see where this stands.",
     signFailed: "We couldn't confirm your signature",
     signFailedHelp: 'It may not have arrived. Try again in a moment, or reload the page to see where this stands.',
     signRefused: "Your signature wasn't taken",
@@ -393,7 +403,11 @@ export const primalHebrew: PrimalLanguage = {
     waitingToSign: (person) => `ממתין לחתימה של ${person}`,
     signChanged: 'המסמך השתנה',
     signChangedHelp: 'כדאי לקרוא אותו שוב לפני שחותמים.',
-    signChangedMeanwhile: 'הוא השתנה בזמן שהחתימה שלך הייתה בדרך, ועל הנוסח החדש עוד לא חתמת. כדאי לקרוא אותו שוב לפני שחותמים.',
+    signChangedMeanwhile: 'החתימה שלך הייתה על הנוסח הקודם, ועל הנוסח החדש עוד לא חתמת. כדאי לקרוא אותו שוב לפני שחותמים.',
+    signWordsBehind: 'הנוסח החדש עוד לא מופיע בדף, ועוד לא חתמת עליו. אפשר לחכות רגע, או לטעון את הדף מחדש ולקרוא אותו.',
+    signLineBehind: 'הנוסח בדף חדש, ועוד אי אפשר לחתום עליו כאן. אפשר לחכות רגע, או לטעון את הדף מחדש.',
+    signedOther: 'החתימה הזאת היא על נוסח אחר',
+    signedOtherHelp: 'היא לא ניתנה על מה שכתוב בדף הזה. אפשר לטעון את הדף מחדש ולראות מה המצב.',
     signFailed: 'לא ברור אם החתימה שלך התקבלה',
     signFailedHelp: 'ייתכן שהיא לא הגיעה. אפשר לנסות שוב בעוד רגע, או לטעון את הדף מחדש ולראות מה המצב.',
     signRefused: 'החתימה שלך לא התקבלה',

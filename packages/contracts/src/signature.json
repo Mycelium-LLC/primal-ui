@@ -15,6 +15,8 @@
     "A signature is handed over with the line exactly as it was on screen: its statement and its version.",
     "A line only moves forward: newer words stand over older ones, and signed stands over unsigned for the same words. Data that is behind, or an old reply that comes late, changes nothing.",
     "What someone draws or types belongs to their line. When [sign] moves to another person's line it is out of sight, and it is there again when they come back while the page is open.",
+    "[wordsVersion] is the version of the words the page shows. While it isn't the line's version, nothing can be signed: the button and a notice say that the new words aren't on the page yet. When they arrive, it asks the person to read them and waits a second.",
+    "A signature to another version than the words on the page is shown with a notice that says so.",
     "When the words change while someone is here, it says so, keeps what they drew or typed, and holds its button for a second, so a press already on its way doesn't sign what nobody has read.",
     "When no reply comes, or one without this line's id, version and signed, the signature is unknown and said to be. It can be sent again.",
     "A reply with the same version and no signature means that your server heard it and signed nothing, and it says that the signature wasn't taken.",
@@ -35,8 +37,10 @@
     "Not confirmed",
     "Not taken",
     "Changed",
+    "Changed, and the new words aren't on the page yet",
     "Waiting for someone else",
-    "Signed"
+    "Signed",
+    "Signed, to another version than the page shows"
   ],
   "accessibility": [
     "Typing the name does everything drawing does, so nobody needs a pointer to sign.",
@@ -47,7 +51,7 @@
     "The strokes take the text's colour, in dark and in high contrast too. Each action is a button of full size."
   ],
   "failures": [
-    "Never signs words that weren't on the screen.",
+    "Never signs a version other than the one your page says it shows.",
     "Never signs from drawing, typing or Enter alone.",
     "Never shows a signature your server doesn't have.",
     "Never says that a signature wasn't sent when nobody knows.",
@@ -58,6 +62,8 @@
     "Put it right after the words being signed, on the same page.",
     "Write the statement as the person's own sentence: \"I agree to this agreement as written above.\"",
     "Give [sign] only to the person who signs on that line, and check it on your server: take the signer from who is signed in, never from the page.",
+    "Take [wordsVersion] from the same data as the words themselves, never from the line, and load the two together. It is how the part knows what the person has in front of them.",
+    "When [sign] is answered with newer words, put the whole document in your data, words and version and lines, and not only the line. Until the words arrive, nobody can sign them.",
     "On your server: when the version handed over isn't the version now, sign nothing and hand back the line as it stands. When the same person signs the same version again, hand back the signature you already have.",
     "On your server: keep the exact words that were signed with the signature, who signed, and your own clock's time. The part keeps none of it.",
     "On your server: count version up by one with every change to the words, and clear every signature with it. Other people signing doesn't change the version.",
@@ -68,6 +74,7 @@
   "dont": [
     "Telling people that a signature drawn here is legally binding, or proves who signed. The part draws it. What it is worth depends on what your server knows and keeps, and on the law.",
     "A signature where a button is enough. Signing asks for a moment of attention, so keep it for what deserves one.",
+    "[wordsVersion]=\"line.version\". Then the part can't see that the page still shows the old words, and someone signs what they never read.",
     "One line for several people.",
     "A handwriting font for a typed name, unless you also keep the words that say it was typed."
   ],
@@ -140,7 +147,7 @@
   },
   "usage": {
     "import": "import { PRIMAL_CELLS, PrimalMark, PrimalSignatureLine } from '@myceliumllc/primal-angular';",
-    "markup": "<!-- The person who is here signs on their line. -->\n<primal-signature [(line)]=\"ada\" [sign]=\"sign\" />\n<!-- Everyone else's can only be read. -->\n<primal-signature [line]=\"dana()\" />"
+    "markup": "<!-- The person who is here signs on their line. -->\n<primal-signature [(line)]=\"ada\" [wordsVersion]=\"agreement().version\" [sign]=\"sign\" />\n<!-- Everyone else's can only be read. -->\n<primal-signature [line]=\"dana()\" [wordsVersion]=\"agreement().version\" />"
   },
   "example": "/content/signatures"
 }

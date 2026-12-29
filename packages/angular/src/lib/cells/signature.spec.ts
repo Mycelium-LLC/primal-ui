@@ -22,10 +22,12 @@ class Server {
   }
 }
 
-@Component({ imports: [PRIMAL_CELLS], template: `<primal-signature [line]="line()" [sign]="mine() ? sign : null" (lineChange)="took($event)" />` })
+@Component({ imports: [PRIMAL_CELLS], template: `<primal-signature [line]="line()" [wordsVersion]="words() ?? line().version" [sign]="mine() ? sign : null" (lineChange)="took($event)" />` })
 class Host {
   readonly preferences = inject(PrimalPreferences);
   readonly line = signal(START);
+  /** The version of the words on the page, when they came another way than the line. */
+  readonly words = signal<number | null>(null);
   readonly mine = signal(true);
   readonly server = new Server();
   keep = true;
@@ -83,7 +85,7 @@ describe('PrimalSignature', () => {
     const button = (name: string) => [...part.querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!;
     const press = (name: string) => (button(name).focus(), button(name).click());
     const type = (name: string) => {
-      const box = part.querySelector('input')!;
+      const box = part.querySelector('textarea')!;
       box.value = name;
       box.dispatchEvent(new Event('input', { bubbles: true }));
     };
@@ -117,7 +119,7 @@ describe('PrimalSignature', () => {
     const { host, part, settle, press, type, says } = await start();
     press('Type Name Instead');
     await settle();
-    const field = part.querySelector('input')!;
+    const field = part.querySelector('textarea')!;
     expect(document.activeElement).toBe(field);
     type('  Ada   Shapiro ');
     const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
@@ -186,7 +188,7 @@ describe('PrimalSignature', () => {
     expect(ink()).toBe(drawn);
     press('Type Name Instead');
     await settle();
-    expect(part.querySelector('input')!.value).toBe('Ada');
+    expect(part.querySelector('textarea')!.value).toBe('Ada');
   });
 
   it('asks to read again when the words change, keeps the drawing, and holds a press on its way', async () => {
@@ -217,7 +219,77 @@ describe('PrimalSignature', () => {
     expect(host.server.taken).toHaveLength(0);
     expect(part.dataset['state']).toBe('yours');
     expect(says()).toContain('I agree to the new price.');
-    expect(says()).toContain('It changed while your signature was on its way');
+    expect(says()).toContain('Your signature was for what it said before');
+  });
+
+  it('signs nothing while the page still shows the old words, and waits a second once the new ones are there', async () => {
+    const { host, part, settle, draw, press, says, ink } = await start((host) => host.words.set(3));
+    draw();
+    await settle();
+    const drawn = ink();
+    host.server.reword('I agree to the new price.');
+    press(SIGN);
+    await settle(60);
+    // The answer brought the new line, and the words above are still the old ones.
+    expect(says()).toContain("The new words aren't on this page yet");
+    await settle(1050);
+    press(SIGN);
+    await settle(60);
+    expect(host.sent).toHaveLength(1);
+    expect(host.server.taken).toHaveLength(0);
+    host.words.set(4);
+    await settle();
+    expect(says()).toContain('Read it again before you sign.');
+    expect(says()).not.toContain("aren't on this page yet");
+    press(SIGN);
+    await settle(60);
+    expect(host.sent).toHaveLength(1);
+    expect(ink()).toBe(drawn);
+    await settle(1050);
+    press(SIGN);
+    await settle(60);
+    expect(host.server.taken.map((l) => l.version)).toEqual([4]);
+    expect(part.dataset['state']).toBe('signed');
+    expect(says()).not.toContain('This signature is for another version');
+  });
+
+  it('signs nothing on a line that is behind the words on the page, or beside words without a version', async () => {
+    const { host, settle, draw, press, says } = await start((host) => host.words.set(4));
+    draw();
+    await settle();
+    expect(says()).toContain("this place to sign isn't ready for them yet");
+    press(SIGN);
+    host.words.set(undefined as unknown as number);
+    await settle();
+    host.words.set(NaN);
+    await settle();
+    press(SIGN);
+    await settle(60);
+    expect(host.sent).toHaveLength(0);
+  });
+
+  it('says so when a signature belongs to other words than the page shows, and when a server signed newer ones', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { host, part, settle, draw, press, says } = await start((host) => host.words.set(3));
+    host.way = async () => ({ ...START, version: 4, signed: { mark: { how: 'typed', name: 'Ada' }, at: 1 } });
+    draw();
+    await settle();
+    press(SIGN);
+    await settle(20);
+    expect(part.dataset['state']).toBe('signed');
+    expect(says()).toContain('This signature is for another version');
+    expect(error.mock.calls.join()).toContain('version 3 was handed over, and version 4 came back signed');
+    error.mockRestore();
+  });
+
+  it('keeps a long name in sight and on one line, however it is entered', async () => {
+    const { part, settle, press, type } = await start();
+    press('Type Name Instead');
+    await settle();
+    type('Ada\r\nShapiro');
+    await settle();
+    expect(part.querySelector('textarea')!.value).toBe('Ada Shapiro');
+    expect(part.querySelector('.pr-signature-field > span')!.textContent).toContain('Ada Shapiro');
   });
 
   it('says so when nothing comes back, keeps the drawing, and the data can say that it arrived', async () => {
@@ -351,7 +423,7 @@ describe('PrimalSignature', () => {
     await settle();
     expect(part.dataset['state']).toBe('waiting');
     expect(says()).toContain('Waiting for Ada Shapiro to sign');
-    expect(part.querySelector('button, input, svg')).toBeNull();
+    expect(part.querySelector('button, textarea, svg')).toBeNull();
     host.mine.set(true);
     await settle();
     expect(ink()).toBe(drawn);
@@ -392,7 +464,7 @@ describe('PrimalSignature', () => {
     let seed = 7;
     const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
     for (let run = 0; run < 8; run++) {
-      const { fixture, host, part, settle, draw, says } = await start();
+      const { fixture, host, part, settle, draw, says } = await start((host) => host.words.set(3));
       const past = [host.server.now];
       const late: (() => void)[] = [];
       const signedBy: string[] = [];
@@ -404,13 +476,14 @@ describe('PrimalSignature', () => {
       }));
       let highest = 0;
       for (let step = 0; step < 40; step++) {
-        const what = random(7);
+        const what = random(8);
         if (what === 0) past.push(host.server.reword(`Words ${run}.${step}`));
         else if (what === 1) host.line.set(host.server.now);
         else if (what === 2) host.line.set(past[random(past.length)]);
         else if (what === 3) late.splice(random(late.length || 1), 1)[0]?.();
+        else if (what === 7) host.words.set(random(3) ? host.server.now.version : past[random(past.length)].version);
         else if (what === 4) { if (part.querySelector('.pr-signature-pad')) draw(); }
-        else { const b = part.querySelector<HTMLButtonElement>('.pr-signature-sign'); if (b) { const read = says(); const n = host.sent.length; b.click(); if (host.sent.length > n) { expect(read).toContain(host.sent[n][1].statement); signedBy.push(host.sent[n][1].statement); } } }
+        else { const b = part.querySelector<HTMLButtonElement>('.pr-signature-sign'); if (b) { const read = says(); const n = host.sent.length; b.click(); if (host.sent.length > n) { expect(host.sent[n][1].version).toBe(host.words()); expect(read).toContain(host.sent[n][1].statement); signedBy.push(host.sent[n][1].statement); } } }
         await settle();
         const on = past.filter((l) => says().includes(l.statement) && (part.dataset['state'] === 'signed') === !!l.signed);
         expect(on.length).toBeGreaterThan(0);
