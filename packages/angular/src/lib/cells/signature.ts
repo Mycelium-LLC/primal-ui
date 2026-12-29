@@ -114,9 +114,10 @@ const without = <T>(all: Readonly<Record<string, T>>, id: string): Readonly<Reco
         @if (typing()) {
           <input class="pr-signature-typed" type="text" autocomplete="name" autocapitalize="words" spellcheck="false" dir="auto" [attr.maxlength]="longest" [attr.aria-label]="words().signatureName" [readOnly]="sending()" [value]="name()" (input)="write($any($event.target).value)" (keydown.enter)="$event.preventDefault()" />
         } @else {
-          <!-- Without the touchstart, Chromium takes a stroke that ends fast for a flick of the page, and swallows the next tap, on Sign. -->
+          <!-- A press here is only ever a line. Left alone, Chromium takes a fast stroke for a flick of the page and swallows the next tap, on Sign,
+               and WebKit drags what is selected somewhere on the page, and the line stops. -->
           <svg class="pr-signature-ink pr-signature-pad" [attr.viewBox]="box" role="img" [attr.aria-label]="strokes().length ? words().signatureDrawn : words().signaturePad"
-            (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up($event)" (pointercancel)="up($event)" (touchstart)="touch($event)"><path [attr.d]="path()" /></svg>
+            (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up($event)" (pointercancel)="up($event)" (touchstart)="only($event)" (mousedown)="only($event)" (dragstart)="only($event)"><path [attr.d]="path()" /></svg>
           @if (!strokes().length) {
             <span class="pr-signature-hint" aria-hidden="true">{{ words().signatureHint }}</span>
           }
@@ -412,6 +413,11 @@ export class PrimalSignature {
 
   protected move(event: PointerEvent): void {
     if (replayed(event) || event.pointerId !== this.pen || this.sending()) return;
+    // Let go where nobody heard it: a line never goes on without a press.
+    if (!(event.buttons & 1)) {
+      this.pen = null;
+      return;
+    }
     const pad = event.currentTarget as Element;
     // Every point the pen went through since the last frame, where the browser keeps them.
     const all = event.getCoalescedEvents?.() ?? [];
@@ -423,7 +429,7 @@ export class PrimalSignature {
     if (!replayed(event) && event.pointerId === this.pen) this.pen = null;
   }
 
-  protected touch(event: TouchEvent): void {
+  protected only(event: Event): void {
     if (!replayed(event)) event.preventDefault();
   }
 

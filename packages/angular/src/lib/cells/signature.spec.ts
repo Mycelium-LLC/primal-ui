@@ -73,7 +73,7 @@ describe('PrimalSignature', () => {
       const el = pad();
       el.setPointerCapture = () => {};
       el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 450, height: 150 }) as DOMRect;
-      el.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId: 1, isPrimary: true, button: 0, ...more }));
+      el.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId: 1, isPrimary: true, button: 0, buttons: 1, ...more }));
     };
     const draw = () => {
       pointer('pointerdown', 20, 80);
@@ -161,9 +161,12 @@ describe('PrimalSignature', () => {
     const one = ink();
     pointer('pointerdown', 5, 5, { pointerId: 2, isPrimary: false });
     pointer('pointermove', 90, 90, { pointerId: 2 });
-    pointer('pointermove', 90, 90);
+    // Let go outside the window, and back: it doesn't draw on.
+    pointer('pointerdown', 80, 20);
+    pointer('pointermove', 90, 90, { buttons: 0 });
+    pointer('pointermove', 20, 90);
     await settle();
-    expect(ink()).toBe(one);
+    expect(ink()).toBe(`${one}M160 40L160 40`);
     press('Clear Signature');
     await settle();
     expect(ink()).toBe('');
