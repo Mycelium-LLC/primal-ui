@@ -50,6 +50,8 @@ interface Draft {
   /** Each stroke is its points, x then y. */
   readonly strokes: readonly (readonly number[])[];
 }
+/** Whether Angular saved this event from before the page was ready, and only plays it again now. The browser's own phases end at 3. */
+const replayed = (event: Event) => event.eventPhase > 3;
 const EMPTY: Draft = { typing: false, name: '', strokes: [] };
 
 /** How long signing waits after the document changes under someone, so a press already on its way doesn't sign it. */
@@ -114,7 +116,7 @@ const without = <T>(all: Readonly<Record<string, T>>, id: string): Readonly<Reco
         } @else {
           <!-- Without the touchstart, Chromium takes a stroke that ends fast for a flick of the page, and swallows the next tap, on Sign. -->
           <svg class="pr-signature-ink pr-signature-pad" [attr.viewBox]="box" role="img" [attr.aria-label]="strokes().length ? words().signatureDrawn : words().signaturePad"
-            (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up($event)" (pointercancel)="up($event)" (touchstart)="$event.preventDefault()"><path [attr.d]="path()" /></svg>
+            (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up($event)" (pointercancel)="up($event)" (touchstart)="touch($event)"><path [attr.d]="path()" /></svg>
           @if (!strokes().length) {
             <span class="pr-signature-hint" aria-hidden="true">{{ words().signatureHint }}</span>
           }
@@ -400,20 +402,16 @@ export class PrimalSignature {
   }
 
   protected down(event: PointerEvent): void {
-    if (this.sending() || this.pen !== null || !event.isPrimary || event.button !== 0) return;
+    // Nobody saw a line from before the page was ready, so none appears later, in the middle of the next one.
+    if (replayed(event) || this.sending() || this.pen !== null || !event.isPrimary || event.button !== 0) return;
     const pad = event.currentTarget as Element;
-    try {
-      pad.setPointerCapture(event.pointerId);
-    } catch {
-      // A press the browser saved from before the page was ready: that pointer has gone.
-      return;
-    }
+    pad.setPointerCapture(event.pointerId);
     this.pen = event.pointerId;
     this.edit({ strokes: primalInkAdd([...this.strokes(), []], [this.at(event, pad)]) });
   }
 
   protected move(event: PointerEvent): void {
-    if (event.pointerId !== this.pen || this.sending()) return;
+    if (replayed(event) || event.pointerId !== this.pen || this.sending()) return;
     const pad = event.currentTarget as Element;
     // Every point the pen went through since the last frame, where the browser keeps them.
     const all = event.getCoalescedEvents?.() ?? [];
@@ -422,7 +420,11 @@ export class PrimalSignature {
   }
 
   protected up(event: PointerEvent): void {
-    if (event.pointerId === this.pen) this.pen = null;
+    if (!replayed(event) && event.pointerId === this.pen) this.pen = null;
+  }
+
+  protected touch(event: TouchEvent): void {
+    if (!replayed(event)) event.preventDefault();
   }
 
   private at(event: PointerEvent, pad: Element): readonly [number, number] {

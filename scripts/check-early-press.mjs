@@ -503,7 +503,8 @@ async function sign(engine, browser) {
   await page.waitForFunction(() => document.querySelector('#ada .pr-signature-sign')?.disabled === false);
 
   // By hand: the line is where the pointer went.
-  if (await ada.ink()) await ada.at.getByRole('button', { name: 'Clear Signature' }).click();
+  await page.waitForTimeout(300);
+  must('a line from before the scripts were ready appeared later', !(await ada.ink()));
   const empty = await ada.box();
   await ada.draw();
   const drawn = await ada.ink();
@@ -512,7 +513,7 @@ async function sign(engine, browser) {
     const path = el.querySelector('.pr-signature-ink path').getBBox();
     return Math.max(Math.abs(path.x - 90), Math.abs(path.x + path.width - 810), Math.abs(path.y - 60), Math.abs(path.y + path.height - 240));
   });
-  must(`the line is ${away} away from where it was drawn`, away < 30);
+  must(`the line is ${away} away from where it was drawn: ${drawn}`, away < 30);
   must('drawing signed something', !(await did()).length);
 
   // Lost, then sent again.
@@ -520,7 +521,7 @@ async function sign(engine, browser) {
   await ada.button.dblclick();
   must("a lost signature isn't said to be unconfirmed", await ada.says("We couldn't confirm your signature"));
   must('a double click sent it twice', (await did()).length === 1);
-  must('the drawing is gone after it was lost', (await ada.ink()) === drawn);
+  must(`the drawing changed after it was lost: ${await ada.ink()}`, (await ada.ink()) === drawn);
   await page.locator('#lose').click();
 
   // New words: it says so, and holds a press that is already on its way.
