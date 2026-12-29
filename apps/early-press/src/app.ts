@@ -5,6 +5,7 @@ import { Route, provideRouter } from '@angular/router';
 import { PRIMAL_ACTIONS, PRIMAL_NAVIGATION } from '@myceliumllc/primal-angular';
 import { Extras } from './extras';
 import { EarlySecond } from './second';
+import { EarlySign } from './sign';
 import { EarlyTerm } from './term';
 import { PAGES } from './pages.mjs';
 
@@ -13,7 +14,7 @@ import { PAGES } from './pages.mjs';
   selector: 'pr-early-press',
   // Room for a reason under each, so it never covers the next one.
   styles: `section { margin-block-end: 6rem; }`,
-  imports: [PRIMAL_ACTIONS, PRIMAL_NAVIGATION, Extras, EarlySecond, EarlyTerm],
+  imports: [PRIMAL_ACTIONS, PRIMAL_NAVIGATION, Extras, EarlySecond, EarlySign, EarlyTerm],
   templateUrl: './cells.html',
 })
 export class App {
@@ -57,7 +58,7 @@ export class App {
 }
 
 /** Only so that the build writes a page for each: the app reads the address itself. */
-const routes = [...PAGES, 'extras', 'term', 'second'].map((path): Route => ({ path, children: [] }));
+const routes = [...PAGES, 'extras', 'term', 'second', 'sign'].map((path): Route => ({ path, children: [] }));
 
 export const appConfig = {
   providers: [provideRouter(routes), provideBrowserGlobalErrorListeners(), provideClientHydration(withEventReplay(), withIncrementalHydration())],

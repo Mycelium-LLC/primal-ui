@@ -1,0 +1,153 @@
+{
+  "$schema": "../schema.json",
+  "id": "signature",
+  "name": "Signature",
+  "layer": "cell",
+  "layerWhy": "It does one whole job, letting one person sign something, from the empty line to the record of how and when they did.",
+  "promise": "You sign only the words you have read, by hand or by typing, and you can see whether your signature arrived.",
+  "expectation": "This is where I sign, and nothing is signed until I press the button that says so.",
+  "evidence": "The button names what is being signed. The line then shows what was drawn or typed, and says how and when. When nothing comes back, it says that it couldn't confirm the signature.",
+  "behaviour": [
+    "With [sign], the person draws on the line with a finger, a pen or the mouse, or types their name. Without it, the line says who still has to sign, or shows their signature.",
+    "Drawing or typing signs nothing. Only the button signs, and Enter in the field doesn't press it.",
+    "What was drawn and what was typed are both kept when going between them. The one on screen is what is sent.",
+    "The button says why it can't sign yet: nothing drawn, only a dot, or no name.",
+    "A signature is handed over with the line exactly as it was on screen: its statement and its version.",
+    "A line only moves forward: newer words stand over older ones, and signed stands over unsigned for the same words. Data that is behind, or an old reply that comes late, changes nothing.",
+    "What someone draws or types belongs to their line. When [sign] moves to another person's line it is out of sight, and it is there again when they come back while the page is open.",
+    "[wordsVersion] is the version of the words the page shows. While it isn't the line's version, nothing can be signed: the button and a notice say that the new words aren't on the page yet. When they arrive, it asks the person to read them and waits a second.",
+    "A signature to another version than the words on the page is shown with a notice that says so.",
+    "When the words change while someone is here, it says so, keeps what they drew or typed, and holds its button for a second, so a press already on its way doesn't sign what nobody has read.",
+    "When no reply comes, or one without this line's id, version and signed, the signature is unknown and said to be. It can be sent again.",
+    "A reply with the same version and no signature means that your server heard it and signed nothing, and it says that the signature wasn't taken.",
+    "A drawing is kept as a path, not a picture: it is as sharp on paper as on a phone, and takes the colour of the text.",
+    "The line keeps its size empty, being signed and signed. A second press where the button was does nothing for a second, whatever moved there."
+  ],
+  "context": "Where a person puts their name to exact words: an agreement, a quote, a delivery, a consent form. Not for a yes or no with nothing to keep: use an approval or a checkbox.",
+  "relationships": [
+    "One for each person who signs. Each has a line of its own, with its own id.",
+    "Show it once nothing is open any more. Until then, hold the way to it back with [unavailable] and its reason: \"Settle every open term first.\"",
+    "A seal comes after the last signature, when your server has closed the document to changes. A signature alone doesn't close anything."
+  ],
+  "states": [
+    "Yours to sign, empty",
+    "Drawing",
+    "Typing",
+    "Sending",
+    "Not confirmed",
+    "Not taken",
+    "Changed",
+    "Changed, and the new words aren't on the page yet",
+    "Waiting for someone else",
+    "Signed",
+    "Signed, to another version than the page shows"
+  ],
+  "accessibility": [
+    "Typing the name does everything drawing does, so nobody needs a pointer to sign.",
+    "The part is a group named \"Signature of\" and the person. The drawing area says that a name can be typed instead.",
+    "After signing, focus goes from the button that is gone to the line, and how and when it was signed is announced.",
+    "Someone else's signature that arrives while the page is open is announced.",
+    "A typed name is text, and a drawn one has a name for a screen reader. The signer's name is always written under it.",
+    "The strokes take the text's colour, in dark and in high contrast too. Each action is a button of full size."
+  ],
+  "failures": [
+    "Never signs a version other than the one your page says it shows.",
+    "Never signs from drawing, typing or Enter alone.",
+    "Never shows a signature your server doesn't have.",
+    "Never says that a signature wasn't sent when nobody knows.",
+    "Never loses what someone drew or typed when sending fails.",
+    "Never makes a typed name look drawn: the record says which it was."
+  ],
+  "do": [
+    "Put it right after the words being signed, on the same page.",
+    "Write the statement as the person's own sentence: \"I agree to this agreement as written above.\"",
+    "Give [sign] only to the person who signs on that line, and check it on your server: take the signer from who is signed in, never from the page.",
+    "Take [wordsVersion] from the same data as the words themselves, never from the line, and load the two together. It is how the part knows what the person has in front of them.",
+    "When [sign] is answered with newer words, put the whole document in your data, words and version and lines, and not only the line. Until the words arrive, nobody can sign them.",
+    "On your server: when the version handed over isn't the version now, sign nothing and hand back the line as it stands. When the same person signs the same version again, hand back the signature you already have.",
+    "On your server: keep the exact words that were signed with the signature, who signed, and your own clock's time. The part keeps none of it.",
+    "On your server: count version up by one with every change to the words, and clear every signature with it. Other people signing doesn't change the version.",
+    "On your server: accept a drawn path only when it is at most 16,000 characters and matches ^(M\\d+ \\d+(Q\\d+ \\d+ \\d+ \\d+)*L\\d+ \\d+)+$, and a typed name of 1 to 80 characters. The part has taken the spaces off its ends.",
+    "To refuse for good, such as a mark you don't accept, someone else's line or a closed document, hand back the line unchanged. Reject only when you can't tell what happened.",
+    "Ask someone who knows the law that applies which kind of signature your document needs, and what you have to keep."
+  ],
+  "dont": [
+    "Telling people that a signature drawn here is legally binding, or proves who signed. The part draws it. What it is worth depends on what your server knows and keeps, and on the law.",
+    "A signature where a button is enough. Signing asks for a moment of attention, so keep it for what deserves one.",
+    "[wordsVersion]=\"line.version\". Then the part can't see that the page still shows the old words, and someone signs what they never read.",
+    "One line for several people.",
+    "A handwriting font for a typed name, unless you also keep the words that say it was typed."
+  ],
+  "api": {
+    "css": [
+      ".pr-signature",
+      ".pr-signature-statement",
+      ".pr-signature-line",
+      ".pr-signature-ink",
+      ".pr-signature-pad",
+      ".pr-signature-hint",
+      ".pr-signature-typed",
+      ".pr-signature-name",
+      ".pr-signature-actions",
+      ".pr-signature-clear"
+    ],
+    "attributes": [
+      {
+        "name": "data-state",
+        "on": ".pr-signature",
+        "value": "yours",
+        "means": "This person signs here: a sheet to write on, over a solid line."
+      },
+      {
+        "name": "data-state",
+        "on": ".pr-signature",
+        "value": "waiting",
+        "means": "Someone else signs here and hasn't yet: a dashed line."
+      },
+      {
+        "name": "data-state",
+        "on": ".pr-signature",
+        "value": "signed",
+        "means": "Signed: what was drawn or typed, over a solid line."
+      },
+      {
+        "name": "data-empty",
+        "on": ".pr-signature-clear",
+        "means": "Nothing is drawn: the button is hidden and keeps its room."
+      },
+      {
+        "name": "--pr-signature-font",
+        "on": ".pr-signature",
+        "value": "a font family",
+        "means": "The face of a typed name. Without it, your own text face, slanted."
+      }
+    ],
+    "angular": [
+      "primal-signature"
+    ],
+    "services": [
+      {
+        "call": "[line], what sign is handed second, and what it resolves with",
+        "options": [
+          "PrimalSignatureLine"
+        ]
+      },
+      {
+        "call": "signed",
+        "options": [
+          "PrimalSigned"
+        ]
+      }
+    ],
+    "notes": [
+      "[sign] is handed the mark first, a PrimalMark: { how: 'drawn', path: 'M40 160Q120 40 160 120L320 80' } or { how: 'typed', name: 'Ada Shapiro' }.",
+      "To draw a path anywhere else, such as a PDF or an email: <svg viewBox=\"0 0 900 300\"><path d=\"…\" fill=\"none\" stroke=\"black\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>.",
+      "Use [(line)] when a signal of your own holds the line, and [line] when your data brings the signature by itself."
+    ]
+  },
+  "usage": {
+    "import": "import { PRIMAL_CELLS, PrimalMark, PrimalSignatureLine } from '@myceliumllc/primal-angular';",
+    "markup": "<!-- The person who is here signs on their line. -->\n<primal-signature [(line)]=\"ada\" [wordsVersion]=\"agreement().version\" [sign]=\"sign\" />\n<!-- Everyone else's can only be read. -->\n<primal-signature [line]=\"dana()\" [wordsVersion]=\"agreement().version\" />"
+  },
+  "example": "/content/signatures"
+}

@@ -1,0 +1,61 @@
+<h1>Signatures and seals</h1>
+<p>
+  Let people sign an agreement on the page, with a finger, a pen, the mouse or the keyboard. When the last one has signed and your
+  server has closed the document to changes, a seal says so.
+</p>
+
+<h2>Sign an agreement on the page</h2>
+<p>Sign as Ada, then as Dana. Draw, or type a name. Nothing is saved anywhere.</p>
+<section class="pr-signatures-sheet" aria-label="Website agreement">
+  <h3>Website agreement</h3>
+  <p>{{ agreement().words }}</p>
+  <div class="pr-grid" style="--pr-grid-min: 18rem">
+    @for (line of agreement().lines; track line.id) {
+      <primal-signature [line]="line" [wordsVersion]="agreement().version" [sign]="sealed() ? null : sign" />
+    }
+  </div>
+  <primal-seal [sealed]="sealed()" />
+</section>
+<div class="pr-inline" data-gap="component">
+  <primal-field label="Tell this page late"><input primalControl type="checkbox" [checked]="late()" (change)="late.set(!late())" /></primal-field>
+  <primal-field label="Lose signatures on their way"><input primalControl type="checkbox" [checked]="losing()" (change)="losing.set(!losing())" /></primal-field>
+  <button primalButton type="button" [unavailable]="sealed() ? 'It is sealed, so its words can\'t change.' : null" (click)="reword()">Change the Agreement</button>
+  <button primalButton type="button" emphasis="quiet" (click)="again()">Start Again</button>
+</div>
+
+<h2>What happens when the document changes</h2>
+<ul>
+  <li><strong>Before someone signs</strong>, the part says that the document has changed, keeps what they drew, and waits a second before it can be signed.</li>
+  <li><strong>Before the page has heard</strong>, or while a signature is on its way, your server refuses it, because it was to the older words. The part says so. Until the new words are on the page, nobody can sign them.</li>
+  <li><strong>After someone signed</strong>, their line opens again. A signature never carries over to words the person hasn't read.</li>
+</ul>
+
+<h2>How each line looks</h2>
+<div class="pr-grid" style="--pr-grid-min: 18rem">
+  @for (line of others; track line.id) {
+    <primal-signature [line]="line" [wordsVersion]="1" />
+  }
+</div>
+
+<h2>What your server has to do</h2>
+<p>
+  These parts draw a signature and a stamp. They don't make a document legally binding, prove who signed, or stop anyone from
+  changing it. That is your server's work, and the law's.
+</p>
+<ul>
+  <li><strong>Know who signs.</strong> Take the person from who is signed in, and let them sign only their own line.</li>
+  <li><strong>Know what they signed.</strong> Keep the exact words with the signature, and refuse a signature to an older version.</li>
+  <li><strong>Close it.</strong> With the last signature, record when it was sealed, and refuse every change from then on. Only then show the seal.</li>
+  <li><strong>Ask which signature you need.</strong> Some documents need a certified one, or ink on paper. That differs by country and by document.</li>
+</ul>
+
+<h2>When to use them</h2>
+<ul>
+  <li><strong>Use a signature</strong> when a person puts their name to exact words that are kept. For a yes or no to a step, use an <a routerLink="/content/agent-work">approval</a>.</li>
+  <li><strong>Settle first, then sign.</strong> A value two sides still discuss is an <a routerLink="/content/open-terms">open term</a>.</li>
+  <li><strong>Use a seal</strong> only on what can't change any more. It isn't a badge of quality.</li>
+</ul>
+<p>
+  The page to copy, with its data left to you, is on the <a routerLink="/contracts/catalog/signature">Signature contract</a>. The
+  <a routerLink="/contracts/catalog/seal">Seal contract</a> is short.
+</p>

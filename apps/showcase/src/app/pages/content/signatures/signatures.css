@@ -1,0 +1,18 @@
+/* Showcase only: the agreement as one sheet, with its two lines side by side, or one under the other on a phone. */
+.pr-signatures-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-gap-group);
+  margin-block: var(--pr-gap-group);
+  padding: var(--pr-gap-group);
+  border: var(--pr-border-width) solid var(--pr-color-border);
+  border-radius: var(--pr-radius-control);
+}
+
+.pr-signatures-sheet > :is(h3, p, primal-seal) {
+  margin: 0;
+}
+
+.pr-signatures-sheet > p {
+  font-size: var(--pr-text-large);
+}

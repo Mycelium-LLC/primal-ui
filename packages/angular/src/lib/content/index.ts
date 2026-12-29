@@ -1,8 +1,10 @@
 export * from './content';
+export * from './seal';
 export * from './toolbar';
 export * from './work';
 
 import { PrimalAvatar, PrimalCodeBlock, PrimalEmpty } from './content';
+import { PrimalSeal } from './seal';
 import { PrimalToolbar } from './toolbar';
 import { PrimalStep } from './work';
 
@@ -12,4 +14,4 @@ import { PrimalStep } from './work';
  * .pr-details, .pr-badge, .pr-status, .pr-stack, .pr-inline, .pr-grid, .pr-container, .pr-scroll,
  * .pr-search-field).
  */
-export const PRIMAL_CONTENT = [PrimalCodeBlock, PrimalAvatar, PrimalEmpty, PrimalStep, PrimalToolbar] as const;
+export const PRIMAL_CONTENT = [PrimalCodeBlock, PrimalAvatar, PrimalEmpty, PrimalSeal, PrimalStep, PrimalToolbar] as const;

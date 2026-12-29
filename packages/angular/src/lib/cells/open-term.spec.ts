@@ -233,6 +233,36 @@ describe('PrimalOpenTerm', () => {
     expect(host.sent.map(([value]) => value)).toEqual(['61 days']);
   });
 
+  it('holds the second press of a double click on the button that opened the field, until something is typed', async () => {
+    const { host, part, open, press, type, settle } = await start();
+    await open();
+    press('Suggest Something Else');
+    await settle();
+    type('60 days');
+    part.querySelector('textarea')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await settle();
+    // The box lies over what is pressed, as in a short window.
+    (part.querySelector('.pr-open-term-layer') as HTMLElement).getBoundingClientRect = () => new DOMRect(-1, -1, 400, 400);
+    /** A pointer's press, on the browser's one clock. */
+    const click = (selector: string) => {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 });
+      Object.defineProperty(event, 'timeStamp', { value: performance.now() });
+      part.querySelector(selector)!.dispatchEvent(event);
+    };
+    click('.pr-open-term-other');
+    await settle();
+    expect(part.querySelector('[data-settling]')).not.toBeNull();
+    click('.pr-open-term-send');
+    await settle(60);
+    expect(host.sent).toEqual([]);
+    type('61 days');
+    expect(part.querySelector('[data-settling]')).toBeNull();
+    await settle();
+    click('.pr-open-term-send');
+    await settle(60);
+    expect(host.sent.map(([value]) => value)).toEqual(['61 days']);
+  });
+
   it('says that it changed when the other side was first, and holds a press already on its way', async () => {
     const { host, part, open, press, stand, settle } = await start();
     await open();

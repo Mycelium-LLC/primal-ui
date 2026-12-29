@@ -57,8 +57,8 @@ Import the group you need into a standalone component:
 | `PRIMAL_NAVIGATION` | `primal-tabs`, `primal-tab`, `primal-pagination`, `primal-menu`, `primalShellMenu`, the skip link `a.pr-skip` |
 | `PRIMAL_TOP_LAYERS` | `primal-dialog`, `primal-popover`, `primalTooltip` (confirmations come from `PrimalConfirm`) |
 | `PRIMAL_TABLES` | every `<table>` sorts by its columns |
-| `PRIMAL_CONTENT` | `primal-code-block`, `primal-avatar`, `primal-empty`, `primal-toolbar`, `primalStep` |
-| `PRIMAL_CELLS` | `primal-approval`, `primal-open-term`, `primal-search` |
+| `PRIMAL_CONTENT` | `primal-code-block`, `primal-avatar`, `primal-empty`, `primal-seal`, `primal-toolbar`, `primalStep` |
+| `PRIMAL_CELLS` | `primal-approval`, `primal-open-term`, `primal-search`, `primal-signature` |
 
 ```ts
 import { Component } from '@angular/core';

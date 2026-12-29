@@ -113,6 +113,45 @@ export interface PrimalWords {
   /** The server heard the answer and changed nothing. */
   readonly termRefused: string;
   readonly termRefusedHelp: string;
+  /** What a signature line is called, with who signs there. */
+  readonly signatureOf: (person: string) => string;
+  /** In the empty drawing area. */
+  readonly signatureHint: string;
+  /** What a screen reader hears for the empty drawing area. */
+  readonly signaturePad: string;
+  readonly signatureDrawn: string;
+  /** The field to type a name in. */
+  readonly signatureName: string;
+  /** The signing button: with the document's name, or without one too long for a button. */
+  readonly signDocument: (document: string | null) => string;
+  readonly signByTyping: string;
+  readonly signByHand: string;
+  readonly clearSignature: string;
+  /** Why it can't be signed yet. */
+  readonly signatureMissing: string;
+  readonly nameMissing: string;
+  readonly signSending: string;
+  /** How and when it was signed; null when your server didn't say how. */
+  readonly signedHow: (how: 'drawn' | 'typed' | null, when: string) => string;
+  readonly waitingToSign: (person: string) => string;
+  readonly signChanged: string;
+  readonly signChangedHelp: string;
+  /** It changed after the person signed, and before the signature was in. */
+  readonly signChangedMeanwhile: string;
+  /** The line is about newer words than the page shows, or about older ones. */
+  readonly signWordsBehind: string;
+  readonly signLineBehind: string;
+  /** A signature that belongs to other words than the page shows. */
+  readonly signedOther: string;
+  readonly signedOtherHelp: string;
+  readonly signFailed: string;
+  readonly signFailedHelp: string;
+  /** The server heard it and signed nothing. */
+  readonly signRefused: string;
+  readonly signRefusedHelp: string;
+  readonly sealed: string;
+  readonly sealedSince: (when: string) => string;
+  readonly sealReference: string;
   /** Where a step of work stands: "Done". */
   readonly step: (state: PrimalStepState) => string;
 }
@@ -222,6 +261,34 @@ export const primalEnglish: PrimalLanguage = {
     termFailedHelp: (value) => `${value === null ? 'It' : `“${value}”`} may not have arrived. Try again in a moment, or reload the page to see where this stands.`,
     termRefused: "Your answer wasn't taken",
     termRefusedHelp: 'Nothing has changed here.',
+    signatureOf: (person) => `Signature of ${person}`,
+    signatureHint: 'Sign here with a finger, a pen or the mouse',
+    signaturePad: 'Drawing area, empty. From a keyboard, type your name instead.',
+    signatureDrawn: 'Signature, drawn by hand',
+    signatureName: 'Your name, as your signature',
+    signDocument: (document) => (document === null ? 'Sign Document' : `Sign “${document}”`),
+    signByTyping: 'Type Name Instead',
+    signByHand: 'Draw Signature Instead',
+    clearSignature: 'Clear Signature',
+    signatureMissing: 'Draw your signature first, or type your name instead.',
+    nameMissing: 'Type your name first.',
+    signSending: 'Your signature is on its way.',
+    signedHow: (how, when) => `${how === 'drawn' ? 'Signed by hand' : how === 'typed' ? 'Signed by typing' : 'Signed'}, ${when}`,
+    waitingToSign: (person) => `Waiting for ${person} to sign`,
+    signChanged: 'The document has changed',
+    signChangedHelp: 'Read it again before you sign.',
+    signChangedMeanwhile: "Your signature was for what it said before, and you haven't signed what it says now. Read it again before you sign.",
+    signWordsBehind: "The new words aren't on this page yet, and you haven't signed them. Wait a moment, or reload the page to read them.",
+    signLineBehind: "The words on this page are new, and this place to sign isn't ready for them yet. Wait a moment, or reload the page.",
+    signedOther: 'This signature is for another version',
+    signedOtherHelp: "It wasn't given to the words on this page. Reload the page to see where this stands.",
+    signFailed: "We couldn't confirm your signature",
+    signFailedHelp: 'It may not have arrived. Try again in a moment, or reload the page to see where this stands.',
+    signRefused: "Your signature wasn't taken",
+    signRefusedHelp: 'Nothing was signed. What you drew or typed is still here.',
+    sealed: 'Sealed',
+    sealedSince: (when) => `Closed to changes since ${when}`,
+    sealReference: 'Reference',
     step: (state) => ({ done: 'Done', now: 'Now', waiting: 'Waiting for a person', next: 'Next', failed: 'Failed', skipped: 'Skipped' })[state],
   },
 };
@@ -320,6 +387,34 @@ export const primalHebrew: PrimalLanguage = {
     termFailedHelp: (value) => `ייתכן ש${value === null ? 'התשובה' : `ההצעה „${value}”`} לא הגיעה. אפשר לנסות שוב בעוד רגע, או לטעון את הדף מחדש ולראות מה המצב.`,
     termRefused: 'התשובה שלך לא התקבלה',
     termRefusedHelp: 'שום דבר לא השתנה כאן.',
+    signatureOf: (person) => `החתימה של ${person}`,
+    signatureHint: 'כאן חותמים, באצבע, בעט או בעכבר',
+    signaturePad: 'אזור לציור החתימה, ריק. מהמקלדת אפשר להקליד שם במקום.',
+    signatureDrawn: 'חתימה בכתב יד',
+    signatureName: 'השם שלך, בתור חתימה',
+    signDocument: (document) => (document === null ? 'חתימה על המסמך' : `חתימה על „${document}”`),
+    signByTyping: 'להקליד שם במקום',
+    signByHand: 'לחתום ביד במקום',
+    clearSignature: 'ניקוי החתימה',
+    signatureMissing: 'קודם חותמים כאן ביד, או מקלידים שם במקום.',
+    nameMissing: 'קודם צריך להקליד שם.',
+    signSending: 'החתימה שלך בדרך.',
+    signedHow: (how, when) => `${how === 'drawn' ? 'נחתם ביד' : how === 'typed' ? 'נחתם בהקלדה' : 'נחתם'}, ${when}`,
+    waitingToSign: (person) => `ממתין לחתימה של ${person}`,
+    signChanged: 'המסמך השתנה',
+    signChangedHelp: 'כדאי לקרוא אותו שוב לפני שחותמים.',
+    signChangedMeanwhile: 'החתימה שלך הייתה על הנוסח הקודם, ועל הנוסח החדש עוד לא חתמת. כדאי לקרוא אותו שוב לפני שחותמים.',
+    signWordsBehind: 'הנוסח החדש עוד לא מופיע בדף, ועוד לא חתמת עליו. אפשר לחכות רגע, או לטעון את הדף מחדש ולקרוא אותו.',
+    signLineBehind: 'הנוסח בדף חדש, ועוד אי אפשר לחתום עליו כאן. אפשר לחכות רגע, או לטעון את הדף מחדש.',
+    signedOther: 'החתימה הזאת היא על נוסח אחר',
+    signedOtherHelp: 'היא לא ניתנה על מה שכתוב בדף הזה. אפשר לטעון את הדף מחדש ולראות מה המצב.',
+    signFailed: 'לא ברור אם החתימה שלך התקבלה',
+    signFailedHelp: 'ייתכן שהיא לא הגיעה. אפשר לנסות שוב בעוד רגע, או לטעון את הדף מחדש ולראות מה המצב.',
+    signRefused: 'החתימה שלך לא התקבלה',
+    signRefusedHelp: 'שום דבר לא נחתם. מה שציירת או הקלדת עדיין כאן.',
+    sealed: 'חתום וסגור',
+    sealedSince: (when) => `סגור לשינויים מאז ${when}`,
+    sealReference: 'סימוכין',
     step: (state) => ({ done: 'בוצע', now: 'עכשיו', waiting: 'ממתין לתשובה', next: 'בהמשך', failed: 'נכשל', skipped: 'דולג' })[state],
   },
 };

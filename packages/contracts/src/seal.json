@@ -1,0 +1,81 @@
+{
+  "$schema": "../schema.json",
+  "id": "seal",
+  "name": "Seal",
+  "layer": "primitive",
+  "layerWhy": "It says one thing, that something is closed to changes, and has no parts to work with.",
+  "promise": "When you see the seal, what it stands on is closed to changes.",
+  "expectation": "This is final. What I read here is what everyone else will read.",
+  "evidence": "The stamp, the word \"Sealed\" and since when. Until your server has closed it, there is nothing at all.",
+  "behaviour": [
+    "While [sealed] is null there is nothing: no pale stamp, and no \"not sealed yet\".",
+    "When it is sealed while someone is looking, the stamp lands once and it is announced. On a page opened later it just stands there.",
+    "If your data stops saying that it is sealed, the seal goes at once, and the console warns while you develop.",
+    "The date is always written whole, so it still reads right on paper."
+  ],
+  "context": "On something that has really been closed: an agreement everyone has signed, a month in the books, a report that was handed in. At its end, after the signatures.",
+  "relationships": [
+    "Comes after the last signature, once your server refuses every change.",
+    "For work that is only done, use a status. For someone's yes, use an approval."
+  ],
+  "states": [
+    "Not sealed (nothing is shown)",
+    "Being sealed while someone looks",
+    "Sealed"
+  ],
+  "accessibility": [
+    "The stamp is decoration for a screen reader: the words beside it say everything.",
+    "Being sealed while the page is open is announced.",
+    "With reduced motion the stamp is there at once. In high contrast it keeps its shape."
+  ],
+  "failures": [
+    "Never appears on anything that can still change.",
+    "Never appears because of what the page alone decided, such as the last person having pressed Sign.",
+    "Never stands without words."
+  ],
+  "do": [
+    "On your server: close the document and record when, in the same step as the last signature. From then on refuse every change to it, whoever asks.",
+    "Hand over [sealed] from what your server recorded, never from a count on the page.",
+    "Give a reference when two people may need to tell that they hold the same copy: a short code your server finds this exact copy by.",
+    "To change something sealed, make a new document that says which one it replaces."
+  ],
+  "dont": [
+    "A seal as decoration, a badge of trust or a sign of quality.",
+    "Telling people that the seal proves nobody tampered with it. The part draws a stamp. Only your server, or a signed file, can show that nothing changed.",
+    "A seal that comes off. If it can be opened again, it is locked, not sealed: say that with a status."
+  ],
+  "api": {
+    "css": [
+      ".pr-seal",
+      ".pr-seal-stamp",
+      ".pr-seal-word",
+      ".pr-seal-reference"
+    ],
+    "attributes": [
+      {
+        "name": "data-new",
+        "on": ".pr-seal",
+        "means": "The stamp lands. The Angular part sets it when it is sealed while someone looks."
+      }
+    ],
+    "angular": [
+      "primal-seal"
+    ],
+    "services": [
+      {
+        "call": "[sealed]",
+        "options": [
+          "PrimalSealed"
+        ]
+      }
+    ],
+    "notes": [
+      "[sealed] takes { at: '2026-11-03T09:14:00Z', reference: '7F3A 91C2' }, or null."
+    ]
+  },
+  "usage": {
+    "import": "import { PRIMAL_CONTENT, PrimalSealed } from '@myceliumllc/primal-angular';",
+    "markup": "<!-- What your server recorded when it closed the document, or null. -->\n<primal-seal [sealed]=\"agreement().sealed\" />"
+  },
+  "example": "/content/signatures"
+}
